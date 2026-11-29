@@ -3910,7 +3910,7 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
         : undefined;
     const nameMatches = findRoutineNameMatches(source, statementRange, routines);
     const hasDifferentNameEnds = nameMatches.some(match => match.nameEnd !== nameMatches[0]?.nameEnd);
-    const candidateMatches = preferMostSpecificRoutineCandidates &&
+    const candidatesBySpecificity = preferMostSpecificRoutineCandidates &&
         hasDifferentNameEnds
         ? nameMatches
             .map((match, originalIndex) => ({ match, originalIndex }))
@@ -3918,6 +3918,18 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
             first.originalIndex - second.originalIndex)
             .map(({ match }) => match)
         : nameMatches;
+    const candidateMatches = preferMostSpecificRoutineCandidates
+        ? candidatesBySpecificity.filter(nameMatch => {
+            if (!isIncompatibleSingleLiteralRoutineCandidate(source, statementRange, nameMatch, symbols)) {
+                return true;
+            }
+            if (activeRoutineResolutionProfileCounters?.currentCall) {
+                activeRoutineResolutionProfileCounters.currentCall
+                    .candidatesRejectedByTypeCompatibility++;
+            }
+            return false;
+        })
+        : candidatesBySpecificity;
     if (activeRoutineResolutionProfileCounters?.currentCall) {
         activeRoutineResolutionProfileCounters.currentCall.normalizedName =
             nameMatches[0]?.name.name ?? statement;
@@ -4127,6 +4139,15 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
                     .candidatesRejectedByArgumentCount++;
             }
             recordSlowRoutineCandidate(candidateProfile, nameMatch, candidateIndex, parameters, candidateArgumentCount, argumentSplittingMs, argumentTypeResolutionMs, expressionResolutionMs, candidateProfile ? node_perf_hooks_1.performance.now() - candidateStartedAt : 0, 'argument-count');
+            continue;
+        }
+        if (preferMostSpecificRoutineCandidates &&
+            argumentsList.some((argument, index) => isIncompatibleLiteralRoutineArgument(source, argument, parameters[index].type.name, symbols))) {
+            if (activeRoutineResolutionProfileCounters?.currentCall) {
+                activeRoutineResolutionProfileCounters.currentCall
+                    .candidatesRejectedByTypeCompatibility++;
+            }
+            recordSlowRoutineCandidate(candidateProfile, nameMatch, candidateIndex, parameters, candidateArgumentCount, argumentSplittingMs, argumentTypeResolutionMs, expressionResolutionMs, candidateProfile ? node_perf_hooks_1.performance.now() - candidateStartedAt : 0, 'type-compatibility');
             continue;
         }
         if (argumentsList.some((argument, index) => !matchesScalarRoutineArgumentNumber(source, argument, parameters[index], caller, globalVariables, symbols))) {
@@ -5096,6 +5117,26 @@ function findRoutineNameMatches(source, range, routines, searchAnyStart = false)
     }
     return matches.sort((first, second) => first.order - second.order ||
         first.nameStart - second.nameStart);
+}
+function isIncompatibleSingleLiteralRoutineCandidate(source, statementRange, nameMatch, symbols) {
+    if (nameMatch.parameters.length !== 1) {
+        return false;
+    }
+    const qualifier = findTrailingParentheticalQualifier(source, nameMatch.nameEnd, statementRange.end);
+    const argumentEnd = trimRoutineTrailingNameSuffix(source, nameMatch.nameEnd, qualifier?.start ?? statementRange.end, nameMatch.trailingNameSuffix);
+    const argument = trimRange(source, nameMatch.nameEnd, argumentEnd);
+    return isIncompatibleLiteralRoutineArgument(source, argument, nameMatch.parameters[0].type.name, symbols);
+}
+function isIncompatibleLiteralRoutineArgument(source, argument, expectedTypeName, symbols) {
+    const literal = parseGlobalVariableLiteral(source, argument);
+    if (!literal || literal.kind === 'null') {
+        return false;
+    }
+    const inferredTypeName = inferGlobalVariableTypeName(literal);
+    return Boolean((!inferredTypeName ||
+        getRoutineArgumentTypeDistance(createSyntheticTypeReference(inferredTypeName, argument), expectedTypeName, symbols) === undefined) &&
+        getLiteralRoutineArgumentTypeDistance(source, argument, expectedTypeName, symbols) ===
+            undefined);
 }
 function splitRoutineArguments(source, range) {
     if (!activeRoutineResolutionProfileCounters) {

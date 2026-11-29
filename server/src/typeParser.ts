@@ -6422,7 +6422,7 @@ function resolveRoutineCallCore(
   const hasDifferentNameEnds = nameMatches.some(
     match => match.nameEnd !== nameMatches[0]?.nameEnd
   );
-  const candidateMatches = preferMostSpecificRoutineCandidates &&
+  const candidatesBySpecificity = preferMostSpecificRoutineCandidates &&
     hasDifferentNameEnds
     ? nameMatches
       .map((match, originalIndex) => ({ match, originalIndex }))
@@ -6432,6 +6432,23 @@ function resolveRoutineCallCore(
       )
       .map(({ match }) => match)
     : nameMatches;
+  const candidateMatches = preferMostSpecificRoutineCandidates
+    ? candidatesBySpecificity.filter(nameMatch => {
+      if (!isIncompatibleSingleLiteralRoutineCandidate(
+        source,
+        statementRange,
+        nameMatch,
+        symbols
+      )) {
+        return true;
+      }
+      if (activeRoutineResolutionProfileCounters?.currentCall) {
+        activeRoutineResolutionProfileCounters.currentCall
+          .candidatesRejectedByTypeCompatibility++;
+      }
+      return false;
+    })
+    : candidatesBySpecificity;
   if (activeRoutineResolutionProfileCounters?.currentCall) {
     activeRoutineResolutionProfileCounters.currentCall.normalizedName =
       nameMatches[0]?.name.name ?? statement;
@@ -6777,6 +6794,35 @@ function resolveRoutineCallCore(
         expressionResolutionMs,
         candidateProfile ? performance.now() - candidateStartedAt : 0,
         'argument-count'
+      );
+      continue;
+    }
+    if (
+      preferMostSpecificRoutineCandidates &&
+      argumentsList.some((argument, index) =>
+        isIncompatibleLiteralRoutineArgument(
+          source,
+          argument,
+          parameters[index].type.name,
+          symbols
+        )
+      )
+    ) {
+      if (activeRoutineResolutionProfileCounters?.currentCall) {
+        activeRoutineResolutionProfileCounters.currentCall
+          .candidatesRejectedByTypeCompatibility++;
+      }
+      recordSlowRoutineCandidate(
+        candidateProfile,
+        nameMatch,
+        candidateIndex,
+        parameters,
+        candidateArgumentCount,
+        argumentSplittingMs,
+        argumentTypeResolutionMs,
+        expressionResolutionMs,
+        candidateProfile ? performance.now() - candidateStartedAt : 0,
+        'type-compatibility'
       );
       continue;
     }
@@ -8412,6 +8458,58 @@ function findRoutineNameMatches(
   return matches.sort((first, second) =>
     first.order - second.order ||
     first.nameStart - second.nameStart
+  );
+}
+
+function isIncompatibleSingleLiteralRoutineCandidate(
+  source: string,
+  statementRange: SourceRange,
+  nameMatch: RoutineNameMatch,
+  symbols: TypeSymbolTable
+): boolean {
+  if (nameMatch.parameters.length !== 1) {
+    return false;
+  }
+  const qualifier = findTrailingParentheticalQualifier(
+    source,
+    nameMatch.nameEnd,
+    statementRange.end
+  );
+  const argumentEnd = trimRoutineTrailingNameSuffix(
+    source,
+    nameMatch.nameEnd,
+    qualifier?.start ?? statementRange.end,
+    nameMatch.trailingNameSuffix
+  );
+  const argument = trimRange(source, nameMatch.nameEnd, argumentEnd);
+  return isIncompatibleLiteralRoutineArgument(
+    source,
+    argument,
+    nameMatch.parameters[0].type.name,
+    symbols
+  );
+}
+
+function isIncompatibleLiteralRoutineArgument(
+  source: string,
+  argument: SourceRange,
+  expectedTypeName: string,
+  symbols: TypeSymbolTable
+): boolean {
+  const literal = parseGlobalVariableLiteral(source, argument);
+  if (!literal || literal.kind === 'null') {
+    return false;
+  }
+  const inferredTypeName = inferGlobalVariableTypeName(literal);
+  return Boolean(
+    (!inferredTypeName ||
+      getRoutineArgumentTypeDistance(
+        createSyntheticTypeReference(inferredTypeName, argument),
+        expectedTypeName,
+        symbols
+      ) === undefined) &&
+    getLiteralRoutineArgumentTypeDistance(source, argument, expectedTypeName, symbols) ===
+      undefined
   );
 }
 

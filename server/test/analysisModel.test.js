@@ -1889,6 +1889,114 @@ test('resolves a complete no-argument routine name before similar overloads', ()
   );
 });
 
+test('prefers a complete literal header over a compatible parameter overload', () => {
+  const source = [
+    'A letra y é um byte.',
+    'para que se faça algo:',
+    '  Pinte a letra y.',
+    'para que se pinte um byte: retorne.',
+    'para que se pinte a letra y: retorne.'
+  ].join('\n');
+  const optimized = parseTypeDeclarations(source);
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    undefined,
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const call = optimized.routines[0].calls[0];
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(call.target.name.normalizedName, 'pinte a letra y');
+  assert.equal(call.arguments.length, 0);
+});
+
+test('uses literal types to skip incompatible single-parameter overloads', () => {
+  const source = [
+    'Uma string é uma estrutura.',
+    'Um texto hexadecimal é uma estrutura.',
+    'Rotina para que se pinte um byte: Retorne.',
+    'Rotina para que se pinte uma string: Retorne.',
+    'Rotina para que se pinte um texto hexadecimal: Retorne.',
+    'Rotina para que se teste:',
+    '  Pinte "João".',
+    '  Pinte $c0de.',
+    '  Pinte 123.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const calls = optimized.routines[3].calls;
+  const optimizedCalls = optimizedMetrics.routineResolutionProfile.slowestCalls;
+  const completeCalls = completeMetrics.routineResolutionProfile.slowestCalls;
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.deepEqual(
+    calls.map(call => call.target.parameters[0].type.normalizedName),
+    ['string', 'texto hexadecimal', 'byte']
+  );
+  assert.ok(optimizedCalls.every(call => call.candidatesExamined === 1));
+  assert.ok(completeCalls.every(call => call.candidatesExamined === 3));
+  assert.ok(optimizedCalls.every(call =>
+    call.candidatesRejectedByTypeCompatibility === 2
+  ));
+});
+
+test('filters incompatible literal arguments after splitting multi-parameter calls', () => {
+  const source = [
+    'Uma string é uma estrutura.',
+    'Um texto hexadecimal é uma estrutura.',
+    'Rotina para que se combine uma string com um byte: Retorne.',
+    'Rotina para que se combine um byte com um texto hexadecimal: Retorne.',
+    'Rotina para que se combine uma string com um texto hexadecimal: Retorne.',
+    'Rotina para que se teste:',
+    '  Combine "João" com $c0de.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const call = optimized.routines[3].calls[0];
+  const optimizedCall =
+    optimizedMetrics.routineResolutionProfile.slowestCalls[0];
+  const completeCall =
+    completeMetrics.routineResolutionProfile.slowestCalls[0];
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.deepEqual(
+    call.target.parameters.map(parameter => parameter.type.normalizedName),
+    ['string', 'texto hexadecimal']
+  );
+  assert.ok(
+    optimizedCall.expressionTypeResolutions <
+    completeCall.expressionTypeResolutions
+  );
+});
+
 test('replays cached argument effects for expressions, fields, variables, and casts', () => {
   const source = [
     'Uma cifra binária é um byte.',
