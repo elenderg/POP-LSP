@@ -64,6 +64,7 @@ export interface GlobalVariableLiteral {
 export interface RoutineParameter {
     name: TypeReference;
     type: TypeReference;
+    grammaticalNumber?: 'singular' | 'plural';
 }
 export interface PreservedRoutineParameter {
     parameter: Pick<RoutineParameter, 'name' | 'type'>;

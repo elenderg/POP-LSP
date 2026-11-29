@@ -761,6 +761,9 @@ const routineNameWordPattern = /\p{L}+/gu;
 const articles = new Set([
     ...definiteArticles, ...indefiniteArticles
 ]);
+const pluralArticles = new Set([
+    'uns', 'umas', 'esses', 'essas', 'os', 'as', 'estes', 'estas'
+]);
 const builtInStatementStarts = new Set([
     //'atribua', // atribua não é um built-in statement.
     'diga', 'retorne', 'se',
@@ -4098,6 +4101,9 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
             recordSlowRoutineCandidate(candidateProfile, nameMatch, candidateIndex, parameters, candidateArgumentCount, argumentSplittingMs, argumentTypeResolutionMs, expressionResolutionMs, candidateProfile ? node_perf_hooks_1.performance.now() - candidateStartedAt : 0, 'argument-count');
             continue;
         }
+        if (argumentsList.some((argument, index) => !matchesScalarRoutineArgumentNumber(source, argument, parameters[index], caller, globalVariables, symbols))) {
+            continue;
+        }
         const separatorMatch = getRoutineArgumentSeparatorMatch(source, argumentsList, parameters, routine);
         if (separatorMatch?.mismatch &&
             argumentsList.slice(1).some(argument => isScalarRoutineLiteral(source, argument))) {
@@ -4358,6 +4364,81 @@ function getRoutineParameterSeparatorWords(words) {
 }
 function isScalarRoutineLiteral(source, range) {
     return /^\s*[+-]?\d/u.test(source.slice(range.start, range.end));
+}
+function matchesScalarRoutineArgumentNumber(source, argument, parameter, caller, globalVariables, symbols) {
+    if (!symbols.lookup(parameter.type.name)?.isScalar) {
+        return true;
+    }
+    const firstWord = readWord(source, argument.start, argument.end);
+    const precedingWord = source.slice(0, argument.start)
+        .match(/([\p{L}]+)\s*$/u)?.[1];
+    const hasDefiniteArticle = [precedingWord, firstWord?.value]
+        .some(word => word !== undefined &&
+        definiteArticles.has(word.toLocaleLowerCase('pt-BR')));
+    if (hasDefiniteArticle) {
+        const variableNameRange = firstWord &&
+            definiteArticles.has(firstWord.value.toLocaleLowerCase('pt-BR'))
+            ? trimRange(source, firstWord.end, argument.end)
+            : argument;
+        const variableName = normalizeTypeName(source.slice(variableNameRange.start, variableNameRange.end));
+        if (findRoutineVariable(caller, variableName) ||
+            globalVariables.lookup(variableName)) {
+            return true;
+        }
+    }
+    const argumentNumber = getRoutineArgumentNumber(source, argument, parameter, symbols);
+    if (!argumentNumber) {
+        return true;
+    }
+    const parameterNumber = getRoutineParameterNumber(parameter, symbols);
+    return parameterNumber === undefined || parameterNumber === argumentNumber;
+}
+function getRoutineArgumentNumber(source, argument, parameter, symbols) {
+    let numericStart = isScalarRoutineLiteral(source, argument)
+        ? argument.start
+        : undefined;
+    if (numericStart === undefined) {
+        const precedingNumber = source.slice(0, argument.start)
+            .match(/([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)\s*$/u);
+        if (precedingNumber) {
+            numericStart = argument.start - precedingNumber[0].length;
+        }
+    }
+    if (numericStart !== undefined &&
+        findScalarRoutineLiteral(source, numericStart, argument.end, parameter.type, symbols)) {
+        return 'plural';
+    }
+    const type = symbols.lookup(parameter.type.name);
+    if (type) {
+        const argumentName = normalizeTypeName(source.slice(argument.start, argument.end));
+        const pluralName = normalizeTypeName(type.pluralName);
+        if (pluralName !== type.normalizedName &&
+            argumentName.endsWith(pluralName)) {
+            return 'plural';
+        }
+        if (argumentName.endsWith(type.normalizedName)) {
+            return 'singular';
+        }
+    }
+    return undefined;
+}
+function getRoutineParameterNumber(parameter, symbols) {
+    if (parameter.grammaticalNumber) {
+        return parameter.grammaticalNumber;
+    }
+    const type = symbols.lookup(parameter.type.name);
+    if (!type) {
+        return undefined;
+    }
+    const pluralName = normalizeTypeName(type.pluralName);
+    if (pluralName !== type.normalizedName &&
+        normalizeTypeName(parameter.type.name) === pluralName) {
+        return 'plural';
+    }
+    if (normalizeTypeName(parameter.type.name) === type.normalizedName) {
+        return 'singular';
+    }
+    return undefined;
 }
 function hasArticleBeforeScalarLiteral(source, range) {
     const cache = activeRoutineCallResolutionCaches
@@ -7069,7 +7150,10 @@ function parseRoutineParameter(source, start, end) {
     }
     return {
         name: createTypeReference(source, nameRange),
-        type: createTypeReference(source, typeRange)
+        type: createTypeReference(source, typeRange),
+        grammaticalNumber: pluralArticles.has(getContractedRoutineParameterArticle(articleWord)?.article ?? articleWord)
+            ? 'plural'
+            : 'singular'
     };
 }
 function findRoutineParameterSeparator(source, start, end) {

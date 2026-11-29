@@ -116,18 +116,29 @@ export default function pluralize(word: string): string {
 function pluralizeAo(word: string): string {
   switch (word) {
     case 'cidadão':
-    case 'irmão':
     case 'cristão':
+    case 'irmão':    
+    case 'mão':
+    case 'órgão':
+    case 'sótão':
     case 'refrão':
-    case 'mão': {
-      return word + 's';
-    }
+      {
+        return word + 's';
+      }
     case 'pão':
-    case 'capitão':
     case 'alemão':
-    case 'charlatão': { 
-      return word.slice(0, -2) + 'ões';
-    }
+      {
+        return  word.slice(0, -2) + 'es';
+      }    
+    case 'capitão':
+    case 'charlatão': 
+    case 'guardião':
+    case 'leão':
+    case 'limão':
+    
+      { 
+        return word.slice(0, -2) + 'ões';
+      }
   }
   const subtext = word.slice(0, -2);
   if (hasAccentedVowel(subtext)) {

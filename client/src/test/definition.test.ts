@@ -3685,6 +3685,51 @@ suite('Português Puro definitions', () => {
     );
   });
 
+  test('Resolves scalar routine calls by the grammatical number of their arguments', async () => {
+    await activate(docUri);
+    const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
+    await setTestContent([
+      'Um número é uma estrutura.',
+      'Um quadrado é um número.',
+      'para que se faça algo:',
+      '  Pinte um quadrado.',
+      '  Pinte o quadrado.',
+      '  Pinte uns quadrados.',
+      '  Pinte 1 quadrado.',
+      '  Pinte 1/2 quadrado.',
+      '  Pinte 3 quadrados.',
+      '  Pinte 3+1/2 quadrados.',
+      'para que se pinte um quadrado:',
+      '  Retorne.',
+      'para que se pinte uns quadrados:',
+      '  Retorne.'
+    ].join('\n'));
+    await diagnosticsUpdated;
+
+    assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
+    const document = await vscode.workspace.openTextDocument(docUri);
+    const text = document.getText();
+    for (const testCase of [
+      { call: 'Pinte um quadrado', expectedLine: 10 },
+      { call: 'Pinte o quadrado', expectedLine: 10 },
+      { call: 'Pinte uns quadrados', expectedLine: 12 },
+      { call: 'Pinte 1 quadrado', expectedLine: 12 },
+      { call: 'Pinte 1/2 quadrado', expectedLine: 12 },
+      { call: 'Pinte 3 quadrados', expectedLine: 12 },
+      { call: 'Pinte 3+1/2 quadrados', expectedLine: 12 }
+    ]) {
+      const callOffset = text.indexOf(testCase.call) + 1;
+      const definition = await vscode.commands.executeCommand<vscode.Location[]>(
+        'vscode.executeDefinitionProvider',
+        docUri,
+        document.positionAt(callOffset)
+      );
+      assert.ok(definition, testCase.call);
+      assert.equal(definition.length, 1, testCase.call);
+      assert.equal(definition[0].range.start.line, testCase.expectedLine, testCase.call);
+    }
+  });
+
   test('Accepts singular scalar type names after integer and fraction literals', async () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
