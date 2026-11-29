@@ -3312,9 +3312,10 @@ function validateMemoryAllocationStatement(source, statement, routine, globalVar
         });
         return true;
     }
-    if (symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined) {
+    if (symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined &&
+        !isListType(type.name, symbols)) {
         diagnostics.push({
-            message: '"Aloque memória para" only accepts variables and types based on "ponteiro".',
+            message: '"Aloque memória para" only accepts variables and types based on "ponteiro", "lista", or "listas".',
             range: targetRange
         });
         return true;
@@ -3349,7 +3350,8 @@ function validateMemoryDeallocationStatement(source, statement, routine, routine
     const variableAccesses = [];
     const type = resolveRoutineArgumentType(source, targetRange, routine, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses);
     if (!type ||
-        symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined) {
+        symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined &&
+            !isListType(type.name, symbols)) {
         return false;
     }
     routine.memoryDeallocations.push({
@@ -3360,6 +3362,10 @@ function validateMemoryDeallocationStatement(source, statement, routine, routine
     });
     routine.computedFieldAccesses.push(...computedFieldAccesses);
     return true;
+}
+function isListType(name, symbols) {
+    return symbols.getBaseTypeDistance(name, 'lista') !== undefined ||
+        symbols.getBaseTypeDistance(name, 'listas') !== undefined;
 }
 function validateRoutineAddressStatement(source, statement, caller, routines, globalVariables, symbols, diagnostics, cacheRoutineArgumentTypes = true) {
     const keyword = readWord(source, statement.start, statement.end);

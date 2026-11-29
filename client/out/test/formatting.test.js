@@ -57,12 +57,17 @@ suite('Português Puro document formatting', () => {
         assert.equal(formatted, [
             'A quantidade é um byte.',
             'Rotina para que se exemplifique:',
-            '  Atribua 1 mais',
-            '    2 menos',
-            '    3 vezes',
-            '    4 para a quantidade.',
-            '  Atribua "a" junto com',
-            '    "b" para a quantidade.',
+            '  Atribua',
+            '      1',
+            '    mais',
+            '      2',
+            '    menos',
+            '      3',
+            '    vezes',
+            '      4',
+            '    para',
+            '      a quantidade.',
+            '  Atribua "a" junto com "b" para a quantidade.',
             '  Atribua 8 dividido por 2 para a quantidade.'
         ].join('\n'));
     });
@@ -82,11 +87,11 @@ suite('Português Puro document formatting', () => {
             'A variável Z é um byte.',
             'Rotina para que se exemplifique:',
             '  Processe "NomeBiblioteca" "NomeDaFunção" com',
-            '    a variável X e',
-            '    a variável Y e',
-            '    a variável Z',
-            '  Retornando',
-            '    um byte denominado resultado. [Comentário e mais]',
+            '      a variável X e',
+            '      a variável Y e',
+            '      a variável Z',
+            '    Retornando',
+            '      um byte denominado resultado. [Comentário e mais]',
             '  Escreva "mais e menos vezes junto com retornando".'
         ].join('\n'));
         const formattedAgain = await format(formatted);

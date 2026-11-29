@@ -5453,9 +5453,12 @@ function validateMemoryAllocationStatement(
     return true;
   }
 
-  if (symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined) {
+  if (
+    symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined &&
+    !isListType(type.name, symbols)
+  ) {
     diagnostics.push({
-      message: '"Aloque memória para" only accepts variables and types based on "ponteiro".',
+      message: '"Aloque memória para" only accepts variables and types based on "ponteiro", "lista", or "listas".',
       range: targetRange
     });
     return true;
@@ -5512,7 +5515,8 @@ function validateMemoryDeallocationStatement(
   );
   if (
     !type ||
-    symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined
+    symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined &&
+      !isListType(type.name, symbols)
   ) {
     return false;
   }
@@ -5525,6 +5529,11 @@ function validateMemoryDeallocationStatement(
   });
   routine.computedFieldAccesses.push(...computedFieldAccesses);
   return true;
+}
+
+function isListType(name: string, symbols: TypeSymbolTable): boolean {
+  return symbols.getBaseTypeDistance(name, 'lista') !== undefined ||
+    symbols.getBaseTypeDistance(name, 'listas') !== undefined;
 }
 
 function validateRoutineAddressStatement(
