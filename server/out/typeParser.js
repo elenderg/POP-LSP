@@ -1643,12 +1643,32 @@ function validateIdentifierPunctuation(source, identifiers, diagnostics) {
 function findDeclarationStart(source, start, end) {
     let lineStart = start;
     while (lineStart <= end) {
-        if (lineStart < end && !/\s/u.test(source[lineStart])) {
-            const article = readWord(source, lineStart, end);
+        let articleStart = lineStart;
+        while (articleStart < end &&
+            (source[articleStart] === ' ' || source[articleStart] === '\t')) {
+            articleStart++;
+        }
+        if (articleStart < end && !/\s/u.test(source[articleStart])) {
+            const article = readWord(source, articleStart, end);
+            let isIndentedTypeDeclaration = false;
             if (article &&
-                (indefiniteArticles.has(article.value.toLocaleLowerCase('pt-BR')) ||
-                    definiteArticles.has(article.value.toLocaleLowerCase('pt-BR')))) {
-                return lineStart;
+                articleStart > lineStart &&
+                indefiniteArticles.has(article.value.toLocaleLowerCase('pt-BR'))) {
+                let lineEnd = article.end;
+                while (lineEnd < end &&
+                    source[lineEnd] !== '\n' &&
+                    source[lineEnd] !== '\r') {
+                    lineEnd++;
+                }
+                isIndentedTypeDeclaration =
+                    findOperator(source, article.end, lineEnd) !== undefined;
+            }
+            if (article &&
+                (articleStart === lineStart &&
+                    (indefiniteArticles.has(article.value.toLocaleLowerCase('pt-BR')) ||
+                        definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))) ||
+                    isIndentedTypeDeclaration)) {
+                return articleStart;
             }
         }
         while (lineStart < end &&

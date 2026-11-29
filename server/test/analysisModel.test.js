@@ -4323,6 +4323,28 @@ test('resolves internal function pointers through nested pointer fields', () => 
   );
 });
 
+test('resolves function pointers through indented types and nested pointer fields', () => {
+  const source = [
+    'Um ponteiro é uma estrutura.',
+    'Um IStream é um ponteiro para um IStream object.',
+    'Um IStream object é uma estrutura com um IStream VTable denominado VTable.',
+    'Um IStream VTable é um ponteiro para um IStream VTable conjunto.',
+    '  Um IStream VTable conjunto é uma estrutura com',
+    '    Um ponteiro denominado Release.',
+    'Rotina para que se libere um IStream:',
+    '  Processe o Release deste VTable deste IStream com o IStream.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const process = parsed.routines.flatMap(routine => routine.processes)[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(process?.kind, 'internal');
+  assert.deepEqual(
+    process?.fieldAccesses.map(access => access.target.name.name),
+    ['VTable', 'Release']
+  );
+});
+
 test('projects decoded-literal and push instructions as typed statements', () => {
   const source = [
     'Um byte não assinado é um byte.',
