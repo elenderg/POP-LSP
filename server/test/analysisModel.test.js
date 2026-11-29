@@ -125,6 +125,48 @@ test('resolves cross-file routine parameter types from the workspace catalog', (
   assert.equal(reponte.name.normalizedName, 'reaponte');
 });
 
+test('preserves multiplication expressions in scalar routine arguments', () => {
+  const typeSource = [
+    'Um número é uma estrutura.',
+    'Uma contagem é um número.',
+    'Uma quantidade de bytes é uma contagem.',
+    'Um ABC é uma estrutura com um número.',
+    'Um ponteiro é uma estrutura.',
+    'Um endereço do ABC é um ponteiro para um ABC.'
+  ].join('\n');
+  const routineSource = [
+    'Rotina para que se associe um ponteiro usando uma quantidade de bytes:',
+    '  Retorne.'
+  ].join('\n');
+  const callerSource = [
+    'Rotina para que se faça algo:',
+    '  Associe um endereço do ABC denominado original endereço do ABC usando 256 vezes a magnitude dum ABC.'
+  ].join('\n');
+  const baseParseOptions = {
+    resolveRoutineCalls: false,
+    resolveRoutineParameterTypes: false
+  };
+  const base = [
+    parseTypeDeclarations(typeSource, undefined, undefined, baseParseOptions),
+    parseTypeDeclarations(routineSource, undefined, undefined, baseParseOptions)
+  ];
+  const catalog = {
+    declarations: base.flatMap(parsed => parsed.declarations),
+    globalVariables: base.flatMap(parsed => parsed.globalVariables),
+    routines: base.flatMap(parsed => parsed.routines)
+  };
+  const parsed = parseTypeDeclarations(callerSource, catalog);
+  const caller = parsed.routines[0];
+  const call = caller.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call.target?.name.normalizedName, 'associe');
+  assert.deepEqual(call.arguments.map(argument => argument.name), [
+    'original endereço do ABC',
+    '256 vezes a magnitude dum ABC'
+  ]);
+});
+
 test('resolves pointer fields through contracted local variable owners', () => {
   const source = [
     'Um número é uma estrutura.',

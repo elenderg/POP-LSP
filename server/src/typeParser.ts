@@ -8151,6 +8151,19 @@ function findScalarRoutineLiteral(
       end: typeMatch.index + typeMatch[0].length
     };
     if (
+      [
+        'mais',
+        'menos',
+        'vezes',
+        'dividido por',
+        'junto com',
+        'seguido de'
+      ].includes(normalizeTypeName(typeMatch[0])) &&
+      parseRoutineExpression(source, { start, end }, [])?.kind === 'binary'
+    ) {
+      continue;
+    }
+    if (
       resolveScalarRoutineArgumentType(
         source,
         literalRange,
