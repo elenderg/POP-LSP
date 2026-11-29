@@ -1997,6 +1997,103 @@ test('filters incompatible literal arguments after splitting multi-parameter cal
   );
 });
 
+test('tries a derived-type overload first and stops after an exact match', () => {
+  const source = [
+    'Um caractere é um byte.',
+    'O x é um caractere.',
+    'para que se execute o programa:',
+    '  faça algo com o x.',
+    'para que se faça algo com um byte: retorne.',
+    'para que se faça algo com um caractere: retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const optimizedCall =
+    optimizedMetrics.routineResolutionProfile.slowestCalls[0];
+  const completeCall =
+    completeMetrics.routineResolutionProfile.slowestCalls[0];
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(
+    optimized.routines[0].calls[0].target.parameters[0].type.normalizedName,
+    'caractere'
+  );
+  assert.equal(optimizedCall.candidatesExamined, 1);
+  assert.equal(completeCall.candidatesExamined, 2);
+
+  const fallbackSource = source.replace(
+    'O x é um caractere.',
+    'O x é um byte.'
+  );
+  let fallbackMetrics;
+  const fallback = parseTypeDeclarations(
+    fallbackSource,
+    undefined,
+    metrics => { fallbackMetrics = metrics; }
+  );
+  assert.equal(
+    fallback.routines[0].calls[0].target.parameters[0].type.normalizedName,
+    'byte'
+  );
+  assert.equal(
+    fallbackMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
+    2
+  );
+});
+
+test('rejects overloads with a different parameter order before resolving them', () => {
+  const source = [
+    'O x é um byte.',
+    'O y é uma estrutura.',
+    'para que se faça algo:',
+    '  faça algo com o x e o y.',
+    '  faça algo com o y e o x.',
+    '  faça algo com o x e y e o y.',
+    'para que se faça algo com um byte e uma estrutura: retorne.',
+    'para que se faça algo com uma estrutura e um byte: retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    undefined,
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const profileFor = statement =>
+    optimizedMetrics.routineResolutionProfile.slowestCalls.find(call =>
+      source.slice(call.rangeStart, call.rangeEnd) === statement
+    );
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.deepEqual(
+    optimized.routines[0].calls.map(call =>
+      call.target?.parameters.map(parameter => parameter.type.normalizedName)
+    ),
+    [['byte', 'estrutura'], ['estrutura', 'byte'], undefined]
+  );
+  assert.equal(profileFor('faça algo com o x e o y').candidatesExamined, 1);
+  assert.equal(profileFor('faça algo com o y e o x').candidatesExamined, 2);
+  assert.equal(profileFor('faça algo com o x e y e o y').resolved, false);
+});
+
 test('replays cached argument effects for expressions, fields, variables, and casts', () => {
   const source = [
     'Uma cifra binária é um byte.',

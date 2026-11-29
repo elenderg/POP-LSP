@@ -6432,7 +6432,7 @@ function resolveRoutineCallCore(
       )
       .map(({ match }) => match)
     : nameMatches;
-  const candidateMatches = preferMostSpecificRoutineCandidates
+  const compatibleCandidateMatches = preferMostSpecificRoutineCandidates
     ? candidatesBySpecificity.filter(nameMatch => {
       if (!isIncompatibleSingleLiteralRoutineCandidate(
         source,
@@ -6449,6 +6449,12 @@ function resolveRoutineCallCore(
       return false;
     })
     : candidatesBySpecificity;
+  const candidateMatches = preferMostSpecificRoutineCandidates
+    ? orderRoutineNameMatchesByParameterSpecificity(
+      compatibleCandidateMatches,
+      symbols
+    )
+    : compatibleCandidateMatches;
   if (activeRoutineResolutionProfileCounters?.currentCall) {
     activeRoutineResolutionProfileCounters.currentCall.normalizedName =
       nameMatches[0]?.name.name ?? statement;
@@ -6871,6 +6877,8 @@ function resolveRoutineCallCore(
     const separatorDistance = separatorMatch?.distance ?? 0;
 
     const distances: number[] = [];
+    const exactVariableArgumentTypes: (TypeReference | undefined)[] =
+      new Array<TypeReference | undefined>(argumentsList.length).fill(undefined);
     const fieldAccesses: RoutineFieldAccess[] = [];
     const variableAccesses: RoutineVariableAccess[] = [];
     const computedFieldAccesses: RoutineComputedFieldAccess[] = [];
@@ -7013,6 +7021,25 @@ function resolveRoutineCallCore(
       if (compatibleDistance === undefined) {
         break;
       }
+      if (
+        argumentsList.length === parameters.length &&
+        argumentType &&
+        !localVariable &&
+        !scalarArgumentType &&
+        !typeOperatorArgument &&
+        !typeCast &&
+        !expressionType &&
+        !hasImplicitDefiniteArticle &&
+        !implicitDefiniteArticle &&
+        isSimpleDefiniteArticleRoutineVariableArgument(
+          source,
+          argumentsList[index],
+          caller,
+          globalVariables
+        )
+      ) {
+        exactVariableArgumentTypes[index] = argumentType;
+      }
       distances.push(compatibleDistance);
     }
     if (distances.length !== argumentsList.length) {
@@ -7070,6 +7097,28 @@ function resolveRoutineCallCore(
     );
     if (preferMostSpecificRoutineCandidates) {
       resolvedNameEnd ??= nameEnd;
+      if (
+        !routine.returnParameter &&
+        distances.every(distance => distance === 0) &&
+        exactVariableArgumentTypes.every(
+          (type): type is TypeReference => type !== undefined
+        ) &&
+        separatorDistance === 0 &&
+        matchingCalls.length === 1 &&
+        canStopRoutineCandidateSearchAfterExactVariableMatch(
+          source,
+          statementRange,
+          candidateMatches,
+          candidateIndex,
+          nameMatch,
+          argumentEnd,
+          argumentsList,
+          exactVariableArgumentTypes,
+          symbols
+        )
+      ) {
+        break;
+      }
     }
   }
   const resolvedCall = matchingCalls.sort((first, second) =>
@@ -8511,6 +8560,221 @@ function isIncompatibleLiteralRoutineArgument(
     getLiteralRoutineArgumentTypeDistance(source, argument, expectedTypeName, symbols) ===
       undefined
   );
+}
+
+function orderRoutineNameMatchesByParameterSpecificity(
+  candidates: RoutineNameMatch[],
+  symbols: TypeSymbolTable
+): RoutineNameMatch[] {
+  if (candidates.length < 2) {
+    return candidates;
+  }
+  const ordered = [...candidates];
+  const groups = new Map<string, number[]>();
+  for (let index = 0; index < candidates.length; index++) {
+    const candidate = candidates[index];
+    if (
+      candidate.parameters.length === 0 ||
+      candidate.routine.returnParameter
+    ) {
+      continue;
+    }
+    const key = `${candidate.nameEnd}:${candidate.parameters.length}`;
+    const group = groups.get(key) ?? [];
+    group.push(index);
+    groups.set(key, group);
+  }
+
+  for (const indexes of groups.values()) {
+    // Keep the pairwise specificity ordering bounded for large overload sets.
+    if (indexes.length < 2 || indexes.length > 32) {
+      continue;
+    }
+    const edges = indexes.map(() => [] as number[]);
+    const incomingEdges = indexes.map(() => 0);
+    for (let first = 0; first < indexes.length; first++) {
+      for (let second = 0; second < indexes.length; second++) {
+        if (first === second) {
+          continue;
+        }
+        const firstParameters = candidates[indexes[first]].parameters;
+        const secondParameters = candidates[indexes[second]].parameters;
+        const distances = firstParameters.map((parameter, parameterIndex) =>
+          symbols.getBaseTypeDistance(
+            parameter.type.name,
+            secondParameters[parameterIndex].type.name
+          )
+        );
+        if (
+          distances.every(distance => distance !== undefined) &&
+          distances.some(distance =>
+            distance !== undefined && distance > 0
+          )
+        ) {
+          edges[first].push(second);
+          incomingEdges[second]++;
+        }
+      }
+    }
+
+    const remaining = new Set(indexes.map((_, index) => index));
+    const sorted: RoutineNameMatch[] = [];
+    while (remaining.size > 0) {
+      const next = [...remaining].find(index => incomingEdges[index] === 0);
+      if (next === undefined) {
+        break;
+      }
+      remaining.delete(next);
+      sorted.push(candidates[indexes[next]]);
+      for (const target of edges[next]) {
+        incomingEdges[target]--;
+      }
+    }
+    if (sorted.length === indexes.length) {
+      for (let index = 0; index < indexes.length; index++) {
+        ordered[indexes[index]] = sorted[index];
+      }
+    }
+  }
+  return ordered;
+}
+
+function isSimpleDefiniteArticleRoutineVariableArgument(
+  source: string,
+  argument: SourceRange,
+  caller: RoutineDeclaration,
+  globalVariables: GlobalVariableSymbolTable
+): boolean {
+  const article = readWord(source, argument.start, argument.end);
+  if (!article || !definiteArticles.has(
+    article.value.toLocaleLowerCase('pt-BR')
+  )) {
+    return false;
+  }
+  const variableName = normalizeTypeName(
+    source.slice(article.end, argument.end)
+  );
+  return Boolean(
+    variableName &&
+    (findRoutineVariable(caller, variableName) ||
+      globalVariables.lookup(variableName))
+  );
+}
+
+function canStopRoutineCandidateSearchAfterExactVariableMatch(
+  source: string,
+  statementRange: SourceRange,
+  candidates: RoutineNameMatch[],
+  candidateIndex: number,
+  selected: RoutineNameMatch,
+  argumentEnd: number,
+  argumentsList: SourceRange[],
+  actualTypes: TypeReference[],
+  symbols: TypeSymbolTable
+): boolean {
+  if (selected.parameters.length !== argumentsList.length) {
+    return false;
+  }
+  for (let index = candidateIndex + 1; index < candidates.length; index++) {
+    const candidate = candidates[index];
+    if (candidate.nameEnd < selected.nameEnd) {
+      break;
+    }
+    if (
+      candidate.nameEnd !== selected.nameEnd ||
+      candidate.parameters.length !== argumentsList.length ||
+      candidate.routine.returnParameter
+    ) {
+      return false;
+    }
+    const qualifier = findTrailingParentheticalQualifier(
+      source,
+      candidate.nameEnd,
+      statementRange.end
+    );
+    const candidateArgumentEnd = trimRoutineTrailingNameSuffix(
+      source,
+      candidate.nameEnd,
+      qualifier?.start ?? statementRange.end,
+      candidate.trailingNameSuffix
+    );
+    if (candidateArgumentEnd !== argumentEnd) {
+      return false;
+    }
+    const candidateArgumentRange = trimRange(
+      source,
+      candidate.nameEnd,
+      candidateArgumentEnd
+    );
+    let candidateArguments: SourceRange[];
+    if (argumentsList.length === 1) {
+      candidateArguments = [candidateArgumentRange];
+    } else {
+      const rawArguments = splitRoutineArguments(
+        source,
+        candidateArgumentRange
+      );
+      if (rawArguments.length !== candidate.parameters.length) {
+        return false;
+      }
+      const parameterSeparatedArguments =
+        splitRoutineArgumentsUsingParameterSeparators(
+          source,
+          candidateArgumentRange,
+          candidate.parameters,
+          candidate.routine
+        );
+      candidateArguments = trimScalarRoutineArgumentPrefixes(
+        source,
+        parameterSeparatedArguments ?? rawArguments,
+        candidate.parameters,
+        symbols
+      );
+    }
+    if (
+      candidateArguments.length !== argumentsList.length ||
+      candidateArguments.some((argument, argumentIndex) =>
+        argument.start !== argumentsList[argumentIndex].start ||
+        argument.end !== argumentsList[argumentIndex].end
+      )
+    ) {
+      return false;
+    }
+    let candidateDistance = 0;
+    let selectedIsAtLeastAsSpecific = true;
+    let candidateIsCompatible = true;
+    for (let argumentIndex = 0; argumentIndex < argumentsList.length; argumentIndex++) {
+      const expectedType = candidate.parameters[argumentIndex].type.name;
+      const distance = getRoutineArgumentTypeDistance(
+        actualTypes[argumentIndex],
+        expectedType,
+        symbols
+      );
+      if (distance === undefined) {
+        candidateIsCompatible = false;
+        break;
+      }
+      if (distance < 0) {
+        return false;
+      }
+      candidateDistance += distance;
+      if (
+        symbols.getBaseTypeDistance(
+          selected.parameters[argumentIndex].type.name,
+          expectedType
+        ) === undefined
+      ) {
+        selectedIsAtLeastAsSpecific = false;
+      }
+    }
+    if (!candidateIsCompatible) {
+      continue;
+    }
+    if (candidateDistance === 0 && !selectedIsAtLeastAsSpecific) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function splitRoutineArguments(
