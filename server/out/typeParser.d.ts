@@ -331,6 +331,7 @@ export interface ParseOptions {
     resolveRoutineCalls?: boolean;
     resolveRoutineParameterTypes?: boolean;
     cacheRoutineArgumentTypes?: boolean;
+    preferMostSpecificRoutineCandidates?: boolean;
     incrementalRoutineResolution?: boolean;
     verifyIncrementalRoutineResolution?: boolean;
     onIncrementalVerification?: (matched: boolean) => void;

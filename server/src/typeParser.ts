@@ -727,6 +727,7 @@ export interface ParseOptions {
   resolveRoutineCalls?: boolean;
   resolveRoutineParameterTypes?: boolean;
   cacheRoutineArgumentTypes?: boolean;
+  preferMostSpecificRoutineCandidates?: boolean;
   incrementalRoutineResolution?: boolean;
   verifyIncrementalRoutineResolution?: boolean;
   onIncrementalVerification?: (matched: boolean) => void;
@@ -1074,6 +1075,7 @@ interface RoutineArgumentTypeResolution {
 
 let activeRoutineResolutionProfileCounters: RoutineResolutionProfileCounters | undefined;
 let activeRoutineCallResolutionCaches: RoutineCallResolutionCaches | undefined;
+let preferMostSpecificRoutineCandidates = true;
 
 function createRoutineResolutionProfileCounters():
   RoutineResolutionProfileCounters {
@@ -2224,7 +2226,8 @@ export function resolveRoutineSyntaxRegions(
       globalVariables,
       symbols,
       diagnostics,
-      routineCandidates
+      routineCandidates,
+      true
     );
     routineCallResolutionMs = onProfile
       ? performance.now() - phaseStartedAt
@@ -2556,7 +2559,8 @@ function resolveTypeDeclarationSyntaxCore(
       symbols,
       diagnostics,
       routineCandidates,
-      options.cacheRoutineArgumentTypes !== false
+      options.cacheRoutineArgumentTypes !== false,
+      options.preferMostSpecificRoutineCandidates !== false
     );
   }
   const routineCallResolutionFinishedAt = onProfile || options.onProgress
@@ -3609,7 +3613,34 @@ function resolveRoutineCalls(
   symbols: TypeSymbolTable,
   diagnostics: ParserDiagnostic[],
   routineCandidates: RoutineDeclaration[] = routines,
-  cacheRoutineArgumentTypes = true
+  cacheRoutineArgumentTypes = true,
+  preferMostSpecificCandidates = true
+): void {
+  const previousPreference = preferMostSpecificRoutineCandidates;
+  preferMostSpecificRoutineCandidates = preferMostSpecificCandidates;
+  try {
+    resolveRoutineCallsCore(
+      source,
+      routines,
+      globalVariables,
+      symbols,
+      diagnostics,
+      routineCandidates,
+      cacheRoutineArgumentTypes
+    );
+  } finally {
+    preferMostSpecificRoutineCandidates = previousPreference;
+  }
+}
+
+function resolveRoutineCallsCore(
+  source: string,
+  routines: RoutineDeclaration[],
+  globalVariables: GlobalVariableDeclaration[],
+  symbols: TypeSymbolTable,
+  diagnostics: ParserDiagnostic[],
+  routineCandidates: RoutineDeclaration[],
+  cacheRoutineArgumentTypes: boolean
 ): void {
   const globalVariableSymbols = new GlobalVariableSymbolTable(globalVariables);
   for (const routine of routines) {
@@ -6388,13 +6419,25 @@ function resolveRoutineCallCore(
     ? new Map<string, RoutineArgumentTypeResolution>()
     : undefined;
   const nameMatches = findRoutineNameMatches(source, statementRange, routines);
+  const hasDifferentNameEnds = nameMatches.some(
+    match => match.nameEnd !== nameMatches[0]?.nameEnd
+  );
+  const candidateMatches = preferMostSpecificRoutineCandidates &&
+    hasDifferentNameEnds
+    ? nameMatches
+      .map((match, originalIndex) => ({ match, originalIndex }))
+      .sort((first, second) =>
+        second.match.nameEnd - first.match.nameEnd ||
+        first.originalIndex - second.originalIndex
+      )
+      .map(({ match }) => match)
+    : nameMatches;
   if (activeRoutineResolutionProfileCounters?.currentCall) {
     activeRoutineResolutionProfileCounters.currentCall.normalizedName =
       nameMatches[0]?.name.name ?? statement;
   }
   if (activeRoutineResolutionProfileCounters?.currentCall) {
-    activeRoutineResolutionProfileCounters.currentCall.candidatesExamined =
-      nameMatches.length;
+    activeRoutineResolutionProfileCounters.currentCall.candidatesExamined = 0;
   }
   if (activeRoutineResolutionProfileCounters) {
     activeRoutineResolutionProfileCounters.nameCandidatesExamined +=
@@ -6407,12 +6450,23 @@ function resolveRoutineCallCore(
   if (nameMatchResult) {
     nameMatchResult.matches = nameMatches;
   }
+  // Longer matched names outrank all shorter names in the final selection.
+  let resolvedNameEnd: number | undefined;
   for (
     let candidateIndex = 0;
-    candidateIndex < nameMatches.length;
+    candidateIndex < candidateMatches.length;
     candidateIndex++
   ) {
-    const nameMatch = nameMatches[candidateIndex];
+    const nameMatch = candidateMatches[candidateIndex];
+    if (
+      resolvedNameEnd !== undefined &&
+      nameMatch.nameEnd < resolvedNameEnd
+    ) {
+      break;
+    }
+    if (activeRoutineResolutionProfileCounters?.currentCall) {
+      activeRoutineResolutionProfileCounters.currentCall.candidatesExamined++;
+    }
     const candidateProfile =
       activeRoutineResolutionProfileCounters?.currentCall;
     const candidateStartedAt = candidateProfile ? performance.now() : 0;
@@ -6935,6 +6989,7 @@ function resolveRoutineCallCore(
       continue;
     }
 
+    const totalDistance = distances.reduce((total, distance) => total + distance, 0);
     matchingCalls.push({
       call: {
         name: createTypeReference(source, {
@@ -6952,7 +7007,7 @@ function resolveRoutineCallCore(
         localVariables: [...localVariablesByArgument.values()],
         target: routine
       },
-      distance: distances.reduce((total, distance) => total + distance, 0),
+      distance: totalDistance,
       nameLength: nameEnd - statementRange.start,
       separatorDistance
     });
@@ -6967,6 +7022,9 @@ function resolveRoutineCallCore(
       expressionResolutionMs,
       candidateProfile ? performance.now() - candidateStartedAt : 0
     );
+    if (preferMostSpecificRoutineCandidates) {
+      resolvedNameEnd ??= nameEnd;
+    }
   }
   const resolvedCall = matchingCalls.sort((first, second) =>
     second.nameLength - first.nameLength ||

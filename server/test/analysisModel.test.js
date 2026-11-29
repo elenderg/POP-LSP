@@ -1775,6 +1775,120 @@ test('caches repeated overload argument analysis without changing resolution', (
   ));
 });
 
+test('tries the longest routine name first without changing overload resolution', () => {
+  const source = [
+    'Um número é um byte.',
+    'Rotina para que se pinte um byte:',
+    '  Retorne.',
+    'Rotina para que se pinte e preencha um byte com um número:',
+    '  Retorne.',
+    'Rotina para que se teste:',
+    '  Pinte e preencha 1 com 2.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const call = optimized.routines[2].calls[0];
+  const optimizedCallProfile =
+    optimizedMetrics.routineResolutionProfile.slowestCalls[0];
+  const completeCallProfile =
+    completeMetrics.routineResolutionProfile.slowestCalls[0];
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(call.target.name.name, 'pinte e preencha');
+  assert.equal(optimizedCallProfile.candidatesExamined, 1);
+  assert.equal(completeCallProfile.candidatesExamined, 2);
+});
+
+test('falls back to shorter routine names when the most specific match fails', () => {
+  const source = [
+    'Um número é um byte.',
+    'Rotina para que se pinte um número:',
+    '  Retorne.',
+    'Rotina para que se pinte e preencha um byte com um número:',
+    '  Retorne.',
+    'Rotina para que se teste:',
+    '  Pinte e preencha 1.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(
+    optimizedMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
+    2
+  );
+  assert.equal(
+    completeMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
+    2
+  );
+});
+
+test('resolves a complete no-argument routine name before similar overloads', () => {
+  const source = [
+    'Um número é um byte.',
+    'Rotina para que se pinte um byte:',
+    '  Retorne.',
+    'Rotina para que se pinte um número:',
+    '  Retorne.',
+    'Rotina para que se pinte o Y maiúsculo:',
+    '  Retorne.',
+    'Rotina para que se teste:',
+    '  Pinte o Y maiúsculo.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(optimized.routines[3].calls[0].target.name.name, 'pinte o Y maiúsculo');
+  assert.equal(
+    optimizedMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
+    1
+  );
+  assert.equal(
+    completeMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
+    1
+  );
+});
+
 test('replays cached argument effects for expressions, fields, variables, and casts', () => {
   const source = [
     'Uma cifra binária é um byte.',
