@@ -1633,9 +1633,11 @@ const builtInStatementStarts = new Set([
 
   //'atribua', // atribua não é um built-in statement.
 
-  'diga', 'retorne', 'decodifique', 'preserve', 'empilhe', 'se',
-  'processe', 'itere', 'pare', 'reitere',
-  'aloque', 'desaloque', 'aponte', 'direcione', 'redirecione'
+  'diga', 'retorne', 'decodifique',  'se',
+   'itere', 'pare', 'reitere'
+  //, 'aloque', 'aponte', 'direcione', 'redirecione'
+  // 'empilhe', 'preserve' , 'processe'
+
 ]);
 const reservedStatementKeywordDisplayNames = new Map<string, string>([
   ['retorne', 'Retorne'],
