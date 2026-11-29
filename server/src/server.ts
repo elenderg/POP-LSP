@@ -146,6 +146,7 @@ const workspaceCompletionItems = new WeakMap<
 let documentSymbolsUpdatePromise: Promise<void> | undefined;
 let documentSymbolsUpdatePending = false;
 let workspaceInvalidationPending = false;
+let documentChangeUpdateTimer: ReturnType<typeof setTimeout> | undefined;
 const utf8EncodingPromptsSent = new Set<string>();
 const windows1252EncodedFiles = new Set<string>();
 
@@ -2260,6 +2261,16 @@ function updateDocumentSymbols(forceWorkspaceRefresh = false): Promise<void> {
   return updatePromise;
 }
 
+function scheduleDocumentChangeUpdate(): void {
+  if (documentChangeUpdateTimer) {
+    clearTimeout(documentChangeUpdateTimer);
+  }
+  documentChangeUpdateTimer = setTimeout(() => {
+    documentChangeUpdateTimer = undefined;
+    void updateDocumentSymbols();
+  }, 120);
+}
+
 function finishDocumentSymbolsUpdate(updatePromise: Promise<void>): void {
   if (documentSymbolsUpdatePromise !== updatePromise) {
     return;
@@ -2458,7 +2469,7 @@ documents.onDidChangeContent(({ document }) => {
       sourceBytes: Buffer.byteLength(source, 'utf8')
     });
   }
-  void updateDocumentSymbols();
+  scheduleDocumentChangeUpdate();
 });
 
 documents.onDidSave(({ document }) => {
@@ -2490,7 +2501,6 @@ documents.onDidClose(({ document }) => {
       sourceBytes: Buffer.byteLength(source, 'utf8')
     });
   }
-  parsedDocuments.delete(document.uri);
   connection.sendDiagnostics({ uri: document.uri, diagnostics: [] });
   void updateDocumentSymbols(true);
 });

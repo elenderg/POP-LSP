@@ -92,6 +92,7 @@ const workspaceCompletionItems = new WeakMap();
 let documentSymbolsUpdatePromise;
 let documentSymbolsUpdatePending = false;
 let workspaceInvalidationPending = false;
+let documentChangeUpdateTimer;
 const utf8EncodingPromptsSent = new Set();
 const windows1252EncodedFiles = new Set();
 // início
@@ -1696,6 +1697,15 @@ function updateDocumentSymbols(forceWorkspaceRefresh = false) {
     void updatePromise.then(() => finishDocumentSymbolsUpdate(updatePromise), () => finishDocumentSymbolsUpdate(updatePromise));
     return updatePromise;
 }
+function scheduleDocumentChangeUpdate() {
+    if (documentChangeUpdateTimer) {
+        clearTimeout(documentChangeUpdateTimer);
+    }
+    documentChangeUpdateTimer = setTimeout(() => {
+        documentChangeUpdateTimer = undefined;
+        void updateDocumentSymbols();
+    }, 120);
+}
 function finishDocumentSymbolsUpdate(updatePromise) {
     if (documentSymbolsUpdatePromise !== updatePromise) {
         return;
@@ -1853,7 +1863,7 @@ documents.onDidChangeContent(({ document }) => {
             sourceBytes: Buffer.byteLength(source, 'utf8')
         });
     }
-    void updateDocumentSymbols();
+    scheduleDocumentChangeUpdate();
 });
 documents.onDidSave(({ document }) => {
     if (profileEnabled) {
@@ -1883,7 +1893,6 @@ documents.onDidClose(({ document }) => {
             sourceBytes: Buffer.byteLength(source, 'utf8')
         });
     }
-    parsedDocuments.delete(document.uri);
     connection.sendDiagnostics({ uri: document.uri, diagnostics: [] });
     void updateDocumentSymbols(true);
 });
