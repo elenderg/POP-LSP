@@ -228,7 +228,7 @@ function pluralizeIS(word: string): string {
   if(hasAccentedVowel(word)){
     return word.slice(0, -2) + 'es'; // país -> países
   }
-  return word + 's'; //
+  return word + 'es'; //
 
 }
 

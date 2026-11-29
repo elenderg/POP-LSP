@@ -216,7 +216,7 @@ function pluralizeIS(word) {
     if (hasAccentedVowel(word)) {
         return word.slice(0, -2) + 'es'; // país -> países
     }
-    return word + 's'; //
+    return word + 'es'; //
 }
 function pluralizeX(word) {
     if (word === 'px') {
