@@ -262,6 +262,63 @@ suite('Português Puro definitions', () => {
         assert.match(hoverText(variableHover), /Tipo: `pessoa`/u);
         assert.deepEqual(vscode.languages.getDiagnostics(docUri), []);
     });
+    test('Shows documentation for naming and memory instructions on hover', async () => {
+        await (0, helper_1.activate)(docUri);
+        const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
+        await (0, helper_1.setTestContent)([
+            'Um tipo é uma estrutura com',
+            '  Um byte denominado nome,',
+            '  Um byte denominada descrição,',
+            '  Uns bytes denominados valores,',
+            '  Umas estruturas denominadas estruturas.',
+            'Um ponteiro é uma estrutura.',
+            'Uma lista é um ponteiro para uma lista estruturada.',
+            'Uma lista estruturada é uma estrutura.',
+            'Umas listas são uma estrutura.',
+            'Uma imagem é uma lista.',
+            'A imagem é uma imagem.',
+            'Rotina para que se use um byte denominado x:',
+            '  Preserve o x.',
+            '  Empilhe o x original.',
+            'Rotina para que se aloque:',
+            '  Aloque memória para um ponteiro.',
+            '  Aloque memória para a imagem.',
+            '  Aloque memória para umas listas.',
+            '  Desassocie o ponteiro.',
+            '  Desaloque a imagem.',
+            '  Destrua as listas.'
+        ].join('\n'));
+        await diagnosticsUpdated;
+        const document = await vscode.workspace.openTextDocument(docUri);
+        const text = document.getText();
+        const hoverAt = async (term, offset = 1) => {
+            const start = text.indexOf(term);
+            assert.notEqual(start, -1, `Expected source to contain "${term}"`);
+            const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', docUri, document.positionAt(start + offset));
+            return hovers?.[0]?.contents.map(content => typeof content === 'string' ? content : content.value).join('\n') ?? '';
+        };
+        for (const word of [
+            'denominado',
+            'denominada',
+            'denominados',
+            'denominadas'
+        ]) {
+            assert.match(await hoverAt(word), /nomeiam campos de estruturas/u);
+        }
+        for (const term of [
+            'Aloque memória para um ponteiro',
+            'Aloque memória para a imagem',
+            'Aloque memória para umas listas'
+        ]) {
+            const hover = await hoverAt(term);
+            assert.match(hover, /aloca memória para um parâmetro/u);
+            assert.match(hover, /`ponteiro`, `lista` ou `listas`/u);
+        }
+        assert.match(await hoverAt('Desassocie o ponteiro'), /liberam a memória previamente alocada/u);
+        assert.match(await hoverAt('Desaloque a imagem'), /liberam a memória previamente alocada/u);
+        assert.match(await hoverAt('Destrua as listas'), /liberam a memória previamente alocada/u);
+        assert.match(await hoverAt('original'), /acessa a cópia de uma variável ou parâmetro/u);
+    });
     test('Resolves definitions of global variables in assignment targets', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);

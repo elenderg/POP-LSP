@@ -1670,8 +1670,8 @@ const routineNameDelimiters = new Set([
 const reservedIdentifierWords = new Set([
   ...routineNameDelimiters,
   ...conjunctions,
-  'denominado', 'denominada', 'denominados', 'denominadas', 'chamado', 'chamada',
-  'chamados', 'chamadas', 'para', 'se', 'determine'
+  'denominado', 'denominada', 'denominados', 'denominadas', 'chamado', 'chamada', 'chamados', 'chamadas', 
+  'para', 'se', 'determine'
 ]);
 
 const normalizedTypeNameCache = new Map<string, string>();
@@ -5509,7 +5509,7 @@ function validateMemoryDeallocationStatement(
 ): boolean {
   const keyword = readWord(source, statement.start, statement.end);
   const keywordName = keyword?.value.toLocaleLowerCase('pt-BR');
-  if (keywordName !== 'destrua' && keywordName !== 'desaloque') {
+  if (keywordName !== 'destrua' && keywordName !== 'desaloque' && keywordName !== 'desassocie') {
     return false;
   }
   if (!keyword) {

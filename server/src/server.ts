@@ -1733,6 +1733,48 @@ function getReservedInstructionHover(
       'Processe o ponteiro.',
       '```'
     ].join('\n');
+  } else if (node.memoryAllocation) {
+    const statement = source.slice(node.range.start, node.range.end);
+    const match = /^\s*(aloque\s+memória)/iu.exec(statement);
+    if (!match) {
+      return undefined;
+    }
+    const start = node.range.start + match[0].length - match[1].length;
+    const end = start + match[1].length;
+    if (offset < start || offset >= end) {
+      return undefined;
+    }
+    return {
+      value: [
+        'A instrução *Aloque memória* aloca memória para um parâmetro, uma variável local ou global, ou um tipo derivado de `ponteiro`, `lista` ou `listas`.',
+        '',
+        '**Exemplos**',
+        '',
+        '```pop',
+        'Aloque memória para um ponteiro.',
+        'Aloque memória para a lista.',
+        'Aloque memória para as listas.',
+        '```'
+      ].join('\n'),
+      start,
+      end
+    };
+  } else if (node.memoryDeallocation) {
+    keyword = source.slice(node.range.start, node.range.end)
+      .trimStart()
+      .match(/^\p{L}+/u)?.[0]
+      .toLocaleLowerCase('pt-BR');
+    value = [
+      'As palavras-chave *Desaloque*, *Destrua* e *Desassocie* liberam a memória previamente alocada para um tipo.',
+      '',
+      '**Exemplos**',
+      '',
+      '```pop',
+      'Desassocie o ponteiro.',
+      'Desaloque a lista.',
+      'Destrua as listas.',
+      '```'
+    ].join('\n');
   } else if (node.simpleInstruction?.kind === 'decode') {
     keyword = 'decodifique';
     value = [
@@ -1796,6 +1838,14 @@ const languageKeywordHovers = new Map<string, string>([
   ...['um', 'uma', 'uns', 'umas', 'esse', 'essa', 'esses', 'essas'].map(word =>
     [word, indefiniteArticleHover] as const
   ),
+  ...['denominado', 'denominada', 'denominados', 'denominadas'].map(word => [
+    word,
+    'As palavras-chave *denominado*, *denominada*, *denominados* e *denominadas* nomeiam campos de estruturas, variáveis locais e parâmetros em cabeçalhos de rotinas e funções.\n\n**Exemplos**\n\n```pop\nUm tipo é uma estrutura com\n  Um campo denominado nome.\n\nRotina para que se use um parâmetro denominado x:\n  Atribua o x para uma variável local denominada y.\n```'
+  ] as const),
+  [
+    'original',
+    'A palavra-chave *original* acessa a cópia de uma variável ou parâmetro protegida anteriormente pela instrução *Preserve*. Após preservar uma variável, referências a seu nome original podem ser modificadas sem alterar a cópia acessada por *original*.\n\n**Exemplo**\n\n```pop\nPreserve a variável.\nAltere a variável original.\n```'
+  ],
   [
     'endereçamento',
     'A keyword *endereçamento* é utilizada para se obter o endereço de um tipo ou variável.\n\n**Exemplos**\n\n```pop\no endereçamento dum byte.\no endereçamento deste número.\n```'
