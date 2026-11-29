@@ -2220,24 +2220,46 @@ suite('Português Puro definitions', () => {
         assert.equal(diagnostics.filter(diagnostic => diagnostic.message === '"Diga" can only be used in a boolean function.').length, 2);
         assert.equal(diagnostics.filter(diagnostic => diagnostic.message === '"Diga" is a reserved statement keyword and cannot be used in a routine name.').length, 1);
     });
-    test('Preserves routine parameters by creating an original-name binding', async () => {
+    test('Preserves routine variables with original-name bindings', async () => {
         await (0, helper_1.activate)(docUri);
         const diagnosticsUpdated = (0, helper_1.waitForDiagnosticsUpdate)(docUri);
         await (0, helper_1.setTestContent)([
             'Um número é uma estrutura.',
+            'O valor global é um número.',
+            'Rotina para que se crie um número:',
+            '  Retorne.',
+            'Rotina para que se normalize um número:',
+            '  Retorne.',
             'Rotina para que se subdivida um número denominado valor e um número denominado quantidade:',
             '  Preserve o valor.',
             '  Preserve a quantidade.',
             '  Desloque o valor 16 bits para a direita.',
             '  Preserve o valor.',
             '  Preserve a variável inexistente.',
-            '  Preserve número.'
+            '  Preserve número.',
+            'Rotina para que se teste:',
+            '  Crie um número denominado valor local.',
+            '  Preserve o valor local.',
+            '  Preserve o valor global.',
+            '  Normalize o valor local original.',
+            '  Normalize o valor global original.'
         ].join('\n'));
         await diagnosticsUpdated;
         const diagnostics = vscode.languages.getDiagnostics(docUri);
-        const preserveErrors = diagnostics.filter(diagnostic => diagnostic.message === '"Preserve" must be followed by a definite article and the name of a routine parameter.');
+        const preserveErrors = diagnostics.filter(diagnostic => diagnostic.message === '"Preserve" must be followed by a definite article and the name of a variable.');
         assert.equal(preserveErrors.length, 2);
         assert.ok(preserveErrors.every(diagnostic => diagnostic.severity === vscode.DiagnosticSeverity.Error));
+        const document = await vscode.workspace.openTextDocument(docUri);
+        for (const testCase of [
+            { name: 'valor local original', expectedLine: 14 },
+            { name: 'valor global original', expectedLine: 1 }
+        ]) {
+            const offset = document.getText().lastIndexOf(testCase.name);
+            const definition = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', docUri, document.positionAt(offset));
+            assert.ok(definition);
+            assert.equal(definition.length, 1);
+            assert.equal(definition[0].range.start.line, testCase.expectedLine);
+        }
     });
     test('Reserves Preserve in routine names', async () => {
         await (0, helper_1.activate)(docUri);

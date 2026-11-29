@@ -763,10 +763,10 @@ const articles = new Set([
 ]);
 const builtInStatementStarts = new Set([
     //'atribua', // atribua não é um built-in statement.
-    'diga', 'retorne', 'decodifique', 'se',
+    'diga', 'retorne', 'se',
     'itere', 'pare', 'reitere'
     //, 'aloque', 'aponte', 'direcione', 'redirecione'
-    // 'empilhe', 'preserve' , 'processe'is
+    // 'empilhe', 'preserve' , 'processe' , 'decodifique',
 ]);
 const reservedStatementKeywordDisplayNames = new Map([
     ['retorne', 'Retorne'],
@@ -2349,7 +2349,7 @@ function processRoutineStatementCore(source, statement, caller, routines, global
             range: statement
         });
     }
-    if (validatePreserveStatement(source, statement, caller, diagnostics)) {
+    if (validatePreserveStatement(source, statement, caller, globalVariables, diagnostics)) {
         return false;
     }
     if (statementKind === 'atribua' &&
@@ -3045,7 +3045,7 @@ function parseSignedExpressionOperand(source, range) {
         range: operandRange
     };
 }
-function validatePreserveStatement(source, statement, routine, diagnostics) {
+function validatePreserveStatement(source, statement, routine, globalVariables, diagnostics) {
     const keyword = readWord(source, statement.start, statement.end);
     if (!keyword || keyword.value.toLocaleLowerCase('pt-BR') !== 'preserve') {
         return false;
@@ -3056,24 +3056,35 @@ function validatePreserveStatement(source, statement, routine, diagnostics) {
         definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))
         ? trimRange(source, article.end, argumentRange.end)
         : argumentRange;
-    const parameterName = normalizeTypeName(source.slice(parameterNameRange.start, parameterNameRange.end));
-    const parameter = article &&
-        definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))
-        ? routine.parameters.find(candidate => candidate.name.normalizedName === parameterName)
+    const variableName = normalizeTypeName(source.slice(parameterNameRange.start, parameterNameRange.end));
+    const hasDefiniteArticle = article !== undefined &&
+        definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'));
+    const localVariable = hasDefiniteArticle
+        ? findRoutineVariable(routine, variableName)
         : undefined;
-    if (!parameter) {
+    const globalVariable = hasDefiniteArticle && !localVariable
+        ? globalVariables.lookup(variableName)
+        : undefined;
+    const variable = localVariable ?? (globalVariable?.typeName
+        ? {
+            name: globalVariable.declaration.name,
+            type: createSyntheticTypeReference(globalVariable.typeName, parameterNameRange)
+        }
+        : undefined);
+    if (!variable) {
         diagnostics.push({
-            message: '"Preserve" must be followed by a definite article and the name of a routine parameter.',
+            message: '"Preserve" must be followed by a definite article and the name of a variable.',
             range: argumentRange.start < argumentRange.end ? argumentRange : keyword
         });
         return true;
     }
-    if (!routine.preservedParameters.some(preserved => preserved.parameter === parameter)) {
+    if (!routine.preservedParameters.some(preserved => preserved.parameter.name.normalizedName === variable.name.normalizedName)) {
         routine.preservedParameters.push({
-            parameter,
-            copyName: parameter.name.name,
-            originalName: `${parameter.name.name} original`,
+            parameter: variable,
+            copyName: variable.name.name,
+            originalName: `${variable.name.name} original`,
             copyRange: parameterNameRange,
+            scope: localVariable ? routine.range.start : undefined,
             range: statement
         });
     }
@@ -7844,9 +7855,15 @@ function getParsedReferences(parsed, onProfile) {
     const addVariableAccesses = (accesses, routine) => {
         for (const access of accesses ?? []) {
             const variable = findRoutineVariable(routine, access.reference.normalizedName);
+            const preserved = routine.preservedParameters.find(candidate => normalizeTypeName(candidate.originalName) ===
+                access.reference.normalizedName);
             const canonicalName = variable?.name.name ?? access.reference.name;
             add('variable', canonicalName, access.reference.range, {
-                scope: access.scope === undefined ? undefined : routine.range.start
+                scope: preserved
+                    ? preserved.scope
+                    : access.scope === undefined
+                        ? undefined
+                        : routine.range.start
             });
         }
     };
@@ -7931,9 +7948,7 @@ function getParsedReferences(parsed, onProfile) {
         }
         for (const preserved of routine.preservedParameters) {
             if (preserved.copyRange) {
-                add('variable', preserved.parameter.name.name, preserved.copyRange, {
-                    scope: routine.range.start
-                });
+                add('variable', preserved.parameter.name.name, preserved.copyRange, preserved.scope === undefined ? {} : { scope: preserved.scope });
             }
         }
         if (routine.computedField) {

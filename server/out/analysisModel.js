@@ -1538,7 +1538,7 @@ function getDocumentAnalysis(parsed, sourceLength = getDocumentSourceEnd(parsed)
         }
         for (const preserved of routine.preservedParameters) {
             const parent = statementNodes.get(`${preserved.range.start}:${preserved.range.end}`);
-            addNode('preserve-statement', preserved.range, parent ?? node, symbolIdFor('variable', preserved.parameter.name.range), { preservedParameter: preserved });
+            addNode('preserve-statement', preserved.range, parent ?? node, symbolIdFor('variable', preserved.copyRange ?? preserved.parameter.name.range), { preservedParameter: preserved });
         }
         for (const returnStatement of routine.returnStatements) {
             const parent = statementNodes.get(`${returnStatement.range.start}:${returnStatement.range.end}`);

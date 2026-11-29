@@ -66,10 +66,11 @@ export interface RoutineParameter {
     type: TypeReference;
 }
 export interface PreservedRoutineParameter {
-    parameter: RoutineParameter;
+    parameter: Pick<RoutineParameter, 'name' | 'type'>;
     copyName: string;
     originalName: string;
     copyRange?: SourceRange;
+    scope?: number;
     range: SourceRange;
 }
 export type ExpressionOperator = 'mais' | 'menos' | 'vezes' | 'dividido por' | 'junto com' | 'seguido de' | '/';

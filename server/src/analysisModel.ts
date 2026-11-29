@@ -2667,7 +2667,10 @@ export function getDocumentAnalysis(
         'preserve-statement',
         preserved.range,
         parent ?? node,
-        symbolIdFor('variable', preserved.parameter.name.range),
+        symbolIdFor(
+          'variable',
+          preserved.copyRange ?? preserved.parameter.name.range
+        ),
         { preservedParameter: preserved }
       );
     }

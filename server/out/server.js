@@ -1580,7 +1580,9 @@ connection.onCompletion((params) => profileRequest('completion', async (requestI
     if (routine) {
         const localVariables = [
             ...routine.parameters,
-            ...routine.preservedParameters.map(parameter => parameter.parameter),
+            ...routine.preservedParameters
+                .filter(preserved => preserved.scope !== undefined)
+                .map(preserved => preserved.parameter),
             ...(routine.returnParameter ? [routine.returnParameter] : []),
             ...routine.localVariables,
             ...routine.calls.flatMap(call => call.localVariables ?? []),
