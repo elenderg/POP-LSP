@@ -6403,6 +6403,7 @@ function resolveRoutineCallCore(
     call: RoutineCall;
     distance: number;
     nameLength: number;
+    trailingNameSuffixMatchLength: number;
     separatorDistance: number;
   }[] = [];
   const parsedArgumentsByNameEnd = new Map<string, {
@@ -6418,16 +6419,29 @@ function resolveRoutineCallCore(
   const argumentTypeResolutionCache = cacheRoutineArgumentTypes
     ? new Map<string, RoutineArgumentTypeResolution>()
     : undefined;
-  const nameMatches = findRoutineNameMatches(source, statementRange, routines);
+  const nameMatches = findRoutineNameMatches(source, statementRange, routines)
+    .map(nameMatch => ({
+      ...nameMatch,
+      trailingNameSuffixMatchLength: getRoutineTrailingNameSuffixMatchLength(
+        source,
+        statementRange,
+        nameMatch
+      )
+    }));
   const hasDifferentNameEnds = nameMatches.some(
     match => match.nameEnd !== nameMatches[0]?.nameEnd
   );
   const candidatesBySpecificity = preferMostSpecificRoutineCandidates &&
-    hasDifferentNameEnds
+    (
+      hasDifferentNameEnds ||
+      nameMatches.some(match => match.trailingNameSuffixMatchLength)
+    )
     ? nameMatches
       .map((match, originalIndex) => ({ match, originalIndex }))
       .sort((first, second) =>
         second.match.nameEnd - first.match.nameEnd ||
+        second.match.trailingNameSuffixMatchLength -
+        first.match.trailingNameSuffixMatchLength ||
         first.originalIndex - second.originalIndex
       )
       .map(({ match }) => match)
@@ -6475,6 +6489,7 @@ function resolveRoutineCallCore(
   }
   // Longer matched names outrank all shorter names in the final selection.
   let resolvedNameEnd: number | undefined;
+  let resolvedTrailingNameSuffixMatchLength = 0;
   for (
     let candidateIndex = 0;
     candidateIndex < candidateMatches.length;
@@ -6483,7 +6498,13 @@ function resolveRoutineCallCore(
     const nameMatch = candidateMatches[candidateIndex];
     if (
       resolvedNameEnd !== undefined &&
-      nameMatch.nameEnd < resolvedNameEnd
+      (
+        nameMatch.nameEnd < resolvedNameEnd ||
+        (
+          (nameMatch.trailingNameSuffixMatchLength ?? 0) <
+          resolvedTrailingNameSuffixMatchLength
+        )
+      )
     ) {
       break;
     }
@@ -7082,6 +7103,8 @@ function resolveRoutineCallCore(
       },
       distance: totalDistance,
       nameLength: nameEnd - statementRange.start,
+      trailingNameSuffixMatchLength:
+        nameMatch.trailingNameSuffixMatchLength ?? 0,
       separatorDistance
     });
     recordSlowRoutineCandidate(
@@ -7097,6 +7120,10 @@ function resolveRoutineCallCore(
     );
     if (preferMostSpecificRoutineCandidates) {
       resolvedNameEnd ??= nameEnd;
+      resolvedTrailingNameSuffixMatchLength = Math.max(
+        resolvedTrailingNameSuffixMatchLength,
+        nameMatch.trailingNameSuffixMatchLength ?? 0
+      );
       if (
         !routine.returnParameter &&
         distances.every(distance => distance === 0) &&
@@ -7123,6 +7150,8 @@ function resolveRoutineCallCore(
   }
   const resolvedCall = matchingCalls.sort((first, second) =>
     second.nameLength - first.nameLength ||
+    second.trailingNameSuffixMatchLength -
+    first.trailingNameSuffixMatchLength ||
     first.distance - second.distance ||
     first.separatorDistance - second.separatorDistance
   )[0]?.call;
@@ -7247,6 +7276,33 @@ function trimRoutineTrailingNameSuffix(
     }
   }
   return end;
+}
+
+function getRoutineTrailingNameSuffixMatchLength(
+  source: string,
+  statementRange: SourceRange,
+  nameMatch: RoutineNameMatch
+): number {
+  if (!nameMatch.trailingNameSuffix) {
+    return 0;
+  }
+  const qualifier = findTrailingParentheticalQualifier(
+    source,
+    nameMatch.nameEnd,
+    statementRange.end
+  );
+  const suffixEnd = trimRange(
+    source,
+    nameMatch.nameEnd,
+    qualifier?.start ?? statementRange.end
+  ).end;
+  const suffixStart = trimRoutineTrailingNameSuffix(
+    source,
+    nameMatch.nameEnd,
+    suffixEnd,
+    nameMatch.trailingNameSuffix
+  );
+  return suffixStart < suffixEnd ? suffixEnd - suffixStart : 0;
 }
 
 function getRoutineParameterSeparators(
@@ -8264,6 +8320,7 @@ interface RoutineNameMatch extends RoutineNameCandidate {
   nameStart: number;
   nameEnd: number;
   implicitDefiniteArticle?: boolean;
+  trailingNameSuffixMatchLength?: number;
 }
 
 interface RoutineNameLookupIndex {
@@ -8579,7 +8636,10 @@ function orderRoutineNameMatchesByParameterSpecificity(
     ) {
       continue;
     }
-    const key = `${candidate.nameEnd}:${candidate.parameters.length}`;
+    const key =
+      `${candidate.nameEnd}:` +
+      `${candidate.trailingNameSuffixMatchLength ?? 0}:` +
+      `${candidate.parameters.length}`;
     const group = groups.get(key) ?? [];
     group.push(index);
     groups.set(key, group);

@@ -1912,6 +1912,86 @@ test('prefers a complete literal header over a compatible parameter overload', (
   assert.equal(call.arguments.length, 0);
 });
 
+test('prefers matching trailing routine-name suffixes for scalar calls', () => {
+  const source = [
+    'Um número é um byte.',
+    'Uma unidade numérica é um número.',
+    'Um quadrado são 1440 unidades numéricas.',
+    'Rotina para que se pinte um byte: Retorne.',
+    'Rotina para que se pinte uns quadrados: Retorne.',
+    'Rotina para que se pinte uns quadrados diagonal: Retorne.',
+    'Rotina para que se pinte uns quadrados na diagonal: Retorne.',
+    'Rotina para que se teste:',
+    '  Pinte 1 quadrado na diagonal.',
+    '  Pinte 2 quadrados na diagonal.',
+    '  Pinte 1/2 quadrado na diagonal.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const calls = optimized.routines[4].calls;
+  const profileFor = (metrics, statement) =>
+    metrics.routineResolutionProfile.slowestCalls.find(call =>
+      source.slice(call.rangeStart, call.rangeEnd) === statement
+    );
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(call =>
+    call.target.trailingNameSuffix === 'na diagonal'
+  ));
+  assert.deepEqual(
+    calls.map(call => call.arguments[0].name),
+    ['1 quadrado', '2 quadrados', '1/2 quadrado']
+  );
+  for (const statement of [
+    'Pinte 1 quadrado na diagonal',
+    'Pinte 2 quadrados na diagonal',
+    'Pinte 1/2 quadrado na diagonal'
+  ]) {
+    assert.equal(profileFor(optimizedMetrics, statement).candidatesExamined, 1);
+    assert.ok(profileFor(completeMetrics, statement).candidatesExamined > 1);
+  }
+});
+
+test('falls back when a matching trailing routine-name suffix has incompatible arguments', () => {
+  const source = [
+    'Um número é um byte.',
+    'Uma unidade numérica é um número.',
+    'Um quadrado são 1440 unidades numéricas.',
+    'Uma string é uma estrutura.',
+    'Rotina para que se pinte uns quadrados: Retorne.',
+    'Rotina para que se pinte uma string na diagonal: Retorne.',
+    'Rotina para que se teste:',
+    '  Pinte 1 quadrado na diagonal.',
+    '  Retorne.'
+  ].join('\n');
+  let metrics;
+  const parsed = parseTypeDeclarations(
+    source,
+    undefined,
+    value => { metrics = value; }
+  );
+  const call = parsed.routines[2].calls[0];
+  const profile = metrics.routineResolutionProfile.slowestCalls[0];
+
+  assert.equal(call.target.trailingNameSuffix, undefined);
+  assert.equal(call.target.parameters[0].type.normalizedName, 'quadrados');
+  assert.equal(profile.candidatesExamined, 2);
+});
+
 test('uses literal types to skip incompatible single-parameter overloads', () => {
   const source = [
     'Uma string é uma estrutura.',

@@ -3908,13 +3908,20 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
     const argumentTypeResolutionCache = cacheRoutineArgumentTypes
         ? new Map()
         : undefined;
-    const nameMatches = findRoutineNameMatches(source, statementRange, routines);
+    const nameMatches = findRoutineNameMatches(source, statementRange, routines)
+        .map(nameMatch => ({
+        ...nameMatch,
+        trailingNameSuffixMatchLength: getRoutineTrailingNameSuffixMatchLength(source, statementRange, nameMatch)
+    }));
     const hasDifferentNameEnds = nameMatches.some(match => match.nameEnd !== nameMatches[0]?.nameEnd);
     const candidatesBySpecificity = preferMostSpecificRoutineCandidates &&
-        hasDifferentNameEnds
+        (hasDifferentNameEnds ||
+            nameMatches.some(match => match.trailingNameSuffixMatchLength))
         ? nameMatches
             .map((match, originalIndex) => ({ match, originalIndex }))
             .sort((first, second) => second.match.nameEnd - first.match.nameEnd ||
+            second.match.trailingNameSuffixMatchLength -
+                first.match.trailingNameSuffixMatchLength ||
             first.originalIndex - second.originalIndex)
             .map(({ match }) => match)
         : nameMatches;
@@ -3950,10 +3957,13 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
     }
     // Longer matched names outrank all shorter names in the final selection.
     let resolvedNameEnd;
+    let resolvedTrailingNameSuffixMatchLength = 0;
     for (let candidateIndex = 0; candidateIndex < candidateMatches.length; candidateIndex++) {
         const nameMatch = candidateMatches[candidateIndex];
         if (resolvedNameEnd !== undefined &&
-            nameMatch.nameEnd < resolvedNameEnd) {
+            (nameMatch.nameEnd < resolvedNameEnd ||
+                ((nameMatch.trailingNameSuffixMatchLength ?? 0) <
+                    resolvedTrailingNameSuffixMatchLength))) {
             break;
         }
         if (activeRoutineResolutionProfileCounters?.currentCall) {
@@ -4295,11 +4305,13 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
             },
             distance: totalDistance,
             nameLength: nameEnd - statementRange.start,
+            trailingNameSuffixMatchLength: nameMatch.trailingNameSuffixMatchLength ?? 0,
             separatorDistance
         });
         recordSlowRoutineCandidate(candidateProfile, nameMatch, candidateIndex, parameters, candidateArgumentCount, argumentSplittingMs, argumentTypeResolutionMs, expressionResolutionMs, candidateProfile ? node_perf_hooks_1.performance.now() - candidateStartedAt : 0);
         if (preferMostSpecificRoutineCandidates) {
             resolvedNameEnd ??= nameEnd;
+            resolvedTrailingNameSuffixMatchLength = Math.max(resolvedTrailingNameSuffixMatchLength, nameMatch.trailingNameSuffixMatchLength ?? 0);
             if (!routine.returnParameter &&
                 distances.every(distance => distance === 0) &&
                 exactVariableArgumentTypes.every((type) => type !== undefined) &&
@@ -4311,6 +4323,8 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
         }
     }
     const resolvedCall = matchingCalls.sort((first, second) => second.nameLength - first.nameLength ||
+        second.trailingNameSuffixMatchLength -
+            first.trailingNameSuffixMatchLength ||
         first.distance - second.distance ||
         first.separatorDistance - second.separatorDistance)[0]?.call;
     if (!resolvedCall) {
@@ -4380,6 +4394,15 @@ function trimRoutineTrailingNameSuffix(source, start, end, trailingNameSuffix) {
         }
     }
     return end;
+}
+function getRoutineTrailingNameSuffixMatchLength(source, statementRange, nameMatch) {
+    if (!nameMatch.trailingNameSuffix) {
+        return 0;
+    }
+    const qualifier = findTrailingParentheticalQualifier(source, nameMatch.nameEnd, statementRange.end);
+    const suffixEnd = trimRange(source, nameMatch.nameEnd, qualifier?.start ?? statementRange.end).end;
+    const suffixStart = trimRoutineTrailingNameSuffix(source, nameMatch.nameEnd, suffixEnd, nameMatch.trailingNameSuffix);
+    return suffixStart < suffixEnd ? suffixEnd - suffixStart : 0;
 }
 function getRoutineParameterSeparators(source, parameters, routine) {
     const parameterVariants = [
@@ -5174,7 +5197,9 @@ function orderRoutineNameMatchesByParameterSpecificity(candidates, symbols) {
             candidate.routine.returnParameter) {
             continue;
         }
-        const key = `${candidate.nameEnd}:${candidate.parameters.length}`;
+        const key = `${candidate.nameEnd}:` +
+            `${candidate.trailingNameSuffixMatchLength ?? 0}:` +
+            `${candidate.parameters.length}`;
         const group = groups.get(key) ?? [];
         group.push(index);
         groups.set(key, group);
