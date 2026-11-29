@@ -251,6 +251,8 @@ async function stopCpuProfiler(): Promise<void> {
   return cpuProfilerStopPromise;
 }
 
+
+if (cpuProfileEnabled) {
 /*
 console.error('[POP-LSP startup]', JSON.stringify({
   execPath: process.execPath,
@@ -274,7 +276,7 @@ process.on('uncaughtExceptionMonitor', (error, origin) => {
 });
 
 // fim
-
+}
 
 
 function documentAnalysisProfiler(
@@ -2694,11 +2696,19 @@ connection.onTypeDefinition(params => profileRequest('type-definition', async re
   }
 
   const documentDirectory = dirname(fileURLToPath(document.uri));
-  const declaration = getWorkspaceAnalysisIndex(
+  const workspaceAnalysis = getWorkspaceAnalysisIndex(
     workspaceDocuments,
     requestId,
     document.uri
-  ).getTypeDeclaration(documentDirectory, normalizeTypeName(typeName));
+  );
+  const normalizedTypeName = normalizeTypeName(typeName);
+  const resolvedTypeName = parsedDocument.symbols.lookup(typeName)?.normalizedName;
+  const declaration = workspaceAnalysis.getTypeDeclaration(
+    documentDirectory,
+    normalizedTypeName
+  ) ?? (resolvedTypeName && resolvedTypeName !== normalizedTypeName
+    ? workspaceAnalysis.getTypeDeclaration(documentDirectory, resolvedTypeName)
+    : undefined);
   const owner = declaration && workspaceDocuments.get(declaration.uri);
   if (declaration && owner) {
     return Location.create(declaration.uri, {
@@ -3644,7 +3654,12 @@ connection.onShutdown(async () => {
 
 documents.listen(connection);
 /*connection.listen();*/
+/*
 void startCpuProfiler().finally(() => {
+  connection.listen();
+}
+);*/
+void (cpuProfileEnabled ? startCpuProfiler() : Promise.resolve()).finally(() => {
   connection.listen();
 });
 

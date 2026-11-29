@@ -158,25 +158,27 @@ async function stopCpuProfiler() {
     })();
     return cpuProfilerStopPromise;
 }
-/*
-console.error('[POP-LSP startup]', JSON.stringify({
-  execPath: process.execPath,
-  execArgv: process.execArgv,
-  electronRunAsNode: process.env.ELECTRON_RUN_AS_NODE,
-  cpuProfSupported: process.allowedNodeEnvironmentFlags.has('--cpu-prof'),
-  argv: process.argv,
-  versions: process.versions
-}, null, 2));*/
-process.on('beforeExit', (code) => {
-    console.error('[POP-LSP CPU PROF] beforeExit:', code);
-});
-process.on('exit', (code) => {
-    console.error('[POP-LSP CPU PROF] exit:', code);
-});
-process.on('uncaughtExceptionMonitor', (error, origin) => {
-    console.error('[POP-LSP CPU PROF] uncaughtException:', origin, error);
-});
-// fim
+if (cpuProfileEnabled) {
+    /*
+    console.error('[POP-LSP startup]', JSON.stringify({
+      execPath: process.execPath,
+      execArgv: process.execArgv,
+      electronRunAsNode: process.env.ELECTRON_RUN_AS_NODE,
+      cpuProfSupported: process.allowedNodeEnvironmentFlags.has('--cpu-prof'),
+      argv: process.argv,
+      versions: process.versions
+    }, null, 2));*/
+    process.on('beforeExit', (code) => {
+        console.error('[POP-LSP CPU PROF] beforeExit:', code);
+    });
+    process.on('exit', (code) => {
+        console.error('[POP-LSP CPU PROF] exit:', code);
+    });
+    process.on('uncaughtExceptionMonitor', (error, origin) => {
+        console.error('[POP-LSP CPU PROF] uncaughtException:', origin, error);
+    });
+    // fim
+}
 function documentAnalysisProfiler(requestId, requestDocumentUri, documentUri = requestDocumentUri) {
     if (!profileEnabled) {
         return undefined;
@@ -2013,7 +2015,12 @@ connection.onTypeDefinition(params => profileRequest('type-definition', async (r
         return undefined;
     }
     const documentDirectory = (0, node_path_1.dirname)((0, node_url_1.fileURLToPath)(document.uri));
-    const declaration = getWorkspaceAnalysisIndex(workspaceDocuments, requestId, document.uri).getTypeDeclaration(documentDirectory, (0, typeParser_1.normalizeTypeName)(typeName));
+    const workspaceAnalysis = getWorkspaceAnalysisIndex(workspaceDocuments, requestId, document.uri);
+    const normalizedTypeName = (0, typeParser_1.normalizeTypeName)(typeName);
+    const resolvedTypeName = parsedDocument.symbols.lookup(typeName)?.normalizedName;
+    const declaration = workspaceAnalysis.getTypeDeclaration(documentDirectory, normalizedTypeName) ?? (resolvedTypeName && resolvedTypeName !== normalizedTypeName
+        ? workspaceAnalysis.getTypeDeclaration(documentDirectory, resolvedTypeName)
+        : undefined);
     const owner = declaration && workspaceDocuments.get(declaration.uri);
     if (declaration && owner) {
         return node_1.Location.create(declaration.uri, {
@@ -2685,7 +2692,12 @@ connection.onShutdown(async () => {
 });
 documents.listen(connection);
 /*connection.listen();*/
+/*
 void startCpuProfiler().finally(() => {
+  connection.listen();
+}
+);*/
+void (cpuProfileEnabled ? startCpuProfiler() : Promise.resolve()).finally(() => {
     connection.listen();
 });
 connection.onRequest('pop/profile/stop', async () => {

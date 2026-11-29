@@ -585,6 +585,41 @@ suite('Português Puro definitions', () => {
     ));
   });
 
+  test('Resolves plural list element names to their singular type definition', async () => {
+    await activate(docUri);
+    const diagnosticsUpdated = waitForDiagnosticsUpdate(docUri);
+    const source = [
+      'Uma lista é uma estrutura.',
+      'Uma coordenada é uma estrutura.',
+      'Uma localização é uma estrutura.',
+      '',
+      'Um vértice é uma lista com',
+      '  Uma coordenada denominada ordenada X,',
+      '  Uma coordenada denominada ordenada Y,',
+      '  Uma localização sob a ordenada X.',
+      '',
+      'Um polígono é uma lista com uns vértices.'
+    ].join('\n');
+    await setTestContent(source);
+    await diagnosticsUpdated;
+
+    const document = await vscode.workspace.openTextDocument(docUri);
+    const text = document.getText();
+    const pluralNameOffset = text.lastIndexOf('vértices');
+    const definitions = await vscode.commands.executeCommand<vscode.Location[]>(
+      'vscode.executeTypeDefinitionProvider',
+      docUri,
+      document.positionAt(pluralNameOffset + 2)
+    );
+
+    assert.ok(definitions);
+    assert.equal(definitions.length, 1);
+    assert.deepEqual(definitions[0].range, new vscode.Range(
+      new vscode.Position(4, 3),
+      new vscode.Position(4, 10)
+    ));
+  });
+
   test('Provides hierarchical document symbols for declarations and fields', async () => {
     await activate(docUri);
     const diagnosticsUpdated = waitForDiagnosticsUpdate(
