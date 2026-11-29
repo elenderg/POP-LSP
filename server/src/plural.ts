@@ -225,11 +225,8 @@ function pluralizeIS(word: string): string {
   if (word == 'lápis' || word ==  'íris' ||  word == 'oásis') {
     return word;
   }
-  if (word == 'país'){
-    return 'países';
-  }
   if(hasAccentedVowel(word)){
-    return word.slice(0, -2) + 'es'; // fóssil -> fósseis
+    return word.slice(0, -2) + 'es'; // país -> países
   }
   return word + 's'; //
 
