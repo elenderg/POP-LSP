@@ -1,34 +1,24 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = pluralize;
+const InvariantWords = new Set([
+    'muito',
+    'pouco',
+    'mais',
+    'menos',
+    'bastante',
+    'quase',
+    'demais',
+    'bem',
+    'deveras',
+]);
 function pluralize(word) {
+    if (!word) {
+        return word;
+    }
     const lowerWord = word.toLocaleLowerCase('pt-BR');
-    switch (lowerWord) {
-        case 'caráter': {
-            return 'carateres';
-            break;
-        }
-        case 'júnior': {
-            return 'juniores';
-            break;
-        }
-        case 'sênior': {
-            return 'seniores';
-            break;
-        }
-        case 'muito':
-        case 'pouco':
-        case 'mais':
-        case 'menos':
-        case 'bastante':
-        case 'quase':
-        case 'demais':
-        case 'bem':
-        case 'deveras':
-            {
-                return lowerWord;
-                break;
-            }
+    if (InvariantWords.has(lowerWord)) {
+        return lowerWord;
     }
     if (lowerWord.endsWith('ão')) {
         return pluralizeAo(lowerWord);
@@ -37,105 +27,63 @@ function pluralize(word) {
         return pluralizeL(lowerWord);
     }
     if (lowerWord.endsWith('m')) {
-        return lowerWord.slice(0, -1) + 'ns';
+        return pluralizeM(lowerWord);
     }
     if (lowerWord.endsWith('n')) {
-        return lowerWord + 'es';
+        return pluralizeN(lowerWord);
     }
     if (lowerWord.endsWith('r')) {
-        if (lowerWord === 'fecho-éclair') {
-            return 'fechos-éclair';
-        }
-        if (lowerWord === 'ecler') {
-            return lowerWord;
-        }
-        return lowerWord + 'es';
+        return pluralizeR(lowerWord);
     }
     if (lowerWord.endsWith('s')) {
-        if (lowerWord === 'ônibus' ||
-            lowerWord === 'vírus' ||
-            lowerWord === 'ânus' ||
-            lowerWord === 'cais' ||
-            lowerWord === 'arrais' ||
-            lowerWord === 'atlas' ||
-            lowerWord === 'lápis' ||
-            lowerWord === 'ônus') {
-            return lowerWord;
-        }
-        if (lowerWord.endsWith('as') ||
-            lowerWord.endsWith('es') ||
-            lowerWord.endsWith('os') ||
-            lowerWord.endsWith('aís')) {
-            return lowerWord + 'es';
-        }
-        if (lowerWord.endsWith('ás') ||
-            lowerWord.endsWith('âs')) {
-            return lowerWord.slice(0, -2) + 'ases';
-        }
-        if (lowerWord.endsWith('és') ||
-            lowerWord.endsWith('ês')) {
-            return lowerWord.slice(0, -2) + 'eses';
-        }
-        if (lowerWord.endsWith('ís')) {
-            return lowerWord.slice(0, -2) + 'ises';
-        }
-        if (lowerWord.endsWith('ós') ||
-            lowerWord.endsWith('ôs')) {
-            return lowerWord.slice(0, -2) + 'oses';
-        }
-        if (lowerWord.endsWith('ús')) {
-            return lowerWord.slice(0, -2) + 'uses';
-        }
-        return lowerWord + 'es';
+        return pluralizeS(lowerWord);
     }
     if (lowerWord.endsWith('x')) {
-        if (lowerWord === 'px') {
-            return 'pxs';
-        }
-        if (lowerWord === 'fax') {
-            return 'faxes';
-        }
-        if (lowerWord === 'córtex') {
-            return 'córtices';
-        }
-        if (lowerWord === 'cérvix') {
-            return 'cérvices';
-        }
-        return lowerWord;
+        return pluralizeX(lowerWord);
     }
     if (lowerWord.endsWith('z')) {
-        return lowerWord + 'es';
+        return pluralizeZ(lowerWord);
     }
-    return lowerWord + 's';
+    return lowerWord + 's'; // pai -> pais
 }
 function pluralizeAo(word) {
     switch (word) {
-        case 'cidadão':
-        case 'cristão':
-        case 'irmão':
-        case 'mão':
-        case 'órgão':
-        case 'sótão':
-        case 'refrão':
-            {
-                return word + 's';
-            }
-        case 'pão':
         case 'alemão':
-            {
-                return word.slice(0, -2) + 'es';
-            }
         case 'capitão':
-        case 'charlatão':
+        case 'pão':
+            {
+                return word.slice(0, -1) + 'es';
+            }
+        case 'anão':
+        case 'charlatão': /* O plural de charlatão pode ser charlatães ou charlatões. Estas duas formas estão corretas, mas a palavra charlatões é a mais usada pelos falantes.*/
+        case 'estação':
         case 'guardião':
         case 'leão':
         case 'limão':
+        case 'opinião':
+        case 'questão':
+        case 'verão':
+        case 'vulcão':
             {
                 return word.slice(0, -2) + 'ões';
             }
     }
     const subtext = word.slice(0, -2);
-    if (hasAccentedVowel(subtext)) {
+    /*
+      case 'bênção':
+      case 'cidadão':
+      case 'corrimão':
+      case 'cristão':
+      case 'irmão':
+      case 'mão':
+      case 'órgão':
+      case 'sótão':
+      case 'refrão':
+        {
+          return word + 's';
+        }
+    */
+    if (hasAccentedVowel(subtext)) { /* contempla  os casos acima, bem como ancião, vilão que tem 2 plurais possíveis */
         return word + 's';
     }
     return word.slice(0, -2) + 'ões';
@@ -156,7 +104,7 @@ function pluralizeL(word) {
     if (word === 'pixel') {
         return 'pixels';
     }
-    if (word.endsWith('al')) {
+    if (word.endsWith('al')) { // já contempla 'aval'
         return word.slice(0, -1) + 'is';
     }
     if (word.endsWith('el')) {
@@ -164,28 +112,137 @@ function pluralizeL(word) {
         if (hasAccentedVowel(subtext)) {
             return word.slice(0, -1) + 'is';
         }
-        return word.slice(0, -2) + 'éis';
+        return word.slice(0, -2) + 'éis'; // contempla o plural de mel, papel, anel
     }
     if (word.endsWith('il')) {
         const subtext = word.slice(0, -2);
-        if (hasAccentedVowel(subtext)) {
+        if (hasAccentedVowel(subtext)) { // exemplo: fóssil -> fósseis. projétil -> projéteis, réptil -> répteis
             return word.slice(0, -2) + 'eis';
         }
-        return word.slice(0, -1) + 's';
+        return word.slice(0, -1) + 's'; // exemplo: barril -> barris. fuzil -> fuzis. funil -> funis
     }
     if (word.endsWith('ol')) {
         const subtext = word.slice(0, -2);
         if (hasAccentedVowel(subtext)) {
-            return word.slice(0, -1) + 'is';
+            return word.slice(0, -1) + 'is'; // exemplo: álcool -> álcoois
         }
-        return word.slice(0, -2) + 'óis';
+        return word.slice(0, -2) + 'óis'; // exemplo: farol -> faróis
     }
     if (word.endsWith('ul')) {
-        if (word === 'cônsul') {
+        if (word === 'cônsul') { // plural de consul
             return 'cônsules';
         }
-        return word.slice(0, -1) + 'is';
+        return word.slice(0, -1) + 'is'; // azul -> azuis
     }
     return word + 's';
+}
+function pluralizeM(word) {
+    return word.slice(0, -1) + 'ns'; // já contempla  o plural de 'item', 'homem', 'jovem', 'álbum' etc
+}
+function pluralizeN(word) {
+    switch (word) {
+        case 'espécimen': {
+            return 'espécimes';
+        }
+        case 'hífen': {
+            return 'hífenes';
+        }
+        case 'abdômen': {
+            return 'abdômenes';
+        }
+    }
+    return word + 'es';
+}
+function pluralizeR(word) {
+    switch (word) {
+        case 'caráter': {
+            return 'caracteres';
+        }
+        case 'júnior': {
+            return 'juniores';
+        }
+        case 'sênior': {
+            return 'seniores';
+        }
+        case 'fecho-éclair': {
+            return 'fechos-éclair';
+        }
+        case 'ecler': {
+            return word;
+        }
+    }
+    return word + 'es';
+}
+function pluralizeS(word) {
+    if (word === 'ônibus' ||
+        word === 'vírus' ||
+        word === 'ânus' ||
+        word === 'cais' ||
+        word === 'arrais' ||
+        word === 'atlas' ||
+        word === 'lápis' ||
+        word === 'ônus') {
+        return word;
+    }
+    if (word.endsWith('as') ||
+        word.endsWith('es') ||
+        word.endsWith('os')) {
+        return word + 'es';
+    }
+    if (word.endsWith('ás') ||
+        word.endsWith('âs')) {
+        return word.slice(0, -2) + 'ases';
+    }
+    if (word.endsWith('és') ||
+        word.endsWith('ês')) {
+        return word.slice(0, -2) + 'eses';
+    }
+    if (word.endsWith('ís')) {
+        return pluralizeIS(word);
+    }
+    if (word.endsWith('ós') ||
+        word.endsWith('ôs')) {
+        return word.slice(0, -2) + 'oses';
+    }
+    if (word.endsWith('ús')) {
+        return word.slice(0, -2) + 'uses';
+    }
+    return word + 'es';
+}
+function pluralizeIS(word) {
+    if (word == 'lápis' || word == 'íris' || word == 'oásis') {
+        return word;
+    }
+    if (word == 'país') {
+        return 'países';
+    }
+    if (hasAccentedVowel(word)) {
+        return word.slice(0, -2) + 'es'; // fóssil -> fósseis
+    }
+    return word + 's'; //
+}
+function pluralizeX(word) {
+    if (word === 'px') {
+        return 'pxs';
+    }
+    if (word === 'fax') {
+        return 'faxes';
+    }
+    if (word === 'córtex') {
+        return 'córtices';
+    }
+    if (word === 'cérvix') {
+        return 'cérvices';
+    }
+    return word;
+}
+function pluralizeZ(word) {
+    if (word === 'juiz') {
+        return 'juízes'; // recebe o acento por conta do hiato
+    }
+    if (word === 'raiz') {
+        return 'raízes'; // recebe o acento por conta do hiato
+    }
+    return word + 'es'; // atriz, nariz, giz, perdiz, chafaris, cicatriz
 }
 //# sourceMappingURL=plural.js.map

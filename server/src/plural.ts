@@ -228,7 +228,10 @@ function pluralizeIS(word: string): string {
   if (word == 'país'){
     return 'países';
   }
-  return word.slice(0, -2) + 'íses'; 
+  if(hasAccentedVowel(word)){
+    return word.slice(0, -2) + 'es'; // fóssil -> fósseis
+  }
+  return word + 's'; //
 
 }
 
