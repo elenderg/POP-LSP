@@ -1,0 +1,992 @@
+Função para que se determine se uma string é igual a um byte;
+Função para que se determine se uma string é um byte:
+  Se a quantidade de caracteres desta string não for 1, diga não.
+  Se o conteúdo deste caractere inicial desta string for o byte, diga sim.
+  Diga não.
+
+Função para que se determine se uma string é compatível c/ o DOS:
+  Se a string estiver em branco, diga não.
+  Se o conteúdo deste caractere inicial desta string é o ponto final, diga não.
+  Lance um subtexto sobre a string.
+  Itere.
+    Se o subtexto estiver em branco, diga sim.
+    Se o conteúdo deste caractere inicial deste subtexto for a barra inclinada, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for a barra invertida, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for o sinal de dois pontos, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for o asterisco, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for o ponto de interrogação, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for as aspas duplas, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for o símbolo menor do que, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for o símbolo maior do que, diga não.
+    Se o conteúdo deste caractere inicial deste subtexto for a barra vertical, diga não.
+    Adicione 1 para o caractere inicial deste subtexto.
+  Reitere.
+
+Função para que se determine se uma string é maior que uma segunda string;
+Função para que se determine se uma string é maior do que uma segunda string:
+  Compare a string para a segunda string usando a quantidade de caracteres desta string e a quantidade de caracteres desta segunda string retornando um número.
+  Se o número for maior do que 0, diga sim.
+  Diga não.
+
+Função para que se determine se uma string é maior do que ou igual a uma segunda string;
+Função para que se determine se uma string é maior que ou igual a uma segunda string;
+Função para que se determine se uma string é maior ou igual a uma segunda string:
+  Compare a string para a segunda string usando a quantidade de caracteres desta string e a quantidade de caracteres desta segunda string retornando um número.
+  Se o número for maior do que ou igual a 0, diga sim.
+  Diga não.
+
+Função para que se determine se uma string está em uma segunda string:
+  Lance um subtexto sobre a segunda string.
+  Atribua o caractere inicial deste subtexto mais a quantidade de caracteres desta string menos 1 ao caractere final deste subtexto.
+  Itere.
+    Se o caractere final deste subtexto for maior do que o caractere final desta segunda string, diga não.
+    Se o subtexto for a string, diga sim.
+    Mova o subtexto usando 1.
+  Reitere.
+
+Função para que se determine se uma string está em um catálogo:
+  Se o catálogo for inexistente, diga não.
+  Se a string estiver em branco, diga não.
+  Encontre uma referência usando a string e o catálogo.
+  Se a referência for inexistente, diga não.
+  Diga sim.
+
+Função para que se determine se uma string é menor que uma segunda string;
+Função para que se determine se uma string é menor do que uma segunda string:
+  Compare a string para a segunda string usando a quantidade de caracteres desta string e a quantidade de caracteres desta segunda string retornando um número.
+  Se o número for menor do que 0, diga sim.
+  Diga não.
+
+Função para que se determine se uma string é menor do que ou igual a uma segunda string;
+Função para que se determine se uma string é menor que ou igual a uma segunda string;
+Função para que se determine se uma string é igual ou menor do que uma segunda string;
+Função para que se determine se uma string é igual ou menor que uma segunda string;
+Função para que se determine se uma string é menor ou igual a uma segunda string:
+  Compare a string para a segunda string usando a quantidade de caracteres desta string e a quantidade de caracteres desta segunda string retornando um número.
+  Se o número for menor do que ou igual a 0, diga sim.
+  Diga não.
+
+\ needs work por Spanish
+Função para que se determine se uma string está escrita incorretamente;
+Função para que se determine se uma string está escrito incorretamente:
+  Se o dicionário léxico for inexistente, diga não.
+  Se a string não for alguma palavra, diga não.
+  Preserve a string.
+  Se a string terminar com "'s", 
+    Remova os dois últimos caracteres desde a string. \ talvez seria útil removar apenas o primeiro
+  Se a string estiver no catálogo deste dicionário léxico, diga não.
+  Diga sim.
+
+Função para que se determine se uma string é wider do que uma caixa:
+  \ presume que a fonte esteja selecionada no contexto de dispositivo de memória
+  Obtenha um abcA e um abcC usando a string e o contexto de dispositivo de memória.
+  Obtenha uma largura usando a string e o contexto de dispositivo de memória.
+  Subtraia o abcA desde a largura.
+  Subtraia o abcC desde a largura.
+  Se a largura for maior do que a largura desta caixa, diga sim.
+  Diga não.
+
+Função para que se determine se um subtexto está sobre alguma espécie de contração:
+  Atribua o caractere inicial deste subtexto mais 1 para um endereço de byte .
+  Se o endereço de byte for maior do que o caractere final deste subtexto, diga não.
+  Se o conteúdo deste caractere inicial deste subtexto não for o apóstrofo, diga não.
+  Se o conteúdo deste endereço de byte não for alguma letra, diga não.
+  Diga sim.
+
+Função para que se determine se um terminal está totalmente prenchido:
+  Atribua a altura deste terminal dividido por 24 pixels para um número.
+  Se a contagem destes quoras deste terminal for maior do que o número, diga sim.
+  Diga não.
+
+Função para que se determine se uma caixa de texto pode ser refeita;
+Função para que se determine se uma caixa de texto pode ser refeito:
+  Se a caixa de texto for inexistente, diga não.
+  Se a última caixa de texto destas alterações desta caixa de texto for inexistente, diga não.
+  Diga sim.
+
+Função para que se determine se uma caixa de texto pode ser desfeita;
+Função para que se determine se uma caixa de texto pode ser desfeito:
+  Se a caixa de texto for inexistente, diga não.
+  Se a última caixa de texto destas restaurações desta caixa de texto for inexistente, diga não.
+  Diga sim.
+
+Função para que se determine se uma caixa de texto foi alterado:
+  Se a caixa de texto for inexistente, diga não.
+  Se o sinalizador de alteração desta caixa de texto estiver ativo, diga sim.
+  Diga não.
+
+Função para que se determine se há something para backspace em uma caixa de texto;
+Função para que se determine se existe something para backspace em uma caixa de texto:
+  Se a caixa de texto for inexistente, diga não.
+  Se something estiver selecionado na caixa de texto, diga sim.
+  Se o número de linhas do cursor desta seleção desta caixa de texto não for 1, diga sim.
+  Se o cursor da coluna desta seleção desta caixa de texto não for 1, diga sim.
+  Diga não.
+
+Função para que se determine se há something para remover em uma caixa de texto;
+Função para que se determine se existe something para remover em uma caixa de texto:
+  Se a caixa de texto for inexistente, diga não.
+  Se something estiver selecionado na caixa de texto, diga sim.
+  Se o número de linhas do cursor desta seleção desta caixa de texto não for a contagem de linhas desta caixa de texto, diga sim. \ calculated field
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Se o cursor da coluna desta seleção desta caixa de texto não for a quantidade de caracteres desta string desta linha de texto, diga sim.
+  Diga não.
+
+Função para que se determine se há caixa de texto na área de transferência do Windows;
+Função para que se determine se existe caixa de texto sobre a área de transferência do Windows:
+  Processe "user32.dll" "IsClipboardFormatAvailable" com
+  \Determina se a área de transferência contém dados com o formato especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-isclipboardformatavailable
+  1 [format = CF_TEXT]  \ Consulte https://learn.microsoft.com/pt-br/windows/win32/dataxchg/standard-clipboard-formats
+  Retornando um número.
+  Se o número for 0, diga não.
+  Diga sim.
+
+Função para que se determine se umas listas estão vazios;
+Função para que se determine se umas listas estão vazias;
+Função para que se determine se umas listas estão vazia;
+Função para que se determine se umas listas estão vazio:
+  Se a lista inicial destas listas for inexistente, diga sim.
+  Diga não.
+
+Função para que se determine se um segmento inicial é numeric:
+  Preserve o segmento inicial.
+  Remova os caracteres ignoráveis no início desde o segmento inicial.
+  Se o segmento inicial estiver em branco, diga não.
+  Itere.
+    Obtenha um byte desde o segmento inicial.
+    Se o byte não for algum dígito, diga não.
+    Se o segmento inicial estiver em branco, diga sim.
+  Reitere.
+
+Função para que se determine se o usuário clicou sobre umas alternativas;
+Função para que se determine se o usuário clicou em umas alternativas:
+  Itere.
+  Se o botão esquerdo deste mouse não estiver para baixo, diga não.
+  Encontre uma alternativa usando a localização deste mouse.
+  Se a alternativa não puder ser encontrada, diga não.
+  Diga sim.
+
+Função para que se determine se um ponteiro está preenchido;
+Função para que se determine se um ponteiro é localizável;
+Função para que se determine se podemos encontrar um ponteiro;
+Função para que se determine se we could encontre um ponteiro;
+Função para que se determine se we did encontre um ponteiro;
+Função para que se determine se we pode encontre um ponteiro:
+  \ deveria ser "can" not "ca", compilador bug
+  Se o ponteiro for inexistente, diga não.
+  Diga sim.
+
+Função para que se determine se estamos acima de uma caixa:
+  Se a coordenada Y desta localização deste contexto for menor do que a coordenada Y1 desta caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos acima de uma coordenada:
+  Se a coordenada Y desta localização deste contexto for menor do que a coordenada, diga sim.
+  Diga não.
+
+Função para que se determine se estamos acima de uma linha reta horizontal:
+  Se a localização deste contexto estiver acima dessa linha reta horizontal, diga sim.
+  Diga não.
+
+Função para que se determine se estamos em cima ou em baixo de uma caixa:
+  Se a coordenada Y desta localização deste contexto for menor do que a coordenada Y1 desta caixa, diga sim.
+  Se a coordenada Y desta localização deste contexto for maior do que a coordenada Y2 desta caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos acima de uma localização:
+  Se a coordenada Y desta localização deste contexto for menor do que a coordenada Y desta localização, diga sim.
+  Diga não.
+
+Função para que se determine se estamos debaixo de uma caixa:
+  Se a coordenada Y desta localização deste contexto for maior do que a coordenada Y2 desta caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos debaixo de uma coordenada:
+  Se a coordenada Y desta localização deste contexto for maior do que a coordenada, diga sim.
+  Diga não.
+
+Função para que se determine se estamos debaixo de uma linha reta horizontal:
+  Se a localização deste contexto estiver debaixo dessa linha reta horizontal, diga sim.
+  Diga não.
+
+Função para que se determine se estamos debaixo de uma localização:
+  Se a coordenada Y desta localização deste contexto for maior do que a coordenada Y desta localização, diga sim.
+  Diga não.
+
+Função para que se determine se estamos voltada para o north:
+  \ *** need east, south, west
+  Normalize a orientação deste contexto.
+  Se a orientação deste contexto for 0, diga sim.
+  Diga não.
+
+Função para que se determine se estamos no lado esquerdo de uma caixa;
+Função para que se determine se estamos na esquerda de uma caixa;
+Função para que se determine se estamos lado esquerdo de uma caixa:
+  Se a coordenada X desta localização deste contexto for menor do que a coordenada X1 desta caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos na esquerda ou na direita de uma caixa;
+Função para que se determine se estamos no lado esquerdo ou no lado direito de uma caixa:
+  Se a coordenada X desta localização deste contexto for menor do que a coordenada X1 desta caixa, diga sim.
+  Se a coordenada X desta localização deste contexto for maior do que a coordenada X2 desta caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos fora de uma caixa:
+  Se a localização deste contexto estiver fora dessa caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos no lado direito de uma caixa:
+  Se a coordenada X desta localização deste contexto for maior do que a coordenada X2 desta caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos em uma caixa:
+  Se a localização deste contexto estiver na caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos dentre uns twips em uma caixa:
+  Se a localização deste contexto estiver dentre os twips em a caixa, diga sim.
+  Diga não.
+
+Função para que se determine se estamos com sorte:
+  Escolha aleatoriamente um número entre 1 e 100.
+  Se o número for menor do que 51, diga sim.
+  Diga não.
+
+Rotina para que se decifre um trecho usando uma palavra-passe:
+  \ sets erro do fluxo de entrada/saída if failure
+  Limpe o erro do fluxo de entrada/saída.
+  Crie uma Sessão Criptografada usando o palavra-passe.
+  Se a Sessão Criptografada for inexistente, retorne.
+  Converta o trecho tal como uma cifra hexadecimal para um texto hexadecimal.
+  Atribua a quantidade de caracteres deste texto hexadecimal para uma quantidade de caracteres.
+  Processe "advapi32.dll" "CryptDecrypt" com
+  \ Descriptografa os dados criptografados anteriormente usando a função CryptEncrypt.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wincrypt/nf-wincrypt-cryptdecrypt Importante: Esta API está obsoleta.
+    A hCryptKey desta Sessão Criptografada [hKey]  \ Consulte:
+    \ https://learn.microsoft.com/pt-br/windows/desktop/api/wincrypt/nf-wincrypt-cryptgenkey
+    \ https://learn.microsoft.com/pt-br/windows/desktop/api/wincrypt/nf-wincrypt-cryptimportkey
+    e 0 [hHash] \ Consulte:
+    \ https://learn.microsoft.com/pt-br/windows/desktop/api/wincrypt/nf-wincrypt-cryptcreatehash
+    \ https://learn.microsoft.com/pt-br/windows/desktop/api/wincrypt/nf-wincrypt-cryptgethashparam
+    \ https://learn.microsoft.com/pt-br/windows/desktop/api/wincrypt/nf-wincrypt-cryptsignhasha
+    \ https://learn.microsoft.com/pt-br/windows/desktop/api/wincrypt/nf-wincrypt-cryptverifysignaturea
+    e 1 [Final]
+    e 0 [dwFlags]
+    e O caractere inicial deste texto hexadecimal [*pbData]
+    e O endereçamento deste quantidade de caracteres [*pdwDataLen]
+  Retornando um número resultante.
+  Se o número resultante for 0,
+    Atribua "Erro ao decifrar os dados." ao erro do fluxo de entrada/saída;
+    Escreva o erro do fluxo de entrada/saída junto com o texto CRLF para StdOut;
+    Destrua a Sessão Criptografada;
+    Retorne.
+  Destrua a Sessão Criptografada.
+  Atribua o texto hexadecimal ao trecho.
+
+Rotina para que se solte uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Atribua o cursor de texto desta seleção desta caixa de texto ao âncora desta seleção desta caixa de texto. \seleção
+
+Rotina para que se destrua um Sessão Criptografada:
+  Se a Sessão Criptografada for inexistente, retorne.
+  Processe "advapi32.dll" "CryptDestroyKey" com
+  \ Libera a chave criptográfica de uma sessão criptografada
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wincrypt/nf-wincrypt-cryptdestroykey
+    A hCryptKey desta Sessão Criptografada.[hKey]
+  Processe "advapi32.dll" "CryptDestroyHash" com
+  \ Destrói o objeto hash referenciado pelo parâmetro hHash.
+  \\ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wincrypt/nf-wincrypt-cryptdestroyhash
+    O hCryptHash desta Sessão Criptografada. [hHash]
+  Processe "advapi32.dll" "CryptReleaseContext" com
+  \ Libera o identificador de um provedor de serviços criptográficos (CSP) e um contêiner de chave.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wincrypt/nf-wincrypt-cryptreleasecontext
+  \Importante: Esta API está obsoleta. O softwares deveriam começar a usar APIs de criptografia de última geração. A Microsoft pode remover esta API em versões futuras.
+    O hCryptProv desta Sessão Criptografada [hProv]
+    e 0. [dwFlags]
+  Desaloque a Sessão Criptografada.
+
+Rotina para que se destrua um GpImage:
+  Se o GpImage for inexistente, retorne.
+  Processe "gdiplus.dll" "GdipDisposeImage" com o GpImage. [*image] \ Descarta o objeto Image
+  Esvazie o GpImage.
+
+Rotina para que se destrua um GpImageAttributes: \ destrua/descarte
+  Se o GpImageAttributes for inexistente, retorne.
+  Processe "gdiplus.dll" "GdipDisposeImageAttributes" com o GpImageAttributes. [*imageattr]
+  Esvazie o GpImageAttributes.
+
+Rotina para que se destrua o hBrush de um canvas:
+  Processe "gdi32.dll" "SelectObject" com  \ Seleciona um objeto no contexto de dispositivo (DC) especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-selectobject
+    O canvas [hDC]
+    e O null hBrush  [h]
+  Retornando um hBrush.
+  Processe "gdi32.dll" "DeleteObject" com
+  \ Exclui o hBrush
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-deleteobject
+    O hBrush.
+
+Rotina para que se destrua o número da fonte de um canvas:
+  Processe "gdi32.dll" "SelectObject" com o canvas e o null número da fonte retornando um número da fonte.
+  Processe "gdi32.dll" "DeleteObject" com o número da fonte.
+
+Rotina para que se destrua o hPen de um canvas:
+  Processe "gdi32.dll" "SelectObject" com o canvas [hDC] e o null hPen [h] retornando um hPen.
+  Processe "gdi32.dll" "DeleteObject" com o hPen.
+
+Rotina para que se destrua uma hRgn:
+  Processe "gdi32.dll" "DeleteObject" com o hRgn. [ho]
+
+Rotina para que se destrua um catálogo:
+  Se o catálogo for inexistente, retorne.
+  Itere.
+    Obtenha um recipiente usando o catálogo.
+    Se o recipiente for inexistente, pare.
+    Destrua as referências deste recipiente.
+  Reitere.
+  Desassocie o primeiro recipiente deste catálogo.
+  Desaloque o catálogo.
+
+Rotina para que se destrua um endereço completo no sistema de arquivos:
+  Defina o endereço completo para modo de leitura&gravação.
+  Se o endereço completo for do tipo pasta, 
+    Destrua o endereço completo no sistema de arquivos (pasta).
+  Se o endereço completo for do tipo arquivo, 
+    Destrua o endereço completo no sistema de arquivos (arquivo).
+
+Rotina para que se destrua um endereço completo no sistema de arquivos (pasta):
+  Itere. \ Primeiramente é necessário excluir os arquivos da pasta.
+    Obtenha um item desde o endereço completo.
+    Se o item não for encontrado, pare.
+    Atribua o endereço completo para uma segunda endereço completo.
+    Acrescente o designador deste item para a segunda endereço completo.
+    Destrua a segunda endereço completo no sistema de arquivos.
+    Se o erro do fluxo de entrada/saída não estiver em branco, retorne.
+  Reitere.
+  Preserve o endereço completo.
+  Anexe o caractere NULL após o endereço completo.
+  Processe "kernel32.dll" "RemoveDirectoryA" com
+  \ Exclui um diretório vazio.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-removedirectorya
+    O caractere inicial deste endereço completo [lpPathName]
+  Retornando um número.
+  Limpe o erro do fluxo de entrada/saída.
+  Se o número não for 0, retorne.
+  Atribua "Erro. Não foi possível apagar a pasta '" junto com o endereço completo seguido de "'." ao erro do fluxo de entrada/saída.
+
+Rotina para que se destrua uma endereço completo no sistema de arquivos (arquivo):
+  Preserve o endereço completo.
+  Anexe o caractere NULL após o endereço completo.
+  Processe "kernel32.dll" "DeleteFileA" com
+  \ Exclui um arquivo
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-deletefilea
+    O caractere inicial deste endereço completo [lpFileName]
+  Retornando um número.
+  Limpe o erro do fluxo de entrada/saída.
+  Se o número não for 0, retorne.
+  Atribua "Erro. Não foi possível apagar o arquivo: " junto com o endereço completo seguido de "." ao erro do fluxo de entrada/saída.
+
+Rotina para que se destrua uma imagem:
+  Se a imagem for inexistente, retorne.
+  Destrua o gpBitmap desta imagem.
+  Desaloque a imagem.
+
+Rotina para que se destrua um soquete:
+  Processe "ws2_32.dll" "closesocket" com
+  \ Fecha um soquete existente.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winsock/nf-winsock-closesocket
+    O soquete.[s]
+
+Rotina para que se destrua um vértice usando um polígono:
+  Se o vértice for inexistente, retorne.
+  Se o polígono for inexistente, retorne.
+  Preserve o vértice.
+  Remova o vértice desde os vértices deste polígono.
+  Destrua o vértice.
+
+Rotina para que se destrua uma requisição WinHTTP:
+  Se a requisição WinHTTP for inexistente, retorne.
+  Processe "winhttp.dll" "WinHttpCloseHandle" com
+  \Fecha um identificador HINTERNET.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winhttp/nf-winhttp-winhttpclosehandle
+  \Para mais detalhes, consulte https://learn.microsoft.com/pt-br/windows/win32/winhttp/hinternet-handles-in-winhttp
+    O número identificador de requisição [hInternet] desta requisição WinHTTP.
+  Processe "winhttp.dll" "WinHttpCloseHandle" com o número identificador de conexão [hInternet] desta requisição WinHTTP.
+  Processe "winhttp.dll" "WinHttpCloseHandle" com o número identificador de sessão [hInternet]  desta requisição WinHTTP.
+  Desaloque a requisição WinHTTP.
+
+Rotina para que se divida uma fração por uma segunda fração:
+  Preserve a segunda fração.
+  Inverta verticalmente a segunda fração.
+  Multiplique a fração pela segunda fração.
+
+Rotina para que se divida uma fração por um número:
+  Multiplique o denominador desta fração pelo número.
+  Reduza a fração.
+
+Rotina para que se divida um número por uma fração:
+  Preserve a fração.
+  Inverta verticalmente a fração.
+  Multiplique o número pela fração.
+
+Rotina para que se divida um par de números por um segundo par de números:
+  Divida o número X deste par de números pelo número X deste segundo par de números.
+  Divida o número Y deste par de números pelo número Y deste segundo par de números.
+
+Rotina para que se divida um par de números por um número:
+  Divida o número X deste par de números pelo número.
+  Divida o número Y deste par de números pelo número.
+
+Rotina para que se divida um par de números por um número e um segundo número:
+  Divida o número X deste par de números pelo número.
+  Divida o número Y deste par de números pelo segundo número.
+
+Rotina para que se duplique o valor de um número;
+Rotina para que se duplique um número;
+Rotina para que se dobre o valor de um número;
+Rotina para que se dobre um número;
+Rotina para que se double um número:
+  Adicione o número para o número.
+
+Rotina para que se pinte e preencha uma caixa com uma cor:
+  Pinte a caixa com a cor e a cor.
+
+Rotina para que se pinte as linhas de texto visíveis de uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Itere.
+    Obtenha uma linha de texto desde as linhas de texto desta caixa de texto.
+    Se a linha de texto for inexistente, retorne.
+    Se a linha de texto na caixa de texto não estiver visível, reitere.
+    Pinte a linha de texto na caixa de texto.
+  Reitere.
+
+Rotina para que se pinte as linhas de texto visíveis de uma caixa de texto (edição):
+  Se a caixa de texto for inexistente, retorne.
+  Itere.
+    Obtenha uma linha de texto desde as linhas de texto desta caixa de texto.
+    Se a linha de texto for inexistente, retorne.
+    Se a linha de texto na caixa de texto não for visível, reitere.
+    Pinte a linha de texto na caixa de texto (edição).
+  Reitere.
+
+Rotina para que se pinte uma caixa:
+  Pinte a caixa com a cor preta e a cor branca.
+
+Rotina para que se pinte uma caixa (focus style):
+  Preserve a caixa.
+  Adicione a quantidade de twips/pixel para o canto inferior direito desta caixa.
+  Processe "gdi32.dll" "LPtoDP" com
+  \ Converte coordenadas lógicas em coordenadas de dispositivo.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-lptodp
+    O contexto do dispositivo atual [hdc]
+    e O endereçamento desta caixa [lppt] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-point
+    e 2. [c]
+  Converta a cor branca para um código da cor. \ sugestão de termo: código de tonalidade
+  Processe "gdi32.dll" "SetBkColor" com
+  \ Define a cor de fundo atual para o valor da cor especificada
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setbkcolor
+    O contexto do dispositivo atual [hdc]
+    e O código da cor. [color] \ Para criar um valor COLORREF, use a macro RGB.
+  Converta a cor preta para um segundo código da cor.
+  Processe "gdi32.dll" "SetTextColor" com
+  \ Define a cor do texto para o contexto de dispositivo especificado para a cor especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-settextcolor
+    O contexto do dispositivo atual [hdc]
+    e O segundo código da cor. [color]
+  Processe "gdi32.dll" "SetMapMode" com
+  \ Define o modo de mapeamento do contexto de dispositivo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setmapmode
+    O contexto do dispositivo atual [hdc]
+    e 1 [iMode = MM_TEXT].
+  Processe "user32.dll" "DrawFocusRect" com
+  \ Desenha um retângulo estilizado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-drawfocusrect
+    O contexto do dispositivo atual [hdc]
+    e O endereçamento desta caixa.[*lprc] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-rect
+  Normalize o contexto do dispositivo atual.
+
+\Rotina para que se pinte o interior de uma caixa de uma cor só;
+\Rotina para que se pinte o interior de uma caixa com uma cor só;
+Rotina para que se pinte uma caixa em uma cor:
+  Pinte a caixa com a cor [preenchimento] e a cor preta [borda].
+
+Rotina para que se pinte o cursor de texto em uma caixa de texto:
+\refere-se ao cursor de texto dos arquivos de texto
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma caixa por [para] o cursor de texto na caixa de texto.
+  Se a caixa não estiver tocando a caixa desta caixa de texto, retorne.
+  Atribua o canto superior esquerdo desta caixa e o canto inferior direito desta caixa para uma linha reta.
+  Pinte a linha reta com a cor azul.
+
+Rotina para que se pinte um círculo usando uma largura;
+Rotina para que se pinte um círculo uns twips em largura:
+  Atribua os twips vezes o número pi dividido por 48 para um twip denominado quantidade de caracteres do segmento.
+  Adicione 1 para a quantidade de caracteres do segmento.
+  Itere.
+    Pinte a quantidade de caracteres do segmento.
+    Vire para 1/48.
+    Adicione 1 para uma contagem.
+    Se a contagem for 48, pare.
+  Reitere.
+
+Rotina para que se pinte um círculo uns twips em largura (regressivamente);
+Rotina para que se pinte um círculo uns twips em largura (counterclockwise):
+  Atribua os twips vezes o número pi dividido por 48 para um twip denominado quantidade de caracteres do segmento.
+  Adicione 1 para a quantidade de caracteres do segmento.
+  Itere.
+    Pinte a quantidade de caracteres do segmento.
+    Vire para a esquerda.
+    Adicione 1 para uma contagem. 
+    Se a contagem for 48, pare.
+  Reitere.
+
+Rotina para que se pinte um console:
+  Se o console for inexistente, retorne.
+  Salve o contexto do dispositivo atual.
+  Cubra somente fora dessa tela deste console .
+  Pinte a tela deste console com a cor da borda deste console e a cor de preenchimento deste console.
+  Atribua a cor branca à cor da canetinha desta caixa de texto deste console.
+  Pinte a caixa de texto deste console.
+  Restaure o contexto do dispositivo atual.
+
+Rotina para que se pinte um ponto circular uns twips em largura sobre a localização atual com uma cor:
+  Faça o ponto circular os twips em largura.
+  Centralize o ponto circular sobre a localização deste contexto.
+  Pinte o ponto circular com a cor.
+
+Rotina para que se pinte um ponto circular uns twips em largura sobre uma localização com uma cor:
+  Faça o ponto circular os twips em largura.
+  Centralize o ponto circular sobre a localização.
+  Pinte o ponto circular com a cor.
+
+Rotina para que se pinte uma elipse:
+  Pinte a elipse com a cor preta e a cor branca.
+
+Rotina para que se pinte uma elipse sobre uma localização com uma cor:
+  Centralize a elipse sobre a localização.
+  Pinte a elipse com a cor e a cor preta.
+
+Rotina para que se pinte uma elipse com uma cor:
+  Pinte a elipse com a cor e a cor.
+
+Rotina para que se pinte uma flecha estilizada uns twips em comprimento com uma cor:
+  Atribua a cor à cor deste contexto.
+  Salve o contexto.
+  Pinte os twips.
+  Dê meia volta.
+  Mova os twips dividido por 8.
+  Salve o contexto.
+  Vire para a esquerda 1/8.
+  Pinte uma espiral começando com os twips dividido por 4.
+  Restaure o contexto.
+  Vire para 1/8.
+  Pinte uma segunda espiral regressivamente começando com os twips dividido por 4.
+  Restaure o contexto.
+
+Rotina para que se pinte um figura geométrica com uma cor:
+  Pinte a figura geométrica com a cor e a cor preta.
+
+Rotina para que se pinte um figura geométrica com uns lados aproximadamente uns twips em largura: retorne.
+
+Rotina para que se pinte um figura geométrica com uns lados uns twips em comprimento;
+Rotina para que se pinte um figura geométrica com uns lados e uns twips:
+  Atribua 1 e o lados para uma fração.
+  Itere.
+    Pinte os twips.
+    \Vire a fração.
+    Adicione 1 para uma contagem. 
+    Se a contagem for igual aos lados, pare.
+  Reitere.
+
+Rotina para que se pinte um figura geométrica com uns lados uns twips em comprimento usando uma cor;
+Rotina para que se pinte um figura geométrica com uns lados e uns twips usando uma cor:
+  Atribua a cor à cor deste contexto.
+  Pinte a figura geométrica com o lados e os twips.
+
+Rotina para que se pinte um semicírculo aproximadamente uns twips em largura;
+Rotina para que se pinte um semicírculo usando um tamanho:
+  Atribua o tamanho vezes o número pi dividido por 48 para um twip denominado quantidade de caracteres do segmento.
+  Adicione 1 para a quantidade de caracteres do segmento.
+  Itere.
+    Pinte a quantidade de caracteres do segmento.
+    Vire para 1/48.
+    Adicione 1 para uma contagem.
+    Se a contagem for 24, retorne.
+  Reitere.
+
+Rotina para que se pinte um semicírculo usando um tamanho (regressivamente);
+Rotina para que se pinte um semicírculo usando um tamanho (counterclockwise):
+  Atribua o tamanho vezes o número pi dividido por 48 para um twip denominado quantidade de caracteres do segmento.
+  Adicione 1 para a quantidade de caracteres do segmento.
+  Itere.
+    Pinte a quantidade de caracteres do segmento.
+    Vire para a esquerda 1/48.
+    Adicione 1 para uma contagem.
+    Se a contagem for 24, retorne.
+  Reitere.
+
+Rotina para que se pinte um hexágono usando uma lado quantidade de caracteres:
+  [Comece.]
+    Pinte a lado quantidade de caracteres.
+    Vire para 1/6.
+    Adicione 1 para uma contagem. 
+    Se a contagem for 6, pare.
+  Reitere.
+
+Rotina para que se pinte uma linha reta:
+  Pinte a linha reta com a cor deste contexto.
+
+Rotina para que se pinte uma linha reta aproximadamente uns twips em comprimento: \ "aproximadamente" é significante aqui
+  Atribua os twips dividido por 2 a uns outros twips.
+  Escolha aleatoriamente uns terceiro twips entre os twips menos os outros twips e os twips mais os outros twips.
+  Pinte a linha reta o terceiro twips em comprimento.
+
+Rotina para que se pinte uma linha reta usando a altura de uma caixa com uma cor;
+Rotina para que se pinte uma linha reta tão alta quanto uma caixa com uma cor:
+  Atribua a cor à cor deste contexto.
+  Pinte a altura desta caixa.
+
+Rotina para que se pinte uma linha reta usando a largura de uma caixa com uma cor;
+Rotina para que se pinte uma linha reta tão comprida quanto uma caixa com uma cor:
+  Atribua a cor à cor deste contexto.
+  Pinte a largura desta caixa.
+
+Rotina para que se pinte uma linha reta entre uns twips e uns outros twips em comprimento;
+Rotina para que se pinte uma linha reta entre uns twips para uns outros twips em comprimento;
+Rotina para que se pinte uma linha reta uns twips para uns outros twips em comprimento:
+  Escolha aleatoriamente uns terceiro twips entre os twips e os outros twips.
+  Pinte a linha reta o terceiro twips em comprimento.
+
+Rotina para que se pinte uma linha reta uns twips em comprimento:
+  \Aguarde pelo delay. ***
+  Atribua a localização deste contexto à localização inicial desta linha reta.
+  Atribua a localização deste contexto à localização final desta linha reta.
+  Obtenha um deslocamento vertical e um deslocamento horizontal usando a orientação deste contexto.
+  Adicione o deslocamento horizontal vezes os twips dividido por 10000 para a coordenada X desta localização final desta linha reta.
+  Adicione o deslocamento vertical vezes os twips dividido por 10000 para a coordenada Y desta localização final desta linha reta.
+  Atribua a localização final desta linha reta à localização deste contexto.
+  Pinte a linha reta com a cor deste contexto.
+  \Se o delay for positivo, atualize a tela.
+
+Rotina para que se pinte uma linha reta usando uns twips como a quantidade de caracteres;
+Rotina para que se pinte uma linha reta usando uns twips pela quantidade de caracteres:
+  Pinte os twips.
+
+Rotina para que se pinte uma linha reta com uma cor aproximadamente uns twips em comprimento:\ "aproximadamente" é significant here
+  Atribua os twips dividido por 2 a uns outros twips.
+  Escolha aleatoriamente uns terceiro twips entre os twips menos os outros twips e os twips mais os outros twips.
+  Pinte a linha reta com a cor o terceiro twips em comprimento.
+
+Rotina para que se pinte uma linha reta com uma cor uns twips em comprimento:
+  Atribua a cor à cor deste contexto.
+  Atribua a localização deste contexto à localização inicial desta linha reta.
+  Pinte os twips.
+  Atribua a localização deste contexto à localização final desta linha reta.
+
+Rotina para que se pinte uma linha reta com uma cor uns twips para uns outros twips em comprimento:
+  Escolha aleatoriamente uns terceiro twips entre os twips e os outros twips.
+  Pinte a linha reta com a cor o terceiro twips em comprimento.
+
+Rotina para que se pinte um número em uma caixa com uma cor:
+  Atribua o número para uma string.
+  Pinte a string na caixa com a cor e "centralizado".
+
+Rotina para que se pinte somente dentre uma caixa;
+Rotina para que se pinte somente dentro de uma caixa;
+Rotina para que se pinte somente em uma caixa;
+Rotina para que se somente pinte dentre uma caixa;
+Rotina para que se somente pinte dentro de uma caixa;
+Rotina para que se somente pinte em uma caixa;
+Rotina para que se pinte dentre uma caixa somente;
+Rotina para que se pinte dentro de uma caixa somente;
+Rotina para que se pinte em uma caixa somente;
+Rotina para que se cubra a parte de fora de uma caixa:
+  \ note that this masks a cor da borda da caixa as well
+  Preserve a caixa.
+  Encolha a caixa 1 pixel.
+  Cubra externamente a caixa.
+  Atribua a caixa original à caixa deste contexto. \ *** original caixa ? ou indented one?
+
+Rotina para que se pinte uma imagem sobre um gpGraphic sob uma coordenada X e uma coordenada Y:
+  Se a imagem for inexistente, retorne.
+  Se o sinalizador de escala de cinza desta imagem estiver ativo, 
+    Crie um GpImageAttributes (escala de cinza).
+  Processe "gdiplus.dll" "GdipDrawImageRectRectI" com
+  \ Usada para desenhar imagens com cores ou faixas de cores transparentes.
+  \Observações: a parte da imagem de origem a ser desenhada é redimensionada para caber no retângulo.
+    O gpGraphic [*graphics]
+    e O gpBitmap desta imagem [*image]
+    e A coordenada X [dstx]
+    e A coordenada Y [dsty]
+    e A largura desta caixa intacta desta imagem [dstwidth]
+    e A altura desta caixa intacta desta imagem [dstwidth]
+    e 0 [srcx]
+    e 0 [srcy]
+    e A largura deste gpBitmap desta imagem [srcwidth]
+    e A altura deste gpBitmap desta imagem [srcheight]
+    e 2 [srcUnit = UnitPixel] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/gdiplusenums/ne-gdiplusenums-unit
+    e O GpImageAttributes [imageAttributes]
+    e nil [callback]
+    e 0. [callbackData]
+  Se o GpImageAttributes não for inexistente, 
+    Destrua o GpImageAttributes.
+
+Rotina para que se pinte um polígono:
+  Pinte o polígono com a cor preta e a cor branca.
+
+Rotina para que se pinte um polígono com uma cor:
+  Pinte o polígono com a cor e a cor.
+
+Rotina para que se pinte um polígono com uma cor (apenas na borda):
+  Se o polígono for inexistente, retorne.
+  Se a cor estiver clear, retorne.
+  Crie o hPen desse contexto do dispositivo atual usando a cor.
+  Obtenha um vértice desde os vértices deste polígono.
+  Se o vértice for inexistente, retorne.
+  Processe "gdi32.dll" "MoveToEx" com
+  \ Atualiza a posição atual para o ponto especificado e, opcionalmente, retorna a posição anterior.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-movetoex
+    O contexto do dispositivo atual [hdc]
+    e A ordenada X deste vértice [x]
+    e A ordenada Y deste vértice [y]
+    e nil. [lppt] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-point
+  Itere.
+    Obtenha o vértice desde os vértices deste polígono.
+    Se o vértice for inexistente, pare.
+    Processe "gdi32.dll" "LineTo" com
+  \ Desenha uma linha da posição atual até, mas não incluindo, o ponto especificado.
+    \ Documentação: -> \https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-lineto
+      O contexto do dispositivo atual [hdc]
+      e A ordenada X deste vértice [x]
+      e A ordenada Y deste vértice.[y]
+  Reitere.
+  Destrua o hPen desse contexto do dispositivo atual.
+  Se a localização deste primeiro vértice destes vértices deste polígono for a localização deste último vértice destes vértices deste polígono, retorne.
+  Converta a cor para um código da cor.
+  Processe "gdi32.dll" "SetPixelV" com  \ Define o pixel nas coordenadas especificadas para a aproximação mais próxima da cor especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setpixelv
+    O contexto do dispositivo atual [hdc]
+    e A coordenada X deste último vértice destes vértices deste polígono [x]
+    e A coordenada Y deste último vértice destes vértices deste polígono [y]
+    e O código da cor.[color]
+
+Rotina para que se pinte um polígono com uma cor (apenas no interior):
+  Se o polígono for inexistente, retorne.
+  Se a cor estiver clear, retorne.
+  Crie o hPen desse contexto do dispositivo atual usando a cor preta.
+  Crie o hBrush desse contexto do dispositivo atual usando a cor.
+  Processe "gdi32.dll" "SetPolyFillMode" com
+  \Define o modo de preenchimento do polígono para funções que preenchem polígonos.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setpolyfillmode
+    O contexto do dispositivo atual [hdc]
+    e 2 [mode = WINDING].
+  Crie uma série de vértices usando os vértices deste polígono.
+  Processe "gdi32.dll" "Polygon" com
+  \ Desenha um polígono que consiste em dois ou mais vértices conectados por linhas retas.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-polygon
+    O contexto do dispositivo atual [hdc]
+    e O ponteiro da localização desta série de vértices [*apt] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-point
+    e A quantidade de vértices desta série de vértices. [cpt]
+  Destrua a série de vértices.
+  Destrua o hBrush desse contexto do dispositivo atual.
+  Destrua o hPen desse contexto do dispositivo atual.
+
+Rotina para que se pinte um quadrante circular aproximadamente uns twips em largura;
+Rotina para que se pinte um quadrante circular usando um tamanho:
+  Atribua o tamanho vezes o número pi dividido por 48 para um twip denominado quantidade de caracteres do segmento.
+  Adicione 1 para a quantidade de caracteres do segmento.
+  Itere.
+    Pinte a quantidade de caracteres do segmento.
+    Vire para 1/48.
+    Adicione 1 para uma contagem.
+    Se a contagem for 12, retorne.
+  Reitere.
+
+Rotina para que se pinte um quadrante circular entre uns twips e uns outros twips em largura:
+  Escolha aleatoriamente uns terceiro twips entre os twips e os outros twips.
+  Pinte o quadrante circular usando os terceiro twips.
+
+Rotina para que se pinte um quadrante circular usando um tamanho (counterclockwise):
+  Atribua o tamanho vezes o número pi dividido por 48 para um twip denominado quantidade de caracteres do segmento.
+  Adicione 1 para a quantidade de caracteres do segmento.
+  Itere.
+    Pinte a quantidade de caracteres do segmento.
+    Vire para a esquerda 1/48.
+    Adicione 1 para uma contagem.
+    Se a contagem for 12, retorne.
+  Reitere.
+
+Rotina para que se pinte um retângulo uns twips por uns outros twips:
+  Pinte os outros twips.
+  Vire para a direita.
+  Pinte os twips.
+  Vire para a direita.
+  Pinte os outros twips.
+  Vire para a direita.
+  Pinte os twips.
+  Vire para a direita.
+
+Rotina para que se pinte uma caixa arredondada:
+  Pinte a caixa arredondada com a cor preta e a cor branca.
+
+Rotina para que se pinte uma caixa arredondada com uma cor:
+  Pinte a caixa arredondada com a cor e a cor.
+
+Rotina para que se pinte uma linha de texto em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se a linha de texto for inexistente, retorne.
+  Obtenha uma caixa usando a linha de texto e a caixa de texto.
+  Pinte a working string desta linha de texto na caixa com a cor da canetinha desta caixa de texto e a fonte desta caixa de texto e o alinhamento desta caixa de texto.
+
+Rotina para que se pinte uma linha de texto em uma caixa de texto (edição):
+  Se a caixa de texto for inexistente, retorne.
+  Se a linha de texto for inexistente, retorne.
+  Pinte a caixa de seleção pela linha de texto na caixa de texto.
+  Obtenha uma caixa usando a linha de texto e a caixa de texto.
+  Pinte a working string desta linha de texto na caixa com a cor da canetinha desta caixa de texto e a fonte desta caixa de texto e o alinhamento desta caixa de texto.
+
+Rotina para que se pinte a caixa de seleção por uma linha de texto em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se a linha de texto for inexistente, retorne.
+  Se a linha de texto na caixa de texto não estiver selecionado, retorne.
+  Obtenha uma caixa de seleção usando a linha de texto e a caixa de texto.
+  Pinte a caixa de seleção com o cor hilite e o cor hilite.
+
+Rotina para que se pinte uma espiral regressivamente usando uns twips;
+Rotina para que se pinte uma espiral regressivamente começando com uns twips;
+Rotina para que se pinte uma espiral usando um tamanho (regressivamente):
+  Preserve o tamanho.
+  Itere.
+    Pinte um semicírculo usando o tamanho (regressivamente).
+    Divida o tamanho por 2.
+    Adicione 1 para uma contagem.
+    Se a contagem for 5, pare.
+  Reitere.
+
+Rotina para que se pinte uma espiral começando com uns twips;
+Rotina para que se pinte uma espiral usando um tamanho:
+  Preserve o tamanho.
+  Itere.
+    Pinte um semicírculo usando o tamanho.
+    Divida o tamanho por 2.
+    Adicione 1 para uma contagem.
+    Se a contagem for 5, pare.
+  Reitere.
+
+Rotina para que se pinte uma localização:
+  Pinte a localização com a cor preta.
+
+Rotina para que se pinte uma localização com uma cor:
+  Converta a cor para um código da cor.
+  Processe "gdi32.dll" "SetPixelV" com
+  \ Define o pixel nas coordenadas especificadas para a aproximação mais próxima da cor especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setpixelv
+    O contexto do dispositivo atual [hdc]
+    e A coordenada X desta localização [x]
+    e A coordenada Y desta localização [y]
+    e O código da cor.
+
+Rotina para que se pinte uma estrela usando uma point contagem e um tamanho:
+  Atribua 1 e a point contagem para uma fração.
+  Itere.
+    Vire para 1/48.
+    Pinte o tamanho.
+    Dê meia volta.
+    Vire para a esquerda 1/24.
+    Pinte o tamanho.
+    Dê meia volta.
+    Vire para 1/48.
+    Vire para a fração.
+    Adicione 1 para uma contagem.
+    Se a contagem for o point contagem, pare.
+  Reitere.
+
+Rotina para que se pinte uma string sob a esquerda de uma caixa;
+Rotina para que se pinte uma string sob o lado esquerdo de uma caixa:
+  Pinte a string sob o lado esquerdo dessa caixa com a cor preta e a fonte padrão.
+
+Rotina para que se pinte uma string sob a esquerda de uma caixa com uma cor;
+Rotina para que se pinte uma string sob o lado esquerdo de uma caixa com uma cor:
+  Pinte a string sob o lado esquerdo dessa caixa com a cor e a fonte padrão.
+
+Rotina para que se pinte uma string sob a esquerda de uma caixa com uma cor e uma fonte;
+Rotina para que se pinte uma string sob o lado esquerdo de uma caixa com uma cor e uma fonte:
+  Pinte a string na caixa com a cor e a fonte e "à esquerda".
+
+Rotina para que se pinte uma string sob a esquerda de uma caixa com uma fonte;
+Rotina para que se pinte uma string sob o lado esquerdo de uma caixa com uma fonte:
+  Pinte a string sob o lado esquerdo dessa caixa com a cor preta e a fonte.
+
+Rotina para que se pinte uma string sob a direita de uma caixa;
+Rotina para que se pinte uma string sob o lado direito de uma caixa:
+  Pinte a string sob o lado direito dessa caixa com a cor preta e a fonte padrão.
+
+Rotina para que se pinte uma string sob a direita de uma caixa com uma cor;
+Rotina para que se pinte uma string sob o lado direito de uma caixa com uma cor:
+  Pinte a string sob o lado direito dessa caixa com a cor e a fonte padrão.
+
+Rotina para que se pinte uma string sob a direita de uma caixa com uma cor e uma fonte;
+Rotina para que se pinte uma string sob o lado direito de uma caixa com uma cor e uma fonte:
+  Pinte a string na caixa com a cor e a fonte e "à direita".
+
+Rotina para que se pinte uma string sob a direita de uma caixa com uma fonte;
+Rotina para que se pinte uma string sob o lado direito de uma caixa com uma fonte:
+  Pinte a string sob o lado direito dessa caixa com a cor preta e a fonte.
+
+Rotina para que se pinte uma string sob uma localização com uma cor:
+  Pinte a string sob a localização com a cor e a fonte padrão.
+
+Rotina para que se pinte uma string em uma caixa:
+  Pinte a string na caixa com a cor preta e a fonte padrão e "à esquerda".
+
+Rotina para que se pinte uma string em uma caixa sobre um número com uma cor e uma fonte e um alinhamento:
+  Preserve a caixa.
+  Se o alinhamento for "à esquerda", 
+    Adicione o número para a coordenada X1 desta caixa.
+  Se o alinhamento for "à direita", 
+    Subtraia o número desde a coordenada X2 desta caixa.
+  Pinte a string na caixa com a cor e a fonte e o alinhamento.
+
+Rotina para que se pinte uma string em uma caixa com um alinhamento:
+  Pinte a string na caixa com a cor preta e a fonte padrão e o alinhamento.
+
+Rotina para que se pinte uma string em uma caixa com uma cor:
+  Pinte a string na caixa com a cor e a fonte padrão e "à esquerda".
+
+Rotina para que se pinte uma string em uma caixa com uma cor e um alinhamento:
+  Pinte a string na caixa com a cor e a fonte padrão e o alinhamento.
+
+Rotina para que se pinte uma string em uma caixa com uma cor e uma fonte e um alinhamento:
+  Obtenha um deslocamento de coordenadas usando a string e a caixa e a fonte e o alinhamento.
+  Pinte a string sob o canto superior esquerdo desta caixa mais o deslocamento de coordenadas com a cor e a fonte.
+
+Rotina para que se pinte uma string em uma caixa com uma fonte e um alinhamento:
+  Pinte a string na caixa com a cor preta e a fonte e o alinhamento.
+
+Rotina para que se pinte uma string no centro de uma caixa:
+  Pinte a string no centro dessa caixa com a cor preta e a fonte padrão.
+
+Rotina para que se pinte uma string no centro de uma caixa com uma cor:
+  Pinte a string no centro dessa caixa com a cor e a fonte padrão.
+
+Rotina para que se pinte uma string no centro de uma caixa com uma cor e uma fonte:
+  Pinte a string na caixa com a cor e a fonte e "centralizado".
+
+Rotina para que se pinte uma string no centro de uma caixa com uma fonte:
+  Pinte a string no centro dessa caixa com a cor preta e a fonte.
+
+Rotina para que se pinte um terminal:
+  Se o terminal for inexistente, retorne.
+  Salve o contexto do dispositivo atual.
+  Cubra somente fora dessa caixa deste terminal.
+  Pinte e preencha a caixa deste terminal com a cor preta.
+  Escreva os quoras deste terminal na caixa deste terminal.
+  Restaure o contexto do dispositivo atual.
+
+Rotina para que se pinte uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Salve o contexto do dispositivo atual.
+  Cubra externamente a caixa desta caixa de texto.
+  Pinte as linhas de texto visíveis dessa caixa de texto.
+  Restaure o contexto do dispositivo atual.

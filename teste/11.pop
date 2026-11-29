@@ -1,0 +1,998 @@
+Rotina para que se ative um sinalizador;
+Rotina para que se dispare um sinalizador; \ era "dispare um alarme"
+Rotina para que se ligue um sinalizador:
+  Atribua 1 ao sinalizador. \ era "Atribua sim ao sinalizador." O valor binário do termo sim era herdado do CAL-1000 de acordo com o Dan.
+
+Rotina para que se defina um endereço completo para modo de leitura&gravação:
+  Preserve o endereço completo.
+  Anexe o caractere NULL após o endereço completo.
+  Processe "kernel32.dll" "GetFileAttributesA" com
+  \ Obtém os atributos de um arquivo ou pasta presente no sistema de arquivos
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-getfileattributesavo.
+    O caractere inicial deste endereço completo [lpFileName]
+  Retornando um número.\ Consulte https://learn.microsoft.com/pt-br/windows/desktop/FileIO/file-attribute-constants
+  Conjuncione logicamente o número com -2 [todos os atributos com exceção de FILE_ATTRIBUTE_READONLY].
+  Processe "kernel32.dll" "SetFileAttributesA" com
+  \ Define os atributos de um arquivo ou diretório.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-setfileattributesa
+    O caractere inicial deste endereço completo [lpFileName]
+    e O número. [dwFileAttributes]
+
+Rotina para que se mostre um console:
+  Se o console for inexistente, retorne.
+  Salve o contexto do dispositivo atual.
+  Pinte o console.
+  Atualize a tela usando a tela desta console.
+  Restaure o contexto do dispositivo atual.
+
+Rotina para que se mostre um cursor:
+  Processe "user32.dll" "SetCursor" com
+  \ Define o formato do cursor.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-setcursor
+    O cursor. [hCursor]
+  Processe "user32.dll" "ShowCursor" com
+  \ Exibe ou oculta o cursor.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-showcursor
+    1 [bShow]
+  Retornando um número.
+  Se o número for maior do que 0, retorne.
+  Reitere.
+
+Rotina para que se mostre um terminal:
+  Se o terminal for inexistente, retorne.
+  Salve o contexto do dispositivo atual.
+  Pinte o terminal.
+  Atualize a tela usando a caixa deste terminal.
+  Restaure o contexto do dispositivo atual.
+
+Rotina para que se encolha uma caixa por uns twips; \indent
+Rotina para que se encolha uma caixa uns twips;
+Rotina para que se encolha uma caixa uns twips sobre cada lado;
+Rotina para que se encolha uma caixa usando uns twips:
+  Adicione os twips para a coordenada X1 desta caixa.
+  Adicione os twips para a coordenada Y1 desta caixa.
+  Subtraia os twips desde a coordenada X2 desta caixa.
+  Subtraia os twips desde a coordenada Y2 desta caixa.
+
+Rotina para que se finalize os componentes;
+Rotina para que se feche este programa;
+Rotina para que se feche o nosso programa;
+Rotina para que se feche nosso programa;
+Rotina para que se feche tudo;
+Rotina para que se desligue:
+  Destrua a Bíblia.
+  Destrua a stack.
+  Destrua o dicionário léxico.
+  Destrua o console.
+  Destrua o terminal.
+  Finalize o contexto.
+  Finalize os contextos de dispositivo.
+  \Finalize o mouse.
+  Finalize os cursors.
+  Finalize as fontes.
+  Finalize a janela do programa.
+  \Finalize a tela.
+  \Finalize as cores.
+  \Finalize o módulo.
+  Finalize o sintetizador de voz.
+  Finalize gdi+.
+  Finalize winsock.
+  Finalize o Component Object Model.
+
+Rotina para que se desligue o cgi:
+  Finalize o cgi.
+  \Finalize o módulo.
+  Finalize winsock.
+
+Rotina para que se simplifique um texto retornado:
+  Itere.
+    Se o texto retornado estiver em branco, 
+      Pare.
+    Obtenha um byte desde o texto retornado.
+    Se o byte for algum caractere não-alfanumérico, 
+      Reitere.
+    Acrescente o byte para uma string.
+  Reitere.
+  Atribua a string ao texto retornado.
+
+Rotina para que se ignore a quebra de linha inicial em um subtexto:
+  Se o subtexto estiver em branco, retorne.
+  Se o conteúdo deste caractere inicial deste subtexto não for a quebra de linha, retorne.
+  Adicione 1 para o caractere inicial deste subtexto.
+
+Rotina para que se ignore os caracteres ignoráveis no início em um subtexto:
+  Se o subtexto estiver em branco, retorne.
+  Se o conteúdo deste caractere inicial deste subtexto não for irrelevante, retorne.
+  Adicione 1 para o caractere inicial deste subtexto.
+  Reitere.
+
+Rotina para que se ignore os bytes não-alfanuméricos em um subtexto:
+  Se o subtexto estiver em branco, retorne.
+  Se o conteúdo deste caractere inicial deste subtexto for alfanumérico, retorne.
+  Adicione 1 para o caractere inicial deste subtexto.
+  Reitere.
+
+Rotina para que se pule uma linha de texto no terminal:
+  Escreva "" sobre o terminal.
+
+Rotina para que se pule palavra characters em um subtexto:
+  Se o subtexto estiver em branco, retorne.
+  Se o subtexto está sobre alguma espécie de contração,
+    Adicione 1 para o caractere inicial deste subtexto;
+    Reitere.
+  Se o conteúdo deste caractere inicial deste subtexto não for alfanumérico, retorne.
+  Adicione 1 para o caractere inicial deste subtexto.
+  Reitere.
+
+Rotina para que se lance um percorredor sobre um segundo percorredor:
+  Lance o segmento final deste percorredor sobre o segmento final deste segundo percorredor.
+  Posicione o segmento inicial deste percorredor sobre o segmento final deste percorredor.
+
+Rotina para que se lance um percorredor sobre uma string:
+  Lance a cópia da string original deste percorredor sobre a string.
+  Lance o segmento final deste percorredor sobre a string.
+  Posicione o segmento inicial deste percorredor sobre o segmento final deste percorredor.
+
+Rotina para que se lance um subtexto sobre qualquer trecho selecionado em uma linha de texto em uma caixa de texto:
+  Limpe o subtexto.
+  Se a caixa de texto for inexistente, retorne.
+  Se a linha de texto na caixa de texto não estiver selecionado, retorne.
+  Lance o subtexto sobre a string desta linha de texto.
+  Atribua a normalized seleção desta caixa de texto para uma seleção. \ calculated field
+  Se o número da linha desta linha de texto for o número de linhas do cursor desta seleção,
+    Atribua o caractere inicial deste subtexto mais o cursor da coluna desta seleção menos 2 ao caractere final deste subtexto.
+  Se o número da linha desta linha de texto for a âncora de linha desta seleção,
+    Atribua o caractere inicial deste subtexto mais a âncora de coluna desta seleção menos 1 ao caractere inicial deste subtexto.
+
+Rotina para que se lance um subtexto sobre o primeiro caractere de uma string:
+  Lance o subtexto sobre a string.
+  Se a string estiver em branco, retorne.
+  Atribua o caractere inicial desta string ao caractere final deste subtexto.
+
+Rotina para que se lance um subtexto sobre o último caractere de uma string:
+  Lance o subtexto sobre a string.
+  Se a string estiver em branco, retorne.
+  Atribua o caractere final desta string ao caractere inicial deste subtexto.
+
+\Um vértice esquerdo é um vértice.
+
+Rotina para que se suavize um polígono:
+  Se o polígono for inexistente, retorne.
+  Se a contagem destes vértices deste polígono for menor do que 3, retorne.
+  Se o polígono estiver closed,
+    Acrescente a localização deste próximo vértice deste primeiro vértice deste polígono para o polígono;
+    Ative um sinalizador.
+  Atribua o primeiro vértice deste polígono para um vértice denominado vértice esquerdo.
+  Itere.
+    Se o próximo vértice deste vértice esquerdo for inexistente, pare.
+    Atribua o próximo vértice deste vértice esquerdo para um vértice denominado direito vértice.
+    Obtenha uma localização denominada centro usando a localização deste vértice esquerdo e a localização deste direito vértice.
+    Insira o centro no polígono após o vértice esquerdo.
+    Atribua o próximo vértice deste vértice esquerdo para um vértice denominado novo vértice.
+    Se o vértice anterior deste vértice esquerdo for inexistente,
+    Atribua o direito vértice ao vértice esquerdo;
+    Reitere.
+    Obtenha uma localização denominada segundo centro  usando a localização deste vértice anterior deste vértice esquerdo e a localização deste novo vértice.
+    Calcule um valor da diferença entre a segundo centro e a localização deste vértice esquerdo.
+    Divida o valor da diferença por 2.
+    Adicione o valor da diferença para a localização deste vértice esquerdo.
+    Atribua o direito vértice ao vértice esquerdo.
+  Reitere.
+  Se o sinalizador não estiver ativo, retorne.
+  Destrua o primeiro vértice deste polígono usando o polígono.
+  Destrua o último vértice deste polígono usando o polígono.
+
+Rotina para que se suavize um polígono umas vezes: 
+  Preserve as vezes.
+  Itere.
+    Se as vezes forem 0, retorne.
+    Suavize o polígono.
+    Subtraia 1 desde as vezes.
+  Reitere.
+
+Rotina para que se classifique algumas linhas de texto selecionadas em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Subdivida as linhas de texto dessa caixa de texto em umas linhas de texto e umas linhas de texto selecionadas e umas segundas linhas de texto.
+  Classifique as linhas de texto selecionadas.
+  Acrescente as linhas de texto para as linhas de texto desta caixa de texto.
+  Acrescente as linhas de texto selecionadas para as linhas de texto desta caixa de texto.
+  Acrescente as segundas linhas de texto para as linhas de texto desta caixa de texto.
+  Enumere novamente as linhas de texto desta caixa de texto.
+
+Rotina para que se classifique umas linhas de texto:
+  Se a primeira linha de texto destas linhas de texto for a última linha de texto destas linhas de texto, retorne.
+  Subdivida as linhas de texto em umas linhas de texto denominadas linhas de texto anteriores e umas linhas de texto denominadas linhas de texto posteriores.
+  Classifique as linhas de texto anteriores.
+  Classifique as linhas de texto posteriores.
+  Itere.
+    Atribua a primeira linha de texto destas linhas de texto anteriores para uma linha de texto denominada linha de texto anterior.
+    Atribua a primeira linha de texto destas linhas de texto posteriores para uma linha de texto denominada linha de texto posterior.
+    Se a linha de texto anterior for inexistente,
+      Acrescente as linhas de texto posteriores para as linhas de texto;
+      Retorne.
+    Se a linha de texto posterior for inexistente,
+      Acrescente as linhas de texto anteriores para as linhas de texto;
+      Retorne.
+    Se a string desta linha de texto anterior for maior do que a string desta linha de texto posterior,
+      Mova a linha de texto posterior desde as linhas de texto posteriores para as linhas de texto;
+      Reitere.
+    Mova a linha de texto anterior desde as linhas de texto anteriores para as linhas de texto.
+  Reitere.
+
+Rotina para que se subdivida um trecho em umas díades: \ desmembre / subdivida / segmente / fracione / reparta
+  Destrua as díades.
+  Se o trecho estiver em branco, retorne.
+  Lance um percorredor sobre o trecho.
+  Itere.
+    Mova o percorredor usando o & comercial. \ URL?
+    Se o segmento inicial deste percorredor estiver em branco, retorne.
+    Crie uma díade.
+    Acrescente a díade para as díades.
+    Subdivida o segmento inicial deste percorredor em um subtexto de denominação e um subtexto de consulta usando o sinal de igualdade. \ URL?
+    Atribua o subtexto de denominação ao nome deste díade.
+    Converta o subtexto de consulta tal como um texto de consulta ao valor da díade desta díade.
+  Reitere.
+
+Rotina para que se subdivida um byte em uma cifra binária e uma segunda cifra binária:
+  Atribua o byte à cifra binária.
+  Desloque a cifra binária 4 bits para a direita.
+  Atribua o byte à segunda cifra binária.
+  Conjuncione logicamente a segunda cifra binária com 15.
+
+Rotina para que se subdivida uma linha reta em uma segunda linha reta e uma terceira linha reta:
+  Preserve a linha reta.
+  Atribua o centro desta linha reta para uma localização denominada centro.
+  Atribua a localização inicial desta linha reta e o centro à segunda linha reta.
+  Atribua o centro e a localização final desta linha reta à terceira linha reta.
+
+Rotina para que se subdivida um número em uma word e uma segunda word:
+  Preserve o número.
+  Desloque o número 16 bits para a direita.
+  Atribua o número ao word.
+  Atribua o número original à segunda word.
+
+Rotina para que se subdivida as linhas de texto de uma caixa de texto em umas linhas de texto e umas linhas de texto selecionadas e umas segundas linhas de texto:
+  Se a caixa de texto for inexistente,
+    Limpe as linhas de texto;
+    Limpe as linhas de texto selecionadas;
+    Limpe as segundas linhas de texto;
+    Retorne.
+  Itere.
+    Atribua a primeira linha de texto destas linhas de texto desta caixa de texto para uma linha de texto.
+    Se a linha de texto for inexistente, retorne.
+    Remova a linha de texto desde as linhas de texto desta caixa de texto.
+    Se a linha de texto na caixa de texto estiver selecionada,
+    Ative um sinalizador;
+    Acrescente a linha de texto para as linhas de texto selecionadas; Reitere.
+    Se o sinalizador estiver ativo,
+    Acrescente a linha de texto para as segundas linhas de texto;
+    Reitere.
+    Acrescente a linha de texto para as linhas de texto.
+  Reitere.
+
+Rotina para que se subdivida uma string em um subtexto denominado subtexto anterior e um subtexto denominado subtexto posterior usando um byte denominado byte separador:
+  Limpe o subtexto anterior.
+  Limpe o subtexto posterior.
+  Se a string estiver em branco, retorne.
+  Atribua o caractere inicial desta string ao caractere inicial dum subtexto.
+  Atribua o caractere inicial deste subtexto menos 1 ao caractere final deste subtexto.
+  Itere.
+    Se o caractere final deste subtexto for maior do que o caractere final desta string, retorne.
+    Adicione 1 para o caractere final deste subtexto.
+    Se o conteúdo deste caractere final deste subtexto for o byte separador, pare.
+  Reitere.
+  Atribua o caractere inicial deste subtexto ao caractere inicial deste subtexto anterior.
+  Atribua o caractere final deste subtexto menos 1 ao caractere final deste subtexto anterior.
+  Atribua o caractere final deste subtexto mais 1 ao caractere inicial deste subtexto posterior.
+  Atribua o caractere final desta string ao caractere final deste subtexto posterior.
+
+Rotina para que se subdivida uma string em uns conjuntos de texto usando um byte denominado byte separador:
+  Destrua os conjuntos de texto.
+  Se a string estiver em branco, retorne.
+  Lance um percorredor sobre a string.
+  Itere.
+    Mova o percorredor usando o byte separador.
+    Adicione o segmento inicial deste percorredor para os conjuntos de texto.
+    Se o segmento final deste percorredor estiver em branco, pare.
+  Reitere.
+  Se o conteúdo deste caractere final desta string não for o byte separador, retorne.
+  Adicione "" para os conjuntos de texto.
+
+Rotina para que se subdivida umas listas em umas listas denominadas listas anteriores e umas listas denominadas listas posteriores:
+  Se as listas estiverem vazias,
+    Limpe as listas anteriores;
+    Limpe as listas posteriores;
+    Retorne.
+  Atribua a contagem destas listas dividido por 2 para uma contagem.
+  Itere.
+    Obtenha uma lista desde as listas.
+    Se a contagem for 0, pare.
+    Subtraia 1 desde a contagem.
+    Reitere.
+    Subdivida as listas em as listas anteriores e as listas posteriores sob a lista.
+
+Rotina para que se subdivida umas listas em umas listas denominadas listas anteriores e umas listas denominadas listas posteriores sob uma lista:
+  Limpe as listas anteriores.
+  Limpe as listas posteriores.
+  Se a lista for inexistente,
+    Permute as listas com as listas anteriores;
+    Retorne.
+  Se o lista anterior desta lista for inexistente,
+    Permute  as listas com as listas anteriores;
+    Retorne.
+  Atribua a lista inicial destas listas ao lista inicial destas listas anteriores.
+  Atribua o lista anterior desta lista à lista final destas listas anteriores.
+  Esvazie a lista posterior deste lista anterior desta lista.
+  Atribua a lista ao lista inicial destas listas posteriores.
+  Esvazie o lista anterior desta lista.
+  Atribua a lista final destas listas à lista final destas listas posteriores.
+  Limpe as listas.
+
+Rotina para que se subdivida uma word em um byte e um segundo byte:
+  Preserve a word.
+  Desloque a word 8 bits para a direita.
+  Atribua a word ao byte.
+  Atribua a word original ao segundo byte.
+
+Rotina para que se enquadre a seleção atual em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se nada estiver selecionado na caixa de texto, retorne.
+  Normalize a seleção desta caixa de texto.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Atribua 1 ao âncora de coluna desta seleção desta caixa de texto.
+  Se o cursor da coluna desta seleção desta caixa de texto não for 1,
+    Adicione 1 para o número de linhas do cursor desta seleção desta caixa de texto;
+    Atribua 1 ao cursor da coluna desta seleção desta caixa de texto.
+  Se o número de linhas do cursor desta seleção desta caixa de texto for menor do que ou igual à contagem de linhas desta caixa de texto, retorne. \ calculated field
+  Atribua a contagem de linhas desta caixa de texto ao número da linha deste cursor de texto desta seleção desta caixa de texto. \ calculated field
+  Atribua a quantidade de caracteres desta string desta linha de texto ao número de coluna deste cursor de texto desta seleção desta caixa de texto.
+
+Rotina para que se comece aleatoriamente em uma caixa:
+  Escolha aleatoriamente a localização deste contexto na caixa.
+
+Rotina para que se comece aleatoriamente sobre uma linha reta horizontal:
+  Escolha aleatoriamente uma localização sobre a linha reta horizontal.
+  Atribua a localização à localização deste contexto.
+
+Rotina para que se comece sob o canto inferior esquerdo de uma caixa voltada para o east:
+  Atribua o canto inferior esquerdo desta caixa à localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o canto inferior esquerdo de uma caixa voltada para o north:
+  Atribua o canto inferior esquerdo desta caixa à localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o canto inferior esquerdo de uma caixa voltada para o south:
+  Atribua o canto inferior esquerdo desta caixa à localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o canto inferior esquerdo de uma caixa voltada para o west:
+  Atribua o canto inferior esquerdo desta caixa à localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob a base de uma linha reta horizontal:
+  Atribua a localização final desta linha reta vertical à localização deste contexto.
+
+Rotina para que se comece sob o canto base direito de uma caixa voltada para o east:
+  Atribua o canto inferior direito desta caixa à localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o canto base direito de uma caixa voltada para o north:
+  Atribua o canto inferior direito desta caixa à localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o canto base direito de uma caixa voltada para o south:
+  Atribua o canto inferior direito desta caixa à localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o canto base direito de uma caixa voltada para o west:
+  Atribua o canto inferior direito desta caixa à localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob a esquerda de uma linha reta horizontal;
+Rotina para que se comece sob o lado esquerdo de uma linha reta horizontal:
+  Atribua à localização inicial desta linha reta horizontal à localização deste contexto.
+
+Rotina para que se comece sob o meio da base de uma caixa;
+Rotina para que se comece no meio da base de uma caixa;
+Rotina para que se comece sob o centro da base de uma caixa;
+Rotina para que se comece no centro da base de uma caixa:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y2 desta caixa à coordenada Y desta localização deste contexto.
+
+Rotina para que se comece sob o meio da base de uma caixa voltada para o east;
+Rotina para que se comece no meio da base de uma caixa voltada para o east;
+Rotina para que se comece sob o centro da base de uma caixa voltada para o east;
+Rotina para que se comece no centro da base de uma caixa voltada para o east:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y2 desta caixa à coordenada Y desta localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o meio da base de uma caixa voltada para o north;
+Rotina para que se comece no meio da base de uma caixa voltada para o north;
+Rotina para que se comece sob o centro da base de uma caixa voltada para o north;
+Rotina para que se comece no centro da base de uma caixa voltada para o north:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y2 desta caixa à coordenada Y desta localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o meio da base de uma caixa voltada para o south;
+Rotina para que se comece no meio da base de uma caixa voltada para o south;
+Rotina para que se comece sob o centro da base de uma caixa voltada para o south;
+Rotina para que se comece no centro da base de uma caixa voltada para o south:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y2 desta caixa à coordenada Y desta localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o meio da base de uma caixa voltada para o west;
+Rotina para que se comece no meio da base de uma caixa voltada para o west;
+Rotina para que se comece sob o centro da base de uma caixa voltada para o west;
+Rotina para que se comece no centro da base de uma caixa voltada para o west:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y2 desta caixa à coordenada Y desta localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob o meio do lado esquerdo de uma caixa voltada para o east;
+Rotina para que se comece no meio do lado esquerdo de uma caixa voltada para o east;
+Rotina para que se comece sob o centro do lado esquerdo de uma caixa voltada para o east;
+Rotina para que se comece no centro do lado esquerdo de uma caixa voltada para o east:
+  Atribua a coordenada X1 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o meio do lado esquerdo de uma caixa voltada para o north;
+Rotina para que se comece no meio do lado esquerdo de uma caixa voltada para o north;
+Rotina para que se comece sob o centro do lado esquerdo de uma caixa voltada para o north;
+Rotina para que se comece no centro do lado esquerdo de uma caixa voltada para o north:
+  Atribua a coordenada X1 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o meio do lado esquerdo de uma caixa voltada para o south;
+Rotina para que se comece no meio do lado esquerdo de uma caixa voltada para o south;
+Rotina para que se comece sob o centro do lado esquerdo de uma caixa voltada para o south;
+Rotina para que se comece no centro do lado esquerdo de uma caixa voltada para o south:
+  Atribua a coordenada X1 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o meio do lado esquerdo de uma caixa voltada para o west;
+Rotina para que se comece no meio do lado esquerdo de uma caixa voltada para o west;
+Rotina para que se comece sob o centro do lado esquerdo de uma caixa voltada para o west;
+Rotina para que se comece no centro do lado esquerdo de uma caixa voltada para o west:
+  Atribua a coordenada X1 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob o meio do lado direito de uma caixa voltada para o east;
+Rotina para que se comece no meio do lado direito de uma caixa voltada para o east;
+Rotina para que se comece sob o centro do lado direito de uma caixa voltada para o east;
+Rotina para que se comece no centro do lado direito de uma caixa voltada para o east:
+  Atribua a coordenada X2 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o meio do lado direito de uma caixa voltada para o north;
+Rotina para que se comece no meio do lado direito de uma caixa voltada para o north;
+Rotina para que se comece sob o centro do lado direito de uma caixa voltada para o north;
+Rotina para que se comece no centro do lado direito de uma caixa voltada para o north:
+  Atribua a coordenada X2 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o meio do lado direito de uma caixa voltada para o south;
+Rotina para que se comece no meio do lado direito de uma caixa voltada para o south;
+Rotina para que se comece sob o centro do lado direito de uma caixa voltada para o south;
+Rotina para que se comece no centro do lado direito de uma caixa voltada para o south:
+  Atribua a coordenada X2 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o meio do lado direito de uma caixa voltada para o west;
+Rotina para que se comece no meio do lado direito de uma caixa voltada para o west;
+Rotina para que se comece sob o centro do lado direito de uma caixa voltada para o west;
+Rotina para que se comece no centro do lado direito de uma caixa voltada para o west:
+  Atribua a coordenada X2 desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y deste centro desta caixa à coordenada Y desta localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob o meio do topo de uma caixa;
+Rotina para que se comece no meio do topo de uma caixa;
+Rotina para que se comece sob o centro do topo de uma caixa;
+Rotina para que se comece no centro do topo de uma caixa:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y1 desta caixa à coordenada Y desta localização deste contexto.
+
+Rotina para que se comece sob o meio do topo de uma caixa voltada para o east;
+Rotina para que se comece no meio do topo de uma caixa voltada para o east;
+Rotina para que se comece sob o centro do topo de uma caixa voltada para o east;
+Rotina para que se comece no centro do topo de uma caixa voltada para o east:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y1 desta caixa à coordenada Y desta localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o meio do topo de uma caixa voltada para o north;
+Rotina para que se comece no meio do topo de uma caixa voltada para o north;
+Rotina para que se comece sob o centro do topo de uma caixa voltada para o north;
+Rotina para que se comece no centro do topo de uma caixa voltada para o north:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y1 desta caixa à coordenada Y desta localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o meio do topo de uma caixa voltada para o south;
+Rotina para que se comece no meio do topo de uma caixa voltada para o south;
+Rotina para que se comece sob o centro do topo de uma caixa voltada para o south;
+Rotina para que se comece no centro do topo de uma caixa voltada para o south:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y1 desta caixa à coordenada Y desta localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o meio do topo de uma caixa voltada para o west;
+Rotina para que se comece no meio do topo de uma caixa voltada para o west;
+Rotina para que se comece sob o centro do topo de uma caixa voltada para o west;
+Rotina para que se comece no centro do topo de uma caixa voltada para o west:
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y1 desta caixa à coordenada Y desta localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob a direita de uma linha reta horizontal;
+Rotina para que se comece sob o lado direito de uma linha reta horizontal:
+  Atribua a localização final desta linha reta horizontal à localização deste contexto.
+
+Rotina para que se comece sob uma localização:
+  Atribua a localização à localização deste contexto.
+
+Rotina para que se comece sob uma localização voltada para o east:
+  Atribua a localização à localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob uma localização voltada para o north:
+  Atribua a localização à localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob uma localização voltada para o south:
+  Atribua a localização à localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob uma localização voltada para o west:
+  Atribua a localização à localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob o canto superior esquerdo de uma caixa voltada para o east:
+  Atribua o canto superior esquerdo desta caixa à localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o canto superior esquerdo de uma caixa voltada para o north:
+  Atribua o canto superior esquerdo desta caixa à localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o canto superior esquerdo de uma caixa voltada para o south:
+  Atribua o canto superior esquerdo desta caixa à localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o canto superior esquerdo de uma caixa voltada para o west:
+  Atribua o canto superior esquerdo desta caixa à localização deste contexto.
+  Face west.
+
+Rotina para que se comece sob o topo de uma linha reta vertical:
+  Atribua à localização inicial desta linha reta vertical à localização deste contexto.
+
+Rotina para que se comece sob o canto superior direito de uma caixa voltada para o east:
+  Atribua o canto superior direito desta caixa à localização deste contexto.
+  Face east.
+
+Rotina para que se comece sob o canto superior direito de uma caixa voltada para o north:
+  Atribua o canto superior direito desta caixa à localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece sob o canto superior direito de uma caixa voltada para o south:
+  Atribua o canto superior direito desta caixa à localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece sob o canto superior direito de uma caixa voltada para o west:
+  Atribua o canto superior direito desta caixa à localização deste contexto.
+  Face west.
+
+Rotina para que se comece no meio de uma caixa voltada para o east;
+Rotina para que se comece sob o meio de uma caixa voltada para o east;
+Rotina para que se mova para o meio de uma caixa voltada para o east;
+Rotina para que se mova para o meio de uma caixa e face east;
+Rotina para que se comece no centro de uma caixa voltada para o east;
+Rotina para que se comece sob o centro de uma caixa voltada para o east;
+Rotina para que se mova para o centro de uma caixa voltada para o east:
+  Atribua o centro desta caixa à localização deste contexto.
+  Face east.
+
+Rotina para que se comece no meio de uma caixa voltada para o north;
+Rotina para que se comece sob o meio de uma caixa voltada para o north;
+Rotina para que se mova para o meio de uma caixa voltada para o north;
+Rotina para que se mova para o meio de uma caixa e face north;
+Rotina para que se comece no centro de uma caixa voltada para o north;
+Rotina para que se comece sob o centro de uma caixa voltada para o north;
+Rotina para que se mova para o centro de uma caixa voltada para o north:
+  Atribua o centro desta caixa à localização deste contexto.
+  Vire para cima.
+
+Rotina para que se comece no meio de uma caixa voltada para o north menos uns pontos osmosianos;
+Rotina para que se comece no centro de uma caixa voltada para o north menos uns pontos osmosianos:
+  Atribua o centro desta caixa à localização deste contexto.
+  Vire para cima.
+  Vire para a esquerda o pontos osmosianos.
+
+Rotina para que se comece no meio de uma caixa voltada para o south;
+Rotina para que se comece sob o meio de uma caixa voltada para o south;
+Rotina para que se mova para o meio de uma caixa voltada para o south;
+Rotina para que se mova para o meio de uma caixa e vire para baixo;
+Rotina para que se comece no centro de uma caixa voltada para o south;
+Rotina para que se comece sob o centro de uma caixa voltada para o south;
+Rotina para que se mova para o centro de uma caixa voltada para o south;
+Rotina para que se mova para o centro de uma caixa e vire para baixo:
+  Atribua o centro desta caixa à localização deste contexto.
+  Vire para baixo.
+
+Rotina para que se comece no meio de uma caixa voltada para o west;
+Rotina para que se comece sob o meio de uma caixa voltada para o west;
+Rotina para que se mova para o meio de uma caixa voltada para o west;
+Rotina para que se mova para o meio de uma caixa e face west;
+Rotina para que se comece no centro de uma caixa voltada para o west;
+Rotina para que se comece sob o centro de uma caixa voltada para o west;
+Rotina para que se mova para o centro de uma caixa voltada para o west:
+  Atribua o centro desta caixa à localização deste contexto.
+  Face west.
+
+Rotina para que se comece um processo usando um endereço completo:
+  \ deve ser chamado com uma variávelglobal
+  Limpe o erro do fluxo de entrada/saída.
+  Se o processo não for 0,
+    Atribua "Erro. Este processo já está sendo executado." ao erro do fluxo de entrada/saída;
+    Escreva o erro do fluxo de entrada/saída junto com o texto CRLF para StdOut;
+    Retorne.
+  Atribua a magnitude duma STARTUPINFO ao CB desta STARTUPINFO.
+  Extraia um endereço da pasta desde o endereço completo.
+  Anexe o caractere NULL após o endereço da pasta.
+  Preserve o endereço completo. Anexe o caractere NULL após o endereço completo.
+  Processe "kernel32.dll" "CreateProcessA" com
+  \ Cria um novo processo e seu thread principal.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessa
+    O caractere inicial deste endereço completo [lpApplicationName]
+    e 0 [lpCommandLine]
+    e 0 [lpProcessAttributes] \ Consulte https://learn.microsoft.com/pt-br/previous-versions/windows/desktop/legacy/aa379560(v=vs.85)
+    \ https://learn.microsoft.com/pt-br/previous-versions/windows/desktop/legacy/aa379560(v=vs.85)
+    e 0 [lpThreadAttributes]
+    e 0 [bInheritHandles]
+    e 67108904 [dwCreationFlags = CREATE_DEFAULT_ERROR_MODE + NORMAL_PRIORITY_CLASS + DETACHED_PROCESS]
+    \ Consulte https://learn.microsoft.com/pt-br/windows/desktop/ProcThread/process-creation-flags
+    \ https://learn.microsoft.com/pt-br/windows/console/creation-of-a-console
+    \ https://learn.microsoft.com/pt-br/windows/desktop/api/processthreadsapi/nf-processthreadsapi-getpriorityclass
+    e 0 [lpEnvironment]
+    e O caractere inicial deste endereço da pasta [lpCurrentDirectory]
+    e O endereçamento desta STARTUPINFO [lpStartupInfo]
+    \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/processthreadsapi/ns-processthreadsapi-startupinfoa
+    e O endereçamento duma PROCESS_INFORMATION [lpProcessInformation]
+    \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/processthreadsapi/ns-processthreadsapi-process_information
+  Retornando um número.\Se a função for bem-sucedida, o valor de retorno será diferente de zero.
+  Se o número for 0,
+    Atribua "Erro. Não foi possível executar o programa." ao erro do fluxo de entrada/saída;
+    Escreva o erro do fluxo de entrada/saída junto com o texto CRLF para StdOut;
+    Retorne.
+  Atribua o hprocess deste PROCESS_INFORMATION ao processo.
+  Processe "kernel32.dll" "CloseHandle" com
+  \ Fecha um identificador de objeto aberto.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/handleapi/nf-handleapi-closehandle
+    O hthread deste PROCESS_INFORMATION. [hObject]
+  Direcione um ponteiro para a rotina Aguarde por um ponteiro de processo.
+  Processe "kernel32.dll" "CreateThread" com
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/processthreadsapi/nf-processthreadsapi-createthread
+  \ Cria um thread a ser executado no espaço de endereço virtual do processo de chamada.
+    0 [lpThreadAttributes] \ Consulte https://learn.microsoft.com/pt-br/previous-versions/windows/desktop/legacy/aa379560(v=vs.85)
+    e 0 [dwStackSize]\ Consulte https://learn.microsoft.com/pt-br/windows/win32/procthread/thread-stack-size
+    e O ponteiro [lpStartAddress] \ Consulte https://learn.microsoft.com/pt-br/previous-versions/windows/desktop/legacy/ms686736(v=vs.85)
+    e O endereçamento deste processo [lpParameter]
+    e 0 [dwCreationFlags]
+    e O endereçamento dum segundo número [lpThreadId]
+  Retornando um número identificador.
+  Processe "kernel32.dll" "CloseHandle" com
+  \ Fecha um identificador de objeto aberto.
+  \ https://learn.microsoft.com/pt-br/windows/win32/api/handleapi/nf-handleapi-closehandle
+    O número identificador. [hObject]\ não finaliza a thread, apenas devolve o número
+
+Rotina para que se comece um temporizador:
+  Zere o temporizador.
+  Reinicie o temporizador.
+
+Rotina para que se comece uns twips acima do meio da base de uma caixa:
+  \ incomplete open of these
+  Atribua a coordenada X deste centro desta caixa à coordenada X desta localização deste contexto.
+  Atribua a coordenada Y2 desta caixa menos os twips à coordenada Y desta localização deste contexto.
+
+Rotina para que se comece uns twips para baixo desde uma localização;
+Rotina para que se comece uns twips debaixo de uma localização:
+  Atribua a coordenada X desta localização à coodenada X desta localização deste contexto.
+  Atribua a coordenada Y desta localização mais os twips à coodenada Y desta localização deste contexto.
+
+Rotina para que se comece uns twips desde o centro de uma caixa:
+  Atribua o centro desta caixa à localização deste contexto.
+  Mova os twips.
+
+Rotina para que se comece uns twips para o lado esquerdo e uns outros twips para baixo desde uma localização;
+Rotina para que se comece uns twips para a esquerda e uns outros twips para baixo desde uma localização:
+  Atribua a coordenada X desta localização menos os twips à coodenada X desta localização deste contexto.
+  Atribua a coordenada Y desta localização mais os outros twips à coodenada Y desta localização deste contexto.
+
+Rotina para que se comece uns twips para o lado esquerdo e uns outros twips para cima desde uma localização;
+Rotina para que se comece uns twips para a esquerda e uns outros twips para cima desde uma localização:
+  Atribua a coordenada X desta localização menos os twips à coodenada X desta localização deste contexto.
+  Atribua a coordenada Y desta localização menos os outros twips à coodenada Y desta localização deste contexto.
+
+Rotina para que se comece uns twips para o lado esquerdo de uma localização;
+Rotina para que se comece uns twips para a esquerda de uma localização:
+  Atribua a coordenada X desta localização menos os twips à coodenada X desta localização deste contexto.
+
+Rotina para que se comece uns twips para o lado direito e uns outros twips para baixo desde uma localização:
+  Atribua a coordenada X desta localização mais os twips à coodenada X desta localização deste contexto.
+  Atribua a coordenada Y desta localização mais os outros twips à coodenada Y desta localização deste contexto.
+
+Rotina para que se comece uns twips para o lado direito  e uns outros twips para cima desde uma localização:
+  Atribua a coordenada X desta localização mais os twips à coodenada X desta localização deste contexto.
+  Atribua a coordenada Y desta localização menos os outros twips à coodenada Y desta localização deste contexto.
+
+Rotina para que se comece uns twips para cima desde uma coordenada:
+  Atribua a coordenada menos os twips à coodenada Y desta localização deste contexto.
+
+Rotina para que se comece uns twips para cima desde uma localização;
+Rotina para que se comece uns twips acima de uma localização:
+  Atribua a coordenada Y desta localização à coodenada Y desta localização deste contexto.
+  Subtraia os twips desde a coordenada Y desta localização deste contexto.
+
+Rotina para que se carregue tudo;
+Rotina para que se carregue as bibliotecas;
+Rotina para que se carregue as bibliotecas padrão;
+Rotina para que se carregue as bibliotecas padrão do sistema;
+Rotina para que se inicialize tudo;
+Rotina para que se inicialize os componentes:
+  Inicialize o Component Object Model.
+  Inicialize a Infraestrutura WinSock.
+  Inicialize GDI+.
+  Inicialize o sintetizador de voz.
+  Inicialize o módulo.
+  Inicialize as cores.
+  Inicialize a tela.
+  Inicialize a janela do programa.
+  Inicialize as fontes.
+  Inicialize os cursors.
+  Inicialize o mouse.
+  Inicialize os contextos de dispositivo.
+  Inicialize o contexto.
+  Inicialize o terminal.
+  Crie o console.
+
+Rotina para que se comece para cima o cgi:
+  Inicialize a infraestrutura WinSock.
+  Inicialize o módulo.
+  Inicialize o cgi.
+
+Rotina para que se comece com uma cor:
+  Atribua a cor à cor deste contexto.
+
+Rotina para que se comece com nada em um ponteiro:
+  Esvazie o ponteiro.
+
+Rotina para que se suspenda um processo:
+  Se o processo for 0, retorne.
+  Processe "kernel32.dll" "TerminateProcess" com
+  \ Encerra o processo especificado e todos os seus threads.
+  \ Documentação: ->  https://learn.microsoft.com/pt-br/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess
+    O processo [hProcess] \ Consulte https://learn.microsoft.com/pt-br/windows/desktop/ProcThread/process-security-and-access-rights
+    e 0. [uExitCode]
+  Atribua 0 ao processo.
+
+Rotina para que se suspenda um temporizador:
+  Se a contagem deste temporizador for 0, retorne.
+  Subtraia 1 desde a contagem deste temporizador.
+  Se a contagem deste temporizador não for 0, retorne.
+  Atribua a contagem de intervalos deste sistema para uns intervalos.
+  Subtraia os intervalos iniciais deste temporizador desde o intervalos.
+  Adicione o intervalos para os intervalos totais deste temporizador.
+
+Rotina para que se pinte uma caixa com uma cor:
+  Atribua a cor à cor deste contexto.
+  Atribua o canto inferior esquerdo desta caixa à localização deste contexto.
+  Vire para cima.
+  Pinte a altura desta caixa.
+  Vire para a direita.
+  Pinte a largura desta caixa.
+  Vire para a direita.
+  Pinte a altura desta caixa.
+  Vire para a direita.
+  Pinte a largura desta caixa.
+
+Rotina para que se remova toda a fita crepe;
+Rotina para que se remova a fita crepe:
+  Exponha tudo.
+
+Rotina para que se elimine os resíduos em uma string:
+  Remova os caracteres ignoráveis no início desde a string.
+  Remova algum caractere ignorável final desde a string.
+
+Rotina para que se dê meia volta:
+  Vire para 1/2.
+
+Rotina para que se vire uma fração igual a um número sobre um segundo número:
+  Atribua o número à coordenada Y1 desta fração.
+  Atribua o segundo número à coordenada Y2 desta fração.
+  Vire a fração.
+
+Rotina para que se vire uma fração;
+Rotina para que se vire para uma fração:
+  Se a fração for 1/1, retorne.
+  Atribua 3840 vezes a fração mais a orientação deste contexto à orientação deste contexto.
+  Normalize a orientação deste contexto.
+
+Rotina para que se vire pra esquerda uma fração igual a um número sobre um segundo número;
+Rotina para que se vire para a esquerda uma fração igual a um número sobre um segundo número:
+  Atribua o número à coordenada Y1 desta fração.
+  Atribua o segundo número à coordenada Y2 desta fração.
+  Vire para a esquerda a fração.
+
+Rotina para que se vire uma fração para a esquerda;
+Rotina para que se vire para a esquerda uma fração:
+  Preserve a fração.
+  Inverta o sinal dessa fração.
+  Vire a fração.
+
+Rotina para que se vire pra esquerda uns pontos osmosianos;
+Rotina para que se vire para a esquerda uns pontos osmosianos;
+Rotina para que se vire uns pontos osmosianos para a esquerda:
+  Atribua o pontos osmosianos e 3840 para uma fração.
+  Vire para a esquerda a fração.
+
+Rotina para que se vire uns degraus para a direita;
+Rotina para que se vire para a direita uns degraus;
+Rotina para que se vire para o lado direito uns degraus;
+Rotina para que se vire uns degraus para o lado direito:
+  Atribua os degraus vezes 10 e 3600 para uma fração.
+  Vire para a fração.
+
+Rotina para que se vire uns degraus:
+  Atribua os degraus vezes 10 e 3600 para uma fração.
+  \Se os degraus forem negativos,
+    Vire a fração para a esquerda. \;
+    Retorne.
+  Vire para a fração.
+
+Rotina para que se vire pra direita uma fração igual a um número sobre um segundo número;
+Rotina para que se vire para a direita uma fração igual a um número sobre um segundo número:
+  Atribua o número à coordenada Y1 desta fração.
+  Atribua o segundo número à coordenada Y2 desta fração.
+  Vire para a fração.
+
+Rotina para que se vire para a direita uma fração:
+  Vire a fração.
+
+Rotina para que se vire para a direita uma fração uns percentual:
+  Escolha aleatoriamente um número entre 1 e 100.
+  Se o número for maior do que o percentual, retorne.
+  Vire para a fração.
+
+Rotina para que se vire uns pontos osmosianos para a direita;
+Rotina para que se vire para a direita uns pontos osmosianos:
+  Atribua o pontos osmosianos e 3840 para uma fração.
+  Vire para a fração.
+
+Rotina para que se exponha tudo:
+  Processe "gdi32.dll" "SelectClipRgn" com
+  \ Seleciona uma região como a região de recorte atual para um contexto de dispositivo
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-selectcliprgn
+    O contexto do dispositivo atual [hdc]
+    e 0. [hrgn]
+
+Rotina para que se exponha conteúdo de uma caixa:
+  Crie uma hRgn usando a caixa.
+  Exponha conteúdo desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se exponha conteúdo de uma elipse:
+  Crie uma hRgn usando a elipse.
+  Exponha conteúdo desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se exponha conteúdo de uma hRgn:
+  Processe "gdi32.dll" "ExtSelectClipRgn" com
+  \ Combina a região especificada com a região de recorte atual usando o modo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-extselectcliprgn
+    O contexto do dispositivo atual e [hdc]
+    O hRgn [hrgn]
+    e 2 [mode = RGN_OR].
+
+Rotina para que se exponha conteúdo de um polígono:
+  Crie uma hRgn usando o polígono.
+  Exponha conteúdo desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se exponha conteúdo de uma caixa arredondada:
+  Crie uma hRgn usando a caixa arredondada.
+  Exponha conteúdo desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se exponha exterior de uma caixa:
+  Crie uma hRgn usando a caixa.
+  Exponha exterior desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se exponha exterior de uma elipse:
+  Crie uma hRgn usando a elipse.
+  Exponha exterior desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se exponha exterior de uma hRgn:
+  Crie uma old hRgn usando o retângulo abstrato.
+  Processe "gdi32.dll" "GetClipRgn" com
+  \ Recupera um identificador que identifica a região de recorte definida pelo aplicativo atual para o contexto de dispositivo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-getcliprgn
+    O contexto do dispositivo atual e [hdc]
+    A old hRgn [hrgn]
+  Retornando um número.
+  Se o número não for 1, 
+    Limpe a old hRgn.
+  Processe "gdi32.dll" "SelectClipRgn" com
+  \ Seleciona uma região como a região de recorte atual para o contexto de dispositivo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-selectcliprgn
+    O contexto do dispositivo atual [hdc]
+    e 0. [hrgn]
+  Processe "gdi32.dll" "ExtSelectClipRgn" com
+  \ Combina a região especificada com a região de recorte atual usando o modo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-extselectcliprgn
+    O contexto do dispositivo atual e [hdc]
+    O hRgn [hrgn]
+    e 4. [RGN_DIFF]
+  Processe "gdi32.dll" "ExtSelectClipRgn" com
+    O contexto do dispositivo atual e [hdc]
+    A old hRgn [hrgn]
+    e 2. [mode = RGN_OR]
+  Destrua a old hRgn.
+
+Rotina para que se exponha exterior de um polígono:
+  Crie uma hRgn usando o polígono.
+  Exponha exterior desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se exponha exterior de uma caixa arredondada:
+  Crie uma hRgn usando a caixa arredondada.
+  Exponha exterior desse hRgn.
+  Destrua o hRgn.
+
+Rotina para que se renove a tela;
+Rotina para que se mostre;
+Rotina para que se mostre tudo;
+Rotina para que se mostre exponha o canvas;
+Rotina para que se atualize a tela:
+  Atualize a tela usando a caixa desta tela.
+
+Rotina para que se aguarde a ocorrência de um evento;
+Rotina para que se aguarde um evento;
+Rotina para que se aguarde por um evento;
+Rotina para que se desenfileire um evento:
+  [Itere.]
+    Solicite o evento para o Windows.
+    Atribua o primeiro evento desta fila de eventos ao evento.
+  Se o evento for inexistente, reitere.
+  \Se o evento não for inexistente, pare.
+  [Reitere.]
+  Remova o evento desde a fila de eventos.
+  Se a categoria deste evento for "fechamento do programa",
+    Destrua o evento;
+    Retorne.
+  Destrua o evento atual.
+  Atribua o evento ao evento atual.
+
+Rotina para que se aguarde uns milissegundos;
+Rotina para que se espere uns milissegundos;
+Rotina para que se pause uns milissegundos;
+Rotina para que se espere por uns milissegundos;
+Rotina para que se pause por uns milissegundos;
+Rotina para que se aguarde por uns milissegundos:
+  Se os milissegundos forem menor do que ou igual a 0, retorne.
+  Processe "kernel32.dll" "Sleep" com
+  \ Suspende a execução do thread atual até que o intervalo de tempo delimite expire.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/synchapi/nf-synchapi-sleep
+    Os milissegundos. [dwMilliseconds]

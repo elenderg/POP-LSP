@@ -1,0 +1,1005 @@
+Rotina para que se cubra internamente um polígono:
+  Crie uma hRgn usando o polígono.
+  Cubra internamente o hRgn.
+  Destrua o hRgn.
+
+Rotina para que se cubra internamente uma caixa arredondada:
+  Crie uma hRgn usando a caixa arredondada.
+  Cubra internamente o hRgn.
+  Destrua o hRgn.
+
+Rotina para que se cubra somente dentro de uma caixa:
+  Exponha tudo.
+  Cubra internamente a caixa.
+
+Rotina para que se cubra somente dentro de uma elipse:
+  Exponha tudo.
+  Cubra internamente a elipse.
+
+Rotina para que se cubra somente dentro de um polígono:
+  Exponha tudo.
+  Cubra internamente o polígono.
+
+Rotina para que se cubra somente dentro de uma caixa arredondada:
+  Exponha tudo.
+  Cubra internamente a caixa arredondada.
+
+Rotina para que se cubra somente fora de uma caixa:
+  Exponha tudo.
+  Cubra externamente a caixa.
+
+Rotina para que se cubra somente fora de uma elipse:
+  Exponha tudo.
+  Cubra externamente a elipse.
+
+Rotina para que se cubra somente fora de um polígono:
+  Exponha tudo.
+  Cubra externamente o polígono.
+
+Rotina para que se cubra somente fora de uma caixa arredondada:
+  Exponha tudo.
+  Cubra externamente a caixa arredondada.
+
+Rotina para que se cubra externamente uma caixa:
+  Crie uma hRgn usando a caixa.
+  Cubra externamente o hRgn.
+  Destrua o hRgn.
+
+Rotina para que se cubra externamente uma elipse:
+  Crie uma hRgn usando a elipse.
+  Cubra externamente o hRgn.
+  Destrua o hRgn.
+
+Rotina para que se cubra externamente uma hRgn:
+  Processe "gdi32.dll" "ExtSelectClipRgn" com
+    O contexto do dispositivo atual [hdc]
+    e O hRgn [hrgn]
+    e 1. [mode = RGN_AND]
+
+Rotina para que se cubra externamente um polígono:
+  Crie uma hRgn usando o polígono.
+  Cubra externamente o hRgn.
+  Destrua o hRgn.
+
+Rotina para que se cubra externamente uma caixa arredondada:
+  Crie uma hRgn usando a caixa arredondada.
+  Cubra externamente o hRgn.
+  Destrua o hRgn.
+
+Rotina para que se minimize um janela do programa:
+  Processe "user32.dll" "ShowWindow" com
+  \Define o estado de exibição da janela especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-showwindow
+    A janela do programa [hWnd]
+    e 6. [nCmdShow = SW_MINIMIZE]
+
+Rotina para que se inverta horizontalmente o gpBitmap em uma imagem:
+  Se a imagem for inexistente, retorne.
+  Inverta o espelhamento horizontal desta imagem.
+  Inverta horizontalmente o gpBitmap desta imagem.
+
+Rotina para que se inverta horizontalmente um GpImage:
+  Processe "gdiplus.dll" "GdipImageRotateFlip" com
+  \ Gira e vira a imagem.
+  \ https://learn.microsoft.com/pt-br/windows/win32/api/gdiplusheaders/nf-gdiplusheaders-image-rotateflip
+    O GpImage [*image]
+    e 4 [rotateFlipType = RotateNoneFlipX]. \ Inverte a imagem horizontalmente.  é 6 na rotina "inverta verticalmente um GpImage"
+    \Elemento da enumeração RotateFlipType que especifica o tipo de rotação e o tipo de inversão.
+    \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/gdiplusimaging/ne-gdiplusimaging-rotatefliptype
+
+Rotina para que se inverta horizontalmente uma imagem:
+  Se a imagem for inexistente, retorne.
+  Atribua a coordenada X deste centro desta caixa desta imagem menos a coordenada X deste centro desta caixa intacta desta imagem ao número X dum par de números.
+  Multiplique o número X deste par de números por 2.
+  Mova a caixa intacta desta imagem usando o par de números.
+  Inverta horizontalmente o gpBitmap na imagem.
+
+Rotina para que se mova a âncora para o lado esquerdo para algum non-alfanumérico byte em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando a âncora de linha desta seleção desta caixa de texto e a caixa de texto.
+  Itere.
+    Se a âncora de coluna desta seleção desta caixa de texto for 1, retorne.
+    Atribua o caractere inicial desta string desta linha de texto mais a âncora de coluna desta seleção desta caixa de texto menos 2 para um endereço de byte .
+    Se o conteúdo deste endereço de byte não for alfanumérico, retorne.
+    Subtraia 1 desde a âncora de coluna desta seleção desta caixa de texto.
+  Reitere.
+
+Rotina para que se mova o cursor de texto para baixo em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Adicione 1 para o número de linhas do cursor desta seleção desta caixa de texto.
+  Delimite o cursor de texto na caixa de texto.
+
+Rotina para que se mova o cursor de texto para baixo one página em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Adicione as linhas de texto/box desta caixa de texto para o número de linhas do cursor desta seleção desta caixa de texto. \ calculated field
+  Subtraia 1 desde o número de linhas do cursor desta seleção desta caixa de texto.
+  Delimite o cursor de texto na caixa de texto.
+
+Rotina para que se mova o cursor de texto para o primeiro caractere da linha de texto atual de uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Atribua 1 ao cursor da coluna desta seleção desta caixa de texto.
+
+Rotina para que se mova o cursor de texto para o primeiro caractere de uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Atribua 1 e 1 ao cursor de texto desta seleção desta caixa de texto.
+
+Rotina para que se mova o cursor de texto para o último caractere dessa linha de texto atual de  uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Atribua a quantidade de caracteres desta string desta linha de texto ao cursor da coluna desta seleção desta caixa de texto.
+
+Rotina para que se mova o cursor de texto para o último caractere de uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Atribua a contagem de linhas desta caixa de texto ao número de linhas do cursor desta seleção desta caixa de texto. \ calculated field
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Atribua a quantidade de caracteres desta string desta linha de texto ao cursor da coluna desta seleção desta caixa de texto.
+
+Rotina para que se mova o cursor de texto para a esquerda para algum non-alfanumérico byte em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Itere.
+    Se o cursor da coluna desta seleção desta caixa de texto for 1, retorne.
+    Atribua o caractere inicial desta string desta linha de texto mais o cursor da coluna desta seleção desta caixa de texto menos 2 para um endereço de byte .
+    Se o conteúdo deste endereço de byte não for alfanumérico, retorne.
+    Subtraia 1 desde o cursor da coluna desta seleção desta caixa de texto.
+  Reitere.
+
+Rotina para que se mova o cursor de texto para a esquerda para algum non-noise byte em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Itere.
+    Se o cursor da coluna desta seleção desta caixa de texto for 1, retorne.
+    Atribua o caractere inicial desta string desta linha de texto mais o cursor da coluna desta seleção desta caixa de texto menos 2 para um endereço de byte .
+    Se o conteúdo deste endereço de byte não for irrelevante, retorne.
+    Subtraia 1 desde o cursor da coluna desta seleção desta caixa de texto.
+  Reitere.
+
+Rotina para que se mova o cursor de texto para a esquerda para algum non-symbolic byte em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Itere.
+    Se o cursor da coluna desta seleção desta caixa de texto for 1, retorne.
+    Atribua o caractere inicial desta string desta linha de texto mais o cursor da coluna desta seleção desta caixa de texto menos 2 para um endereço de byte .
+    Se o conteúdo deste endereço de byte não for symbolic, retorne.
+    Subtraia 1 desde o cursor da coluna desta seleção desta caixa de texto.
+  Reitere.
+
+Rotina para que se mova o cursor de texto para a esquerda em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Subtraia 1 desde o cursor da coluna desta seleção desta caixa de texto.
+  Delimite o cursor de texto na caixa de texto.
+
+Rotina para que se mova o cursor de texto para a direita para algum non-alfanumérico byte em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Itere.
+    Se o cursor da coluna desta seleção desta caixa de texto é a quantidade de caracteres desta string desta linha de texto, retorne.
+    Atribua o caractere inicial desta string desta linha de texto mais o cursor da coluna desta seleção desta caixa de texto menos 1 para um endereço de byte .
+    Se o conteúdo deste endereço de byte não for alfanumérico, retorne.
+    Adicione 1 para o cursor da coluna desta seleção desta caixa de texto.
+  Reitere.
+
+Rotina para que se mova o cursor de texto para a direita para algum non-noise byte em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Itere.
+    Se o cursor da coluna desta seleção desta caixa de texto é a quantidade de caracteres desta string desta linha de texto, retorne.
+    Atribua o caractere inicial desta string desta linha de texto mais o cursor da coluna desta seleção desta caixa de texto menos 1 para um endereço de byte .
+    Se o conteúdo deste endereço de byte não for irrelevante, retorne.
+    Adicione 1 para o cursor da coluna desta seleção desta caixa de texto.
+  Reitere.
+
+Rotina para que se mova o cursor de texto para a direita para algum non-symbolic byte em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
+  Itere.
+    Se o cursor da coluna desta seleção desta caixa de texto é a quantidade de caracteres desta string desta linha de texto, retorne.
+    Atribua o caractere inicial desta string desta linha de texto mais o cursor da coluna desta seleção desta caixa de texto menos 1 para um endereço de byte .
+    Se o conteúdo deste endereço de byte não for symbolic, retorne.
+    Adicione 1 para o cursor da coluna desta seleção desta caixa de texto.
+  Reitere.
+
+Rotina para que se mova o cursor de texto para a direita em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Adicione 1 para o cursor da coluna desta seleção desta caixa de texto.
+  Delimite o cursor de texto na caixa de texto.
+
+Rotina para que se mova o cursor de texto para cima em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Subtraia 1 desde o número de linhas do cursor desta seleção desta caixa de texto.
+  Delimite o cursor de texto na caixa de texto.
+
+Rotina para que se mova o cursor de texto para cima one página em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Subtraia as linhas de texto/box desta caixa de texto desde o número de linhas do cursor desta seleção desta caixa de texto. \ calculated field
+  Adicione 1 para o número de linhas do cursor desta seleção desta caixa de texto.
+  Delimite o cursor de texto na caixa de texto.
+
+Rotina para que se mova um índice sobre um número:
+  Se o índice for inexistente, retorne.
+  Adicione 1 para o índice.
+
+Rotina para que se mova uma imagem para baixo uns twips:
+  Mova a imagem usando 0 e os twips.
+
+Rotina para que se mova uma imagem usando um par de números:
+  Mova a imagem usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova uma imagem usando uns x-twips e uns y-twips:
+  Se a imagem for inexistente, retorne.
+  Mova a caixa desta imagem usando o x-twips e o y-twips.
+  Mova a caixa intacta desta imagem usando o x-twips e o y-twips.
+
+Rotina para que se mova uma imagem uns twips para a esquerda;
+Rotina para que se mova uma imagem para a esquerda uns twips:
+  Mova a imagem usando - os twips e 0.
+
+Rotina para que se mova uma imagem para a direita uns twips:
+  Mova a imagem usando os twips e 0.
+
+Rotina para que se mova uma imagem para uma localização:
+  Se a imagem for inexistente, retorne.
+  Calcule um valor da diferença entre a localização e o canto superior esquerdo desta caixa desta imagem.
+  Mova a imagem usando o valor da diferença.
+
+Rotina para que se mova uma imagem para cima uns twips:
+  Mova a imagem usando 0 e - os twips.
+
+Rotina para que se ande uns quadrados;
+Rotina para que se mova uns quadrados:
+  Mova o tamanho do quadrado vezes os quadrados dividido por 1 quadrado. \ quadrados são scaled para cima para precision por isso a division sob o fim
+
+Rotina para que se ande uns quadrados na diagonal;
+Rotina para que se mova uns quadrados na diagonal:
+  Mova o tamanho do quadrado vezes os quadrados vezes a raiz de dois dividido por 1 quadrado. \ quadrados são scaled para cima por precision hence o division sob o fim
+
+Rotina para que se mova um subtexto usando um número:
+  Adicione o número para o caractere inicial deste subtexto.
+  Adicione o número para o caractere final deste subtexto.
+
+Rotina para que se mova uma lista desde umas listas para umas outras listas:
+  Se a lista for inexistente, retorne.
+  Preserve a lista.
+  Remova a lista desde as listas.
+  Acrescente a lista para a outras listas.
+
+Rotina para que se mova umas listas para umas outras listas:
+  Atribua a lista inicial destas listas ao lista inicial destas outras listas.
+  Atribua a lista final destas listas à lista final destas outras listas.
+  Limpe as listas.
+
+Rotina para que se mova para a esquerda uma janela do programa;
+Rotina para que se mova uma janela do programa para a esquerda:
+  Processe "user32.dll" "GetWindowRect" com
+  \ Recupera as dimensões do retângulo delimitador da janela especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-getwindowrect
+    A janela principal do programa [hWnd]
+    e O endereçamento duma caixa. [lpRect] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-rect
+  Subtraia a largura do pixel desta tela desde a coordenada X1 desta caixa.
+  Processe "user32.dll" "MoveWindow" com
+  \ Altera a posição e as dimensões da janela especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-movewindow
+    A janela do programa [hWnd]
+    e A coordenada X1 desta caixa [X]
+    e A coordenada Y1 desta caixa [Y]
+    e A largura do pixel desta tela [nWidth]
+    e A altura do pixel desta tela [nHeight]
+    e 1. [bRepaint]
+
+Rotina para que se mova para a direita uma janela do programa;
+Rotina para que se mova uma janela do programa para a direita:
+  Processe "user32.dll" "GetWindowRect" com
+    A janela principal do programa [hWnd]
+    e O endereçamento duma caixa. [lpRect]
+  Adicione a largura do pixel desta tela para a coordenada X1 desta caixa.
+  Processe "user32.dll" "MoveWindow" com
+    A janela do programa [hWnd]
+    e A coordenada X1 desta caixa [X]
+    e A coordenada Y1 desta caixa [Y]
+    e A largura do pixel desta tela [nWidth]
+    e A altura do pixel desta tela [nHeight]
+    e 1. [bRepaint]
+
+Rotina para que se redimensione cuidadosamente uma imagem usando um par de números racionais;
+Rotina para que se redimensione cuidadosamente uma imagem usando um par de números fracionários: [Redimensiona sem perder qualidade]
+  Se a imagem for inexistente, retorne.
+  Mova a caixa intacta desta imagem usando o par de números fracionários e o canto superior esquerdo desta caixa desta imagem.
+  Redimensione a caixa intacta desta imagem usando o par de números fracionários.
+  Redimensione a caixa desta imagem usando o par de números fracionários.
+  Se a coordenada X2 desta imagem for menor do que a coordenada X1 desta imagem, 
+    Inverta horizontalmente o gpBitmap na imagem.
+  Se a coordenada Y2 desta imagem for menor do que a coordenada Y1 desta imagem, 
+    Inverta verticalmente o gpBitmap na imagem.
+
+Rotina para que se redimensione cuidadosamente uma imagem usando um twip par de números: [Redimensiona sem perder qualidade]
+  Se a imagem for inexistente, retorne.
+  Atribua a caixa desta imagem para uma caixa.
+  Redimensione a caixa usando o twip par de números.
+  Faça uma par de números fracionários usando a caixa e a caixa desta imagem.
+  Redimensione cuidadosamente [sem perder qualidade] a imagem usando o par de números fracionários.
+
+Rotina para que se normalize um ângulo:
+  Divida o ângulo por 3600 usando um quociente e o ângulo.
+
+Rotina para que se normalize uma caixa:
+  Se a coordenada X2 desta caixa for menor do que a coordenada X1 desta caixa, 
+    Permute a coordenada X1 desta caixa com a coordenada X2 desta caixa.
+  Se a coordenada Y2 desta caixa for menor do que a coordenada Y1 desta caixa, 
+    Permute a coordenada Y1 desta caixa com a coordenada Y2 desta caixa.
+
+Rotina para que se normalize um canvas:
+  Processe "gdi32.dll" "SetGraphicsMode" com
+  \ Define o modo gráfico para o contexto de dispositivo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setgraphicsmode
+    O canvas [hdc]
+    e 2. [iMode = GM_ADVANCED]
+  Processe "gdi32.dll" "SetBkMode" com
+  \ Define o modo de mistura de plano de fundo do contexto de dispositivo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setbkmode
+    O canvas [hdc]
+    e 1. [mode = TRANSPARENT]
+  Processe "gdi32.dll" "SetMapMode" com
+  \ Define o modo de mapeamento do contexto de dispositivo especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setmapmode
+    O canvas [hdc]
+    e 8. [iMode = MM_ANISOTROPIC ]
+  Processe "gdi32.dll" "SetViewportOrgEx" com
+  \ Especifica qual ponto do dispositivo mapeia para a origem da janela (0,0).
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setviewportorgex
+    O canvas [hdc]
+    e 0 [x]
+    e 0 [y]
+    e nil. [lppt] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-point
+  Processe "gdi32.dll" "SetViewportExtEx" com
+  \ Define a extensão horizontal e vertical da janela de visualização de um contexto de dispositivo
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setviewportextex
+    O canvas [hdc]
+    e O ppi [x]
+    e O ppi [y]
+    e nil. [lpsz] \ Consulte https://learn.microsoft.com/pt-br/previous-versions/dd145106(v=vs.85)
+  Processe "gdi32.dll" "SetWindowOrgEx" com
+    O canvas [hdc]
+    e 0 [x]
+    e 0 [y]
+    e nil. [lppt]
+  Processe "gdi32.dll" "SetWindowExtEx" com
+  \ Define a extensão horizontal e vertical da janela de um contexto de dispositivo
+  \ https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setwindowextex
+    O canvas [hdc]
+    e O tpi [x]
+    e O tpi [y]
+    e nil. [lpsz]
+
+Rotina para que se normalize uma elipse:
+  Normalize a caixa desta elipse.
+
+
+
+Rotina para que se normalize uma orientação:
+  Divida a orientação por 3840 usando um quociente e um resto.
+  Atribua o resto à orientação.
+  Se a orientação for menor do que 0, 
+    Adicione 3840 para a orientação.
+
+Rotina para que se normalize uma linha reta horizontal:
+  Se a coordenada X desta localização final desta linha reta horizontal for menor do que a coordenada X desta localização inicial desta linha reta horizontal, 
+    Permute a localização final desta linha reta horizontal com a localização inicial desta linha reta horizontal.
+  Retorne.
+
+Rotina para que se normalize uma matiz:
+  Divida a matiz por 3600 usando um quociente e um resto.
+  Atribua o resto ao matiz.
+  Se a matiz for menor do que 0, 
+    Adicione 3600 para a matiz.
+
+Rotina para que se normalize uma imagem:
+  Se a imagem for inexistente, retorne.
+  Normalize a caixa desta imagem.
+  Normalize a caixa intacta desta imagem.
+
+Rotina para que se normalize uma seleção:
+  Se a âncora de linha desta seleção for menor do que o número de linhas do cursor desta seleção, retorne.
+  Se a âncora de linha desta seleção for maior do que o número de linhas do cursor desta seleção,
+    Permute a âncora desta seleção com o cursor de texto desta seleção;
+    Retorne.
+  Se a âncora de coluna desta seleção for maior do que o cursor da coluna desta seleção,
+    Permute a âncora de coluna desta seleção com o cursor da coluna desta seleção.
+
+Rotina para que se normalize uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Normalize a caixa desta caixa de texto.
+
+Rotina para que se normalize uma linha reta vertical:
+  Se a localização final desta linha reta for menor do que a localização inicial desta linha reta, 
+    Permute a localização final desta linha reta com a localização inicial desta linha reta.
+
+Rotina para que se anexe o caractere NULL após uma string:
+  Atribua a quantidade de caracteres desta string para um número denominado quantidade de caracteres armazenados.
+  Reaponte o caractere inicial desta string usando a quantidade de caracteres armazenados mais 1.
+  Atribua o caractere inicial desta string mais a quantidade de caracteres armazenados menos 1 ao caractere final desta string.
+  Atribua o caractere final desta string mais 1 para um endereço de byte .
+  Atribua o caractere null ao conteúdo deste endereço de byte.
+
+Rotina para que se anexe o caractere NULL após uma string de caracteres amplos:
+  Atribua a quantidade de caracteres deste string de caracteres amplos para um número denominado quantidade de caracteres armazenados.
+  Reaponte o caractere inicial desta string de caracteres amplos usando a quantidade de caracteres armazenados mais 2.
+  Atribua o caractere inicial desta string de caracteres amplos mais a quantidade de caracteres armazenados menos 1 ao caractere final desta string de caracteres amplos.
+
+Rotina para que se reduza o nível de identação das linhas de texto selecionadas em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Itere.
+  Obtenha uma linha de texto desde as linhas de texto desta caixa de texto.
+    Se a linha de texto for inexistente, retorne.
+    Se a linha de texto na caixa de texto não estiver selecionada, reitere.
+    Se o conteúdo deste caractere inicial desta string desta linha de texto for o caractere de espaço, 
+      Remova o primeiro caractere desde a string desta linha de texto.
+    Se o conteúdo deste caractere inicial desta string desta linha de texto for o caractere de espaço, 
+      Remova o primeiro caractere desde a string desta linha de texto.
+  Reitere.
+
+Rotina para que se contorne uma caixa com uma cor:
+  Pinte a caixa com a cor e a cor preta.
+
+Rotina para que se transcreva o arco de uma elipse usando uma string:
+  Atribua 2761/10000 para uma fração. [ (sqrt(2) -1 ) * (2/3)   = 0,2761423749153967]
+  Atribua o centro desta elipse para uma localização denominada centro.
+  Atribua o x-extent desta elipse dividido por 2 para uma half largura.
+  Atribua o y-extent desta elipse dividido por 2 para uma half altura.
+  Atribua o x-extent desta elipse vezes a fração para um x-offset.
+  Atribua o y-extent desta elipse vezes a fração para um y-offset.
+  \ control point 1
+  Se a string for "canto superior esquerdo", 
+    Atribua a coordenada X1 desta elipse e a coordenada Y deste centro menos o y-offset para uma localização denominada primeiro control localização.
+  Se a string for "canto superior direito", 
+    Atribua a coordenada X deste centro mais o x-offset e a coordenada Y1 desta elipse ao primeiro control localização.
+  Se a string for "canto inferior direito", 
+    Atribua a coordenada X2 desta elipse e a coordenada Y deste centro mais o y-offset ao primeiro control localização.
+  Se a string for "canto inferior esquerdo ", 
+    Atribua a coordenada X deste centro menos o x-offset e a coordenada Y2 desta elipse ao primeiro control localização.
+  \ control point 2
+  Se a string for "canto superior esquerdo", 
+    Atribua a coordenada X deste centro menos o x-offset e a coordenada Y1 desta elipse para uma localização denominada segundo control localização.
+  Se a string for "canto superior direito", 
+    Atribua a coordenada X2 desta elipse e a coordenada Y deste centro menos o y-offset ao segundo control localização.
+  Se a string for "canto inferior direito", 
+    Atribua a coordenada X deste centro mais o x-offset e a coordenada Y2 desta elipse ao segundo control localização.
+  Se a string for "canto inferior esquerdo ", 
+    Atribua a coordenada X1 desta elipse e a coordenada Y deste centro mais o y-offset ao segundo control localização.
+  \ ending point
+  Se a string for "canto superior esquerdo", 
+    Atribua a coordenada X1 desta elipse mais o half largura e a coordenada Y1 desta elipse para uma localização denominada ending localização.
+  Se a string for "canto superior direito", 
+    Atribua a coordenada X2 desta elipse e a coordenada Y1 desta elipse mais o half altura para a ending localização.
+  Se a string for "canto inferior direito", 
+    Atribua a coordenada X2 desta elipse menos o half largura e a coordenada Y2 desta elipse para a ending localização.
+  Se a string for "canto inferior esquerdo ", 
+    Atribua a coordenada X1 desta elipse e a coordenada Y2 desta elipse menos o half altura para a ending localização.
+  \ spit it out
+  Transcreva o primeiro control localização sem passar pra próxima linha.
+  Transcreva o segundo control localização sem passar pra próxima linha.
+  Transcreva o ending localização sem passar pra próxima linha.
+  Transcreva "c".
+
+Rotina para que se transcreva uma cor sem passar pra próxima linha:
+  Converta a cor para um espaço de cor RGB.
+  Atribua o espectro vermelho deste espaço de cor RGB / 255 para uma fração.
+  Converta a fração para uma red string usando 4.
+  Atribua o espectro verde deste espaço de cor RGB / 255 à fração.
+  Converta a fração para uma green string usando 4.
+  Atribua o espectro azul deste espaço de cor RGB / 255 à fração.
+  Converta a fração para uma blue string usando 4.
+  Transcreva o red string seguido de " " junto com o green string seguido de " " junto com o blue string sem passar pra próxima linha.
+
+Rotina para que se transcreva lineto usando uma localização:
+  Transcreva a localização sem passar pra próxima linha.
+  Transcreva "l". \ lineto
+
+Rotina para que se transcreva lineto usando um número X e um número Y:
+  Atribua o número X e o número Y para uma localização.
+  Transcreva lineto usando a localização.
+
+Rotina para que se transcreva moveto usando uma localização:
+  Transcreva a localização sem passar pra próxima linha.
+  Transcreva "m". \ moveto
+
+Rotina para que se transcreva moveto usando um número X e um número Y:
+  Atribua o número X e o número Y para uma localização.
+  Transcreva moveto usando a localização.
+
+Rotina para que se transcreva um número sem passar pra próxima linha:
+  Converta o número para uma string.
+  Transcreva a string sem passar pra próxima linha.
+  Transcreva " " sem passar pra próxima linha.
+
+Rotina para que se transcreva stroke e preencha usando uma cor denominada cor da borda e uma cor denominada cor de preenchimento:
+  Atribua "B" para uma string. \ stroke e preencha
+  Se a cor de preenchimento estiver clear, atribua "S" à string. \ stroke
+  Se a cor da borda estiver clear, atribua "f" à string. \ fill
+  Transcreva a string.
+
+Rotina para que se escolha aleatoriamente um número dentre uma quantia em um segundo número:
+  Escolha aleatoriamente o número entre o segundo número menos o quantia e o segundo número mais o quantia.
+  Atribua o número ao número deste contexto.
+
+Rotina para que se toque um wave:
+  Processe "winmm.dll" "PlaySound" com
+  \ Reproduz um som especificado pelo nome de arquivo, recurso ou evento do sistema fornecido.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/previous-versions//dd743680(v=vs.85)
+    O caractere inicial desta wave [pszSound]
+    e 0 [hmod]
+    e 5. [fdwSound = SND_MEMORY+SND_ASYNC]
+
+Rotina para que se toque um wave e espere:
+  Processe "winmm.dll" "PlaySound" com
+    O caractere inicial desta wave [pszSound]
+    e 0 [hmod]
+    e 4. [fdwSound = SND_MEMORY+SND_SYNC]
+
+Rotina para que se execute um arquivo de som;
+Rotina para que se reproduza um arquivo de som;
+Rotina para que se toque um arquivo de som:
+  Preserve o arquivo de som.
+  Anexe o caractere NULL após o arquivo de som.
+  Processe "winmm.dll" "PlaySound" com
+    O caractere inicial deste arquivo de som [pszSound]
+    e 0 [hmod]
+    e 131073. [fdwSound = SND_FILENAME+SND_ASYNC]
+
+Rotina para que se execute um arquivo de som e espere;
+Rotina para que se reproduza um arquivo de som e espere;
+Rotina para que se toque um arquivo de som e espere:
+  Preserve o arquivo de som.
+  Anexe o caractere NULL após o arquivo de som.
+  Processe "winmm.dll" "PlaySound" com
+    O caractere inicial deste arquivo de som [pszSound]
+    e 0 [hmod]
+    e 131072. [fdwSound = SND_FILENAME+SND_SYNC]
+
+Rotina para que se anteponha uma lista em umas listas:
+  Se a lista for inexistente, retorne.
+  Atribua a lista inicial destas listas à lista posterior desta lista.
+  Se as listas não estiverem vazias, 
+    Atribua a lista à lista anterior desta lista inicial destas listas.
+  Se as listas estiverem vazias, 
+    Atribua a lista à lista final destas listas.
+  Atribua a lista à lista inicial destas listas.
+
+Rotina para que se anteponha umas listas para umas outras listas:
+  Atribua a lista final destas listas para uma lista.
+  Se a lista for inexistente, retorne.
+  Remova a lista desde as listas.
+  Anteponha a lista para a outras listas.
+  Reitere.
+
+Rotina para que se atribua o caractere depois de um índice para um caractere:
+  Se o índice for inexistente,
+    Limpe o caractere;
+    Retorne.
+  Atribua o conteúdo deste índice ao caractere.
+
+Rotina para que se atribua um grupo data-hora para uma segunda grupo data-hora:
+  Atribua o número do ano deste grupo data-hora ao número do ano desta segunda grupo data-hora.
+  Atribua o número do mês deste grupo data-hora ao número do mês desta segunda grupo data-hora.
+  Atribua o número do dia da semana deste grupo data-hora ao número do dia da semana desta segunda grupo data-hora.
+  Atribua o número do dia deste grupo data-hora ao número do dia desta segunda grupo data-hora.
+  Atribua o número de horas deste grupo data-hora ao número de horas desta segunda grupo data-hora.
+  Atribua o número de minutos deste grupo data-hora ao número de minutos desta segunda grupo data-hora.
+  Atribua o número de segundos deste grupo data-hora ao número de segundos desta segunda grupo data-hora.
+  Atribua o número de milissegundos deste grupo data-hora ao número de milissegundos desta segunda grupo data-hora.
+
+Função para que se atribua a string dum grupo data-hora para uma string:
+  Limpe a string.
+  Acrescente o número do ano deste grupo data-hora para a string.
+  Acrescente "/" para a string.
+  Zero preencha o número do mês deste grupo data-hora usando 2 e acrescente o mesmo para a string.
+  Acrescente "/" para a string.
+  Zero preencha o número do dia deste grupo data-hora usando 2 e acrescente o mesmo para a string.
+  Acrescente " " para a string.
+  Zero preencha o número de horas deste grupo data-hora usando 2 e acrescente o mesmo para a string.
+  Acrescente ":" para a string.
+  Zero preencha o número de minutos deste grupo data-hora usando 2 e acrescente o mesmo para a string.
+  Acrescente ":" para a string.
+  Zero preencha o número de segundos deste grupo data-hora usando 2 e acrescente o mesmo para a string.
+  Acrescente ":" para a string.
+  Zero preencha o número de milissegundos  deste grupo data-hora usando 3 e acrescente o mesmo para a string.
+
+Rotina para que se atribua um índice sobre o primeiro caractere de uma string:
+  Atribua o caractere inicial desta string ao índice.
+
+Função para que se atribua a contagem dum catálogo para uma contagem:
+  Atribua 0 à contagem.
+  Se o catálogo for inexistente, retorne.
+  Itere.
+  Obtenha um recipiente usando o catálogo.
+  Se o recipiente for inexistente, retorne.
+  Adicione a contagem destes referências deste recipiente para a contagem.
+  Reitere.
+
+Função para que se atribua a used contagem de recipientes dum catálogo para uma contagem:
+  Atribua 0 à contagem.
+  Se o catálogo for inexistente, retorne.
+  Itere.
+    Obtenha um recipiente usando o catálogo.
+    Se o recipiente for inexistente, retorne.
+    Se as referências deste recipiente estiverem vazios, reitere.
+    Adicione 1 para a contagem.
+  Reitere.
+
+Rotina para que se atribua um número para uma word big-endian unsigned:
+  Atribua o número para uma word.
+  Atribua a word ao word big-endian unsigned.
+
+Rotina para que se atribua um número para uma string;
+Rotina para que se converta um número para uma string:
+  Limpe a string.
+  Preserve o número.
+  Remova o sinal desde o número.
+  Itere.
+    Divida o número por 10 usando um quociente e um resto.
+    Adicione 48 para o resto.
+    Atribua o resto para um byte.
+    Anteponha o byte para a string.
+    Se o quociente for 0, pare.
+    Atribua o quociente ao número.
+  Reitere.
+  Se o número original for menor do que 0, 
+    Anteponha o hífen para a string.
+
+Rotina para que se atribua um número sobre a stack:
+  Converta o número para um segmento inicial.
+  Atribua o segmento inicial sobre a stack.
+
+Função para que se atribua o módulo dum número para um segundo número:
+  Atribua o número ao segundo número.
+  Remova o sinal desde o segundo número.
+
+Rotina para que se atribua um OutlineTextmetric para uma segunda OutlineTextmetric:
+  Copie bytes desde o endereçamento deste OutlineTextmetric para o endereçamento desta segunda OutlineTextmetric pela magnitude deste OutlineTextmetric.
+
+Função para que se atribua o módulo dum par de números para um segundo par de números:
+  Atribua o par de números ao segundo par de números.
+  Remova o sinal desde o segundo par de números.
+
+Rotina para que se atribua uma imagem sobre uma localização;
+Rotina para que se centralize uma imagem sobre uma localização:
+  Se a imagem for inexistente, retorne.
+  Calcule um valor da diferença entre a localização e o centro desta caixa desta imagem.
+  Arredonde o valor da diferença usando o múltiplo imediato dessa quantidade de twips/pixel .
+  Mova a imagem usando o valor da diferença.
+
+Função para que se atribua a working string duma linha de texto para um subtexto:
+  Se a linha de texto for inexistente,
+    Limpe o subtexto;
+    Retorne.
+  Lance o subtexto sobre a string desta linha de texto.
+  Subtraia 1 desde o caractere final deste subtexto.
+
+Rotina para que se atribua uma seleção para uma segunda seleção:
+  Atribua a âncora desta seleção ao âncora desta segunda seleção.
+  Atribua o cursor de texto desta seleção ao cursor de texto desta segunda seleção.
+
+Rotina para que se atribua um SOCKADDR para um segundo SOCKADDR:
+  Copie bytes desde o endereçamento deste SOCKADDR para o endereçamento deste segundo SOCKADDR pela magnitude deste SOCKADDR.
+
+Rotina para que se atribua uma string para uma letra:
+  Atribua o conteúdo deste caractere inicial desta string à letra.
+
+Rotina para que se atribua uma string para uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Destrua as linhas de texto desta caixa de texto.
+  Redefina a origem dessa caixa de texto.
+  Redefina o cursor de texto dessa caixa de texto.
+  Solte a caixa de texto.
+  Preserve a string.
+  Acrescente o retorno de carro para a string.
+  Converta a string para as linhas de texto desta caixa de texto.
+  Selecione o texto na caixa de texto.
+
+Rotina para que se envie uma string para a área de transferência do Windows;
+Rotina para que se atribua uma string sobre a área de transferência do Windows:
+  Processe "user32.dll" "OpenClipboard" com
+  \ Abre a área de transferência para exame e impede que outros aplicativos modifiquem o conteúdo da área de transferência.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-openclipboard
+    A janela principal do programa. [hWndNewOwner]
+  Processe "user32.dll" "EmptyClipboard". \ Esvazia a área de transferência e libera identificadores para os dados da área de transferência.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-emptyclipboard
+  Atribua a quantidade de caracteres desta string mais 1 para um número.
+  Processe "kernel32.dll" "GlobalAlloc" com
+    \ Aloca o número especificado de bytes do heap.
+    \ Documentação: ->  https://learn.microsoft.com/pt-br/windows/win32/api/winbase/nf-winbase-globalalloc
+    66 [uFlags = GHND - 0x0042 - unifica GMEM_MOVEABLE e GMEM_ZEROINIT.]
+    e O número [dwBytes]
+    Retornando um número identificador.
+  Processe "kernel32.dll" "GlobalLock" com
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winbase/nf-winbase-globallock
+    O número identificador [hMem]
+    Retornando um ponteiro.
+  \Copie os bytes presentes entre [intervalo inicial] e o [intervalo final] para o [endereço de destino] .
+  Copie bytes desde o caractere inicial desta string para o ponteiro pela quantidade de caracteres desta string.
+  Processe "kernel32.dll" "GlobalUnlock" com
+  \ Diminui a contagem de bloqueios associada para um objeto de memória que foi alocado com GMEM_MOVEABLE.
+  \ Documentação: ->  https://learn.microsoft.com/pt-br/windows/win32/api/winbase/nf-winbase-globalunlock
+    O número identificador. [hMem] \Um identificador para o objeto de memória global
+  Processe "user32.dll" "SetClipboardData" com
+  \ Coloca dados na área de transferência em um formato de área de transferência especificado.
+  \ https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-setclipboarddata
+    1 [uFormat = CF_TEXT]
+    \Para obter mais informações, consulte https://learn.microsoft.com/pt-br/windows/desktop/dataxchg/clipboard-formats
+    \e https://learn.microsoft.com/pt-br/windows/desktop/dataxchg/clipboard-formats
+    e O número identificador. [hMem]
+  Processe "user32.dll" "CloseClipboard". \Fecha a área de transferência.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-closeclipboard
+
+Função para que se atribua a largura duma string para uma largura: \ unidade "e.m"?
+  Obtenha a largura usando a string e o contexto de dispositivo de memória e a fonte padrão.
+
+\\leave out - causes Spanish string put into destrinche here instead of "Atribua uma string para uma segunda string"
+Rotina para que se atribua um subtexto para um segundo subtexto:
+  Copie bytes desde o endereçamento deste subtexto para o endereçamento deste segundo subtexto pela magnitude deste subtexto.
+
+Rotina para que se atribua o grupo data-hora deste sistema para um grupo data-hora:
+  Processe "kernel32.dll" "GetLocalTime" com
+  \ Recupera a data e hora atuais no horário local.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/sysinfoapi/nf-sysinfoapi-getlocaltime
+    O endereçamento dum SYSTEMTIME. [lpSystemTime]
+  Atribua o wYear deste SYSTEMTIME ao número do ano deste grupo data-hora.
+  Atribua o wMonth deste SYSTEMTIME ao número do mês deste grupo data-hora.
+  Atribua o wDayOfWeek deste SYSTEMTIME ao número do dia da semana deste grupo data-hora.
+  Atribua o wDay deste SYSTEMTIME ao número do dia deste grupo data-hora.
+  Atribua o wHour deste SYSTEMTIME à número de horas deste grupo data-hora.
+  Atribua o wMinute deste SYSTEMTIME ao número de minutos deste grupo data-hora.
+  Atribua o wSecond deste SYSTEMTIME ao número de segundos deste grupo data-hora.
+  Atribua os wMilliseconds deste SYSTEMTIME ao número de milissegundos deste grupo data-hora.
+
+O sistema é uma estrutura.
+
+Função para que se atribua o último erro deste sistema para um número:
+  Processe "kernel32.dll" "GetLastError" retornando o número. \ Recupera o valor do código do último erro do segmento de chamada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/errhandlingapi/nf-errhandlingapi-getlasterror
+
+Função para que se atribua o último erro do windows sockets deste sistema para um número:
+  Processe "ws2_32.dll" "WSAGetLastError" retornando o número. \ Retorna o status de erro da última operação do Windows Sockets que falhou.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winsock/nf-winsock-wsagetlasterror
+
+Função para que se atribua a contagem de intervalos deste sistema para uns intervalos:
+  \ reinicia a cada 24 dias, 19 horas e 12 minutos aproximadamente (32 bits)
+  Processe "kernel32.dll" "GetTickCount" retornando os intervalos. \Recupera o número de milissegundos decorridos desde que o sistema foi iniciado, até 49 dias, 16 horas e 48 minutos
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/sysinfoapi/nf-sysinfoapi-gettickcount
+  Conjuncione logicamente os intervalos com o maior número.
+
+Rotina para que se atribua um terminal no meio de uma caixa;
+Rotina para que se centralize um terminal em uma caixa:
+  Preserve a caixa.
+  Encolha a caixa 24 px. \ Sugestão: Mova a caixa 24 px para a direita.
+  Atribua a caixa à caixa deste terminal.
+
+Rotina para que se atribua uma caixa de texto no meio de uma caixa;
+Rotina para que se centralize uma caixa de texto em uma caixa:
+  Se a caixa de texto for inexistente, retorne.
+  Centralize a caixa de texto na caixa (horizontalmente).
+  Centralize a caixa de texto na caixa (verticalmente).
+
+Rotina para que se atribua uma caixa de texto sobre uma localização;
+Rotina para que se centralize uma caixa de texto sobre uma localização:
+  Se a caixa de texto for inexistente, retorne.
+  Calcule um valor da diferença entre a localização e o centro desta caixa desta caixa de texto.
+  Arredonde o valor da diferença usando o múltiplo imediato dessa quantidade de twips/pixel .
+  Mova a caixa de texto usando o valor da diferença.
+
+Função para que se atribua a primeira linha reta duma caixa de texto para uma string:
+  Se a caixa de texto for inexistente,
+    Limpe a string;
+    Retorne.
+  Atribua a string desta primeira linha de texto desta caixa de texto à string.
+  Remova o último caractere desde a string.
+
+Função para que se atribua a primeira linha reta contendo texto duma caixa de texto para uma string:
+  Limpe a string.
+  Se a caixa de texto for inexistente, retorne.
+  Itere.
+    Obtenha uma linha de texto desde as linhas de texto desta caixa de texto.
+    Se a linha de texto for inexistente, retorne.
+    Atribua a string desta linha de texto à string.
+    Remova o último caractere desde a string. \ CR ou espaço (confira caixa de texto rules no começo do arquivo)
+    Remova os caracteres ignoráveis no início desde a string.
+    Remova algum caractere ignorável final desde a string.
+  Se a string estiver em branco, reitere.
+  \Se a string não estiver em branco, pare.
+
+Função para que se atribua a globalized origem duma caixa de texto para uma localização:
+  Se a caixa de texto for inexistente,
+    Limpe a localização;
+    Retorne.
+  Atribua a origem desta caixa de texto à localização.
+  Mova a localização usando o canto superior esquerdo desta caixa de texto.
+
+Função para que se atribua a malha quadriculada duma caixa de texto para uma malha quadriculada:
+  Se a caixa de texto for inexistente,
+    Limpe a malha quadriculada;
+    Retorne.
+  Atribua a altura desta fonte desta caixa de texto vezes 4 ao número X desta malha quadriculada.
+  Atribua a altura desta fonte desta caixa de texto ao número Y desta malha quadriculada.
+
+Função para que se atribua a normalized seleção duma caixa de texto para uma seleção:
+  Se a caixa de texto for inexistente, retorne.
+  Atribua a seleção desta caixa de texto à seleção.
+  Normalize a seleção.
+
+Função para que se atribua a contagem de linhas duma caixa de texto para uma contagem:
+  Se a caixa de texto for inexistente,
+    Atribua 0 à contagem;
+    Retorne.
+  Se as linhas de texto desta caixa de texto estiverem vazias,
+    Atribua 0 à contagem;
+    Retorne.
+  Atribua o número da linha desta última linha de texto destas linhas de texto desta caixa de texto à contagem.
+
+Função para que se atribua a altura da linha duma caixa de texto para uma altura:
+  Se a caixa de texto for inexistente,
+    Atribua 0 à altura;
+    Retorne.
+  Atribua a altura desta fonte desta caixa de texto à altura.
+
+Função para que se atribua as linhas de texto/box duma caixa de texto para uma contagem:
+  Se a caixa de texto for inexistente,
+    Atribua 0 à contagem;
+    Retorne.
+  Atribua a altura desta caixa desta caixa de texto dividido pela altura da linha desta caixa de texto à contagem.\ calculated field
+
+Função para que se atribua a quantidade de caracteres selecionados duma caixa de texto para uma contagem:
+  Atribua 0 à contagem.
+  Se a caixa de texto for inexistente, retorne.
+  Se nada estiver selecionado na caixa de texto, retorne.
+  Itere.
+  Obtenha uma linha de texto desde as linhas de texto desta caixa de texto.
+  Se a linha de texto for inexistente, retorne.
+  Lance um subtexto sobre qualquer trecho selecionado na linha de texto em a caixa de texto.
+  Adicione a quantidade de caracteres deste subtexto para a contagem.
+  Reitere.
+
+Função para que se atribua a selecionado contagem de linhas duma caixa de texto para uma contagem:
+  Atribua 0 à contagem.
+  Se a caixa de texto for inexistente, retorne.
+  Atribua a normalized seleção desta caixa de texto para uma seleção. \ calculated field
+  Se a âncora de linha desta seleção é o número de linhas do cursor desta seleção, retorne.
+  Atribua o número de linhas do cursor desta seleção à contagem.
+  Subtraia a âncora de linha desta seleção desde a contagem.
+  Se o cursor da coluna desta seleção não for 1, 
+    Adicione 1 para a contagem.
+
+Função para que se atribua o painel de informações string duma caixa de texto para uma string:
+  Se a caixa de texto for inexistente,
+    Limpe a string;
+    Retorne.
+  Atribua a selecionado contagem de linhas desta caixa de texto para uma contagem. \ calculated field
+  Se a contagem não for 0,
+    Format a contagem e "linha selecionada" ou "linhas selecionadas" à string;
+    Retorne.
+  Atribua a quantidade de caracteres selecionados desta caixa de texto para uma segunda contagem.
+  Se a segunda contagem não for 0,
+    Format a segunda contagem e "byte" ou "bytes" à string;
+    Retorne.
+  Converta o número de linhas do cursor desta seleção desta caixa de texto para a string.
+  Acrescente ":" para a string.
+  Acrescente o cursor da coluna desta seleção desta caixa de texto para a string.
+
+\Rotina para que se coloque uma lista no fim de umas listas;
+Rotina para que se acrescente uma lista para umas listas:
+  Se a lista for inexistente, retorne.
+  Atribua a lista final destas listas à lista anterior desta lista.
+  Se as listas não estiverem vazias, 
+    Atribua a lista à lista posterior desta lista final destas listas.
+  Se as listas estiverem vazias, 
+    Atribua a lista à lista inicial destas listas.
+  Atribua a lista à lista final destas listas.
+
+Rotina para que se atribua umas listas para umas outras listas:
+  Atribua a lista inicial destas listas à lista inicial destas outras listas.
+  Atribua a lista final destas listas à lista final destas outras listas.
+
+Função para que se atribua a quantidade dumas listas para uma contagem;
+Função para que se atribua a contagem dumas listas para uma contagem:
+  Atribua 0 à contagem.
+  Itere.
+    Obtenha uma lista desde as listas.
+    Se a lista for inexistente, retorne.
+    Adicione 1 para a contagem.
+  Reitere.
+
+Rotina para que se atribua um temporizador para uma string;
+Rotina para que se converta um temporizador para uma string:
+  Converta os intervalos deste temporizador para a string.
+
+Função para que se atribua a string dum temporizador para uma string:
+  Converta os intervalos deste temporizador para a string.
+
+Função para que se atribua os intervalos dum temporizador para uns intervalos:
+  Atribua os intervalos totais deste temporizador aos intervalos.
+  Se a contagem deste temporizador for 0, retorne.
+  Atribua a contagem de intervalos deste sistema para uns intervalos denominados intervalos de temporização.
+  Subtraia os intervalos iniciais deste temporizador desde os intervalos de temporização.
+  Adicione os intervalos de temporização para os intervalos.
+
+Rotina para que se atribua um segmento inicial sobre a stack:
+  Aloque memória para um elemento da stack.
+  Atribua o segmento inicial à string deste elemento da stack.
+  Anteponha o elemento da stack para a stack.
+
+Rotina para que se quit;
+Rotina para que se repasse o controle;
+Rotina para que se entregue o controle;
+Rotina para que se delegue o controle;
+Rotina para que se abdique do controle;
+Rotina para que se renuncie para o controle:
+  Desmanche a fila de eventos.
+  Crie um evento.
+  Atribua "fechamento do programa" à categoria deste evento.
+  Enfileire o evento.
+
+Rotina para que se atualize a tela usando uma caixa:
+  Processe "gdi32.dll" "BitBlt" com
+  \ Executa uma transferência de bloco de bits dos dados de cor
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-bitblt
+    O canvas da tela [hdc]
+    e A coordenada X1 desta caixa [x]
+    e A coordenada Y1 desta caixa [y]
+    e A largura desta caixa [cx]
+    e A altura desta caixa [cy]
+    e O contexto do dispositivo atual [hdcSrc]
+    e A coordenada X1 desta caixa [x1]
+    e A coordenada Y1 desta caixa [y1]
+   e 13369376. [rop = SRCCOPY]
+
+Rotina para que se relembre uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Destrua as alterações desta caixa de texto.
+  Copie a caixa de texto para um segunda caixa de texto.
+  Redimensione proporcionalmente a segunda caixa de texto para 1/1.
+  Acrescente a segunda caixa de texto para as restaurações desta caixa de texto.
+  Delimite as restaurações desta caixa de texto para o valor máximo de restaurações de caixa.
+  Ative o sinalizador de alteração desta caixa de texto.
+
+Rotina para que se relembre uma caixa de texto com um operação:
+  Se a caixa de texto for inexistente, retorne.
+  Se a última operação desta caixa de texto for a operação,
+    Ative o sinalizador de alteração desta caixa de texto;
+    Retorne.
+  Relembre a caixa de texto.
+  Atribua o operação à última operação desta caixa de texto.
+
+Rotina para que se memorize a posição atual:
+  Salve o contexto.
+
+Rotina para que se remova qualquer trecho selecionado em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se nada estiver selecionado na caixa de texto, retorne.
+  Atribua a seleção desta caixa de texto para uma seleção.
+  Normalize a seleção.
+  Obtenha uma linha de texto usando a âncora de linha desta seleção e a caixa de texto.
+  Lance um subtexto sobre a string desta linha de texto.
+  Atribua o caractere inicial deste subtexto mais a âncora de coluna desta seleção menos 2 ao caractere final deste subtexto.
+  Obtenha uma segunda linha de texto usando o número de linhas do cursor desta seleção e a caixa de texto.
+  Lance um segundo subtexto sobre a string desta segunda linha de texto.
+  Atribua o caractere inicial deste segundo subtexto mais o cursor da coluna desta seleção menos 1 ao caractere inicial deste segundo subtexto.
+  Atribua o subtexto junto com o segundo subtexto à string desta linha de texto.
+  Remova as linhas de texto dessa caixa de texto entre a próxima linha de texto desta linha de texto e a segunda linha de texto.
+  Atribua a âncora desta seleção ao cursor de texto desta seleção desta caixa de texto.
+  Solte a caixa de texto.
+
+Rotina para que se remova bytes de uma caixa de texto (backspace depois de um Enter):
+  Se a caixa de texto for inexistente, retorne.
+  Se o número de linhas do cursor desta seleção desta caixa de texto for 1, retorne.
+  Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto menos 1 e a caixa de texto.
+  Atribua a quantidade de caracteres desta string desta linha de texto e o número de linhas do cursor desta seleção desta caixa de texto menos 1 ao cursor de texto desta seleção desta caixa de texto.
+  Remova qualquer trecho selecionado na caixa de texto.
+
+Rotina para que se remova bytes de uma caixa de texto (backspace com pulo):
+  Se a caixa de texto for inexistente, retorne.
+  Se something estiver selecionado na caixa de texto,
+    Remova qualquer trecho selecionado na caixa de texto;
+    Retorne.
+  Se o cursor da coluna desta seleção desta caixa de texto for 1,
+    Remova bytes dessa caixa de texto (backspace depois de um Enter);
+    Retorne.
+  Jump o cursor de texto para a esquerda na caixa de texto.
+  Remova qualquer trecho selecionado na caixa de texto.

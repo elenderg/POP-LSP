@@ -1,0 +1,179 @@
+Rotina para que se obtenha o Número Identificador do Fluxo de Entrada Padrão:
+  Processe "kernel32.dll" "GetStdHandle" com 
+    O STD_INPUT_HANDLE [nStdHandle = STD_INPUT_HANDLE]
+    Retornando o Número Identificador do Fluxo de Entrada Padrão.
+  Se o Número Identificador do Fluxo de Entrada Padrão for a INVALID_HANDLE_VALUE,
+    Escreva "Erro ao obter o número identificador do fluxo de entrada padrão." junto com o texto CRLF para STDOUT.
+  \Se o Número Identificador do Fluxo de Entrada Padrão não for a INVALID_HANDLE_VALUE,
+  \Escreva "STDIN HANDLE: " junto com o número identificador do fluxo de entrada padrão junto com o texto CRLF para STDOUT.
+
+Rotina para que se prepare o Console:
+  Inicialize os componentes.
+  Obtenha o Número Identificador do Fluxo de Entrada Padrão.
+  Defina o CodePage do Console.
+  Obtenha o Modo do Console.
+
+Rotina para que se defina o CodePage do Console:
+  Processe "kernel32.dll" "SetConsoleOutputCP" com 
+    O codepage 
+    Retornando um número denominado status de erro.
+  Se o status de erro for 0 [NULL], 
+    Escreva "Erro ao definir o CodePage do Console para STDOUT." junto com o texto CRLF para STDOUT.  
+
+Rotina para que se obtenha o modo do console:
+  Processe "kernel32.dll" "GetConsoleMode" com
+    O número identificador do fluxo de entrada padrão e
+    O endereçamento dum número denominado modo do console
+    Retornando um status de erro.
+  Se o status de erro for 0 [NULL], 
+     Escreva "Erro ao obter o modo do Console. " 
+     junto com
+    "Verifique se você possui permissões de Administrador. "
+    junto com
+    "Se você estiver usando o console do NppExec, é seguro ignorar esta mensagem."
+     junto com o texto CRLF para STDOUT.
+  \Se o status de erro não for 0 [NULL], 
+     \Escreva "Modo do console: " junto com o modo do console junto com o texto CRLF para STDOUT.
+
+Rotina para que se leia um trecho a partir da STDIN;
+Rotina para que se leia um trecho desde a STDIN:
+  Atribua 0 para um número denominado lpNumberOfBytesRead.
+  Atribua 0 para um número denominado quantidade de caracteres NULL restantes.
+  \Atribua "" para o trecho.
+  Preencha o trecho com o caractere NULL usando 256.
+  \Anexe o caractere NULL após o trecho.
+  Processe "kernel32.dll" "ReadFile" com
+    O número identificador do fluxo de entrada padrão [hFile] e
+    O caractere inicial deste trecho [lpBuffer] e
+    256 [nNumberOfBytesToRead] e 
+    O endereçamento deste lpNumberOfBytesRead [lpNumberOfBytesRead] \ O número de bytes lidos ao usar o parâmetro hFile síncrono.
+    e 0 [lpOverlapped = NULL] 
+    Retornando um status de erro.
+  Se o status de erro for 0 [NULL], 
+    Escreva "Erro ao ler do Console." junto com o texto CRLF para STDOUT.
+  Se o lpNumberOfBytesRead for menor do que 256,
+    Atribua 256 menos o lpNumberOfBytesRead para a quantidade de caracteres NULL restantes.
+    Remova os caracteres finais desde o trecho usando a quantidade de caracteres NULL restantes.
+  Subtraia 2 desde o lpNumberOfBytesRead.
+  Elimine os resíduos no trecho.
+  \Converta o lpNumberOfBytesRead para uma string.
+  \Escreva "Bytes lidos: " junto com a string junto com o texto CRLF para Stdout.
+
+Rotina para que se defina uma string como o tipo da aplicação;
+Rotina para que se defina o tipo da aplicação como uma string:
+  Atribua a string para o tipo da aplicação.
+  Se o tipo da aplicação for "console", 
+    Prepare o Console.
+  Se o tipo da aplicação for "debug", 
+    Prepare o Console.
+
+Rotina para que se ajuste um item:
+  Atribua os dwFileAttributes deste WIN32FINDDATA deste item para um atributo de arquivo.
+  Conjuncione logicamente o atributo de arquivo com 16 [FILE_ATTRIBUTE_DIRECTORY].
+  Se o atributo de arquivo for 0, atribua "arquivo" à categoria deste item. \
+  Se o atributo de arquivo não for 0, atribua "endereço de pasta" à categoria deste item.\
+  Converta o ftCreationTime deste WIN32FINDDATA deste item para o grupo data/hora de criação deste item . 
+  \ linha adicionada para classificação de e-mails.
+  Atribua o endereçamento deste cFileName deste WIN32FINDDATA deste item para um endereço do caractere.
+  Converta o endereço do caractere para o designador deste item.
+  Se a categoria deste item for "endereço de pasta",
+    Acrescente "\" para o designador deste item.
+  Atribua o endereço da pasta deste item junto com o designador deste item ao endereço completo deste item.
+  Extraia a extensão deste item desde o designador deste item tal como um endereço completo.
+  Atribua o nFileSizeLow deste WIN32FINDDATA deste item ao tamanho deste item.
+  Se o conteúdo deste caractere inicial deste designador deste item não for o ponto final, retorne.
+  Obtenha o item (novamente).
+
+\ Proposta:Rotina para que se (adicione/insira/acrescente/posponha//etc) um trecho (para/em) [o (fim/final) de]  um arquivo;
+\acrescente
+Rotina para que se acrescente um trecho para o final de um arquivo;
+Rotina para que se acrescente um trecho para o fim de um arquivo;
+Rotina para que se acrescente um trecho para um arquivo;
+\adicione
+Rotina para que se adicione um trecho para um arquivo;
+Rotina para que se adicione um trecho para o fim de um arquivo;
+Rotina para que se adicione um trecho para o final de um arquivo;
+\anexe
+Rotina para que se anexe um trecho no fim de um arquivo;
+Rotina para que se anexe um trecho para um arquivo;
+Rotina para que se anexe um trecho para o final de um arquivo;
+\coloque
+Rotina para que se coloque um trecho no fim de um arquivo;
+Rotina para que se coloque um trecho no final de um arquivo;
+\insira
+Rotina para que se insira um trecho em um arquivo;
+Rotina para que se insira um trecho no fim de um arquivo;
+Rotina para que se insira um trecho no final de um arquivo;
+\inclua
+Rotina para que se inclua um trecho em um arquivo;
+Rotina para que se inclua um trecho no fim de um arquivo;
+Rotina para que se inclua um trecho no final de um arquivo;
+\posponha
+Rotina para que se posponha um trecho para um arquivo:
+  Limpe o erro do fluxo de entrada/saída.
+  Processe "kernel32.dll" "SetFilePointer" com
+  \ Armazena o ponteiro do arquivo em dois valores LONG.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-setfilepointer
+  O arquivo [hFile]
+    e 0 [lDistanceToMove]
+    e 0 [lpDistanceToMoveHigh]
+    e 2 [dwMoveMethod = FILE_END]
+  Retornando um número resultante.\Se a função retornar -1 (INVALID_SET_FILE_POINTER), isso significa que a chamada para SetFilePointer não foi bem-sucedida.
+  Se o número resultante for -1, [4294967295]
+    Atribua "Erro na função 'SetFilePointer'. Ocorreu um erro na hora de posicionar o ponteiro do arquivo." ao erro do fluxo de entrada/saída;
+    Escreva o erro do fluxo de entrada/saída junto com o texto CRLF para StdOut;
+    Retorne.
+  Processe "kernel32.dll" "WriteFile" com
+  \ Grava dados no arquivo ou dispositivo de entrada / saída (E/S) especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-writefile
+    O arquivo [hFile] e
+    O caractere inicial deste trecho [lpBuffer] e
+    A quantidade de caracteres deste trecho [nNumberOfBytesToWrite] e
+    [Creio que seja preciso corrigir o texto abaixo]
+    O [um] endereçamento dum número [lpNumberOfBytesWritten] e \ TESTAR AQUI
+    0 [lpOverlapped]
+  Retornando o número resultante.
+  Se o número resultante for 0,
+    Atribua "Erro ao salvar o arquivo. Função: 'WriteFile' (kernel32.dll)." ao erro do fluxo de entrada/saída;
+    Escreva o erro do fluxo de entrada/saída junto com o texto CRLF para StdOut;
+    Retorne.
+
+Rotina para que se associe um ponteiro usando uma quantidade de bytes:\ Aloque memória RAM para um ponteiro
+  Se a quantidade de bytes for 0,
+    Esvazie o ponteiro;
+    Retorne.
+  Preserve a quantidade de bytes.
+  Arredonde a quantidade de bytes para cima usando a próxima potência de dois.
+  Processe "kernel32.dll" "HeapAlloc" com
+  \ Aloca um bloco de memória de um heap.
+  \ Documentação: ->  https://learn.microsoft.com/pt-br/windows/win32/api/heapapi/nf-heapapi-heapalloc
+    O endereço heap [hHeap]
+    e 8 [dwFlags ]
+    [8 = HEAP_ZERO_MEMORY]
+    e A quantidade de bytes [dwBytes]
+  Retornando o ponteiro. [LPVOID ]
+  Se o ponteiro não for inexistente,
+    Adicione 1 para a contagem do heap;
+    Retorne.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

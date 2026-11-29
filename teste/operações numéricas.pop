@@ -1,0 +1,450 @@
+
+[OPERAÇÕES NUMÉRICAS]
+
+Rotina para que se desassocie um ponteiro:
+  Se o ponteiro for inexistente,
+    Retorne.
+  Processe "kernel32.dll" "HeapFree" com  \ https://learn.microsoft.com/pt-br/windows/win32/api/heapapi/nf-heapapi-heapfree
+  \Libera um bloco de memória alocado de um heap pela função HeapAlloc ou HeapReAlloc.
+      O endereço heap [hHeap] \Um identificador para o heap cujo bloco de memória deve ser liberado. Esse identificador é retornado pela função HeapCreate ou GetProcessHeap.
+    e
+      0 [dwFlags no options] e  \As opções de liberação de heap.
+      O ponteiro [lpMem] \Um ponteiro para o bloco de memória a ser liberado. Este ponteiro é retornado pela função HeapAlloc ou HeapReAlloc. Este ponteiro pode ser NULL.
+    Retornando
+      um número. \ Se a função for bem-sucedida, o valor de retorno será diferente de zero.
+  Se o número for 0,
+    Retorne. \Se a função falhar, o valor de retorno é zero.
+  Esvazie o ponteiro.
+  Subtraia 1 desde a contagem do heap.
+
+Rotina para que se permute um par de números com um segundo par de números:
+  Permute
+      o número X deste par de números
+    com
+      o número X deste segundo par de números.
+  Permute
+      o número Y deste par de números
+    com
+      o número Y deste segundo par de números.
+
+Rotina para que se permute um ponteiro com um segundo ponteiro;
+Rotina para que se permute um número com um segundo número:
+  Atribua o número para um terceiro número.
+  Atribua o segundo número ao número.
+  Atribua o terceiro número ao segundo número.
+
+Rotina para que se permute umas listas com umas outras listas:
+  Permute
+      a lista inicial destas listas
+    com
+      a lista inicial destas outras listas.
+  Permute a lista final destas listas com a lista final destas outras listas.
+
+Rotina para que se subtraia uma fração desde uma segunda fração:
+  Preserve a fração.
+  Normalize a fração e a segunda fração.
+  Subtraia o numerador desta fração desde o numerador desta segunda fração.
+  Reduza a segunda fração.
+
+Rotina para que se simplifique uma fração e uma segunda fração;
+Rotina para que se normalize uma fração e uma segunda fração:
+  Obtenha um
+      mínimo múltiplo comum
+    usando
+      o denominador desta fração e
+      o denominador desta segunda fração.
+  Multiplique
+      o numerador desta fração
+    pelo
+      mínimo múltiplo comum
+    dividido pelo
+      denominador desta fração.
+  Atribua o mínimo múltiplo comum ao denominador desta fração.
+  Multiplique
+      o numerador desta segunda fração
+    pelo
+      mínimo múltiplo comum
+    dividido pelo
+      denominador desta segunda fração.
+  Atribua o mínimo múltiplo comum ao denominador desta segunda fração.
+
+Rotina para que se reverta um número;
+Rotina para que se troque o sinal relativo para um número;
+Rotina para que se troque o sinal de um número;
+Rotina para que se inverta um número:
+  Multiplique o número por -1.
+
+Rotina para que se simplifique uma fração;
+Rotina para que se reduza uma fração:
+  Obtenha um
+      máximo divisor comum
+    usando
+      o numerador desta fração e
+      o denominador desta fração.
+  Divida o numerador desta fração pelo máximo divisor comum.
+  Divida o denominador desta fração pelo máximo divisor comum.
+
+Rotina para que se subtraia um número e um segundo número desde um par de números:
+  Subtraia o número desde o número X deste par de números.
+  Subtraia o segundo número desde o número Y deste par de números.
+
+Rotina para que se subtraia um número desde uma fração:
+  Subtraia o número / 1 desde a fração.
+
+Rotina para que se subtraia um número desde um par de números:
+  Subtraia o número desde o número X deste par de números.
+  Subtraia o número desde o número Y deste par de números.
+
+Rotina para que se subtraia um par de números desde um segundo par de números:
+  Subtraia
+      o número X deste par de números
+    desde
+      o número X deste segundo par de números.
+  Subtraia
+      o número Y deste par de números
+    desde
+      o número Y deste segundo par de números.
+
+Rotina para que se negate um par de números;
+Rotina para que se inverta o sinal de um par de números:
+  Inverta o sinal desse número X deste par de números.
+  Inverta o sinal desse número Y deste par de números.
+
+Rotina para que se negate uma fração;
+Rotina para que se inverta o sinal de uma fração:
+  Inverta o sinal desse numerador desta fração.
+
+Rotina para que se atribua um sinalizador para uma string;
+Rotina para que se converta um sinalizador para uma string:
+  Se o sinalizador estiver ativo,
+    Atribua "SIM" à string;
+    Retorne.
+  \ Se o sinalizador não estiver ativo,
+  Atribua "NÃO" à string.
+
+Rotina para que se reaponte um ponteiro usando uma quantidade de bytes:
+  Se o ponteiro for inexistente,
+    Associe o ponteiro usando a quantidade de bytes;
+    Retorne.
+  Se a quantidade de bytes for 0,
+    Desassocie o ponteiro;
+    Retorne.
+  Preserve a quantidade de bytes.
+  Arredonde para cima a quantidade de bytes usando a potência de dois.
+  Processe "kernel32.dll" "HeapReAlloc" com
+  \Realoca um bloco de memória de um heap.
+ \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/heapapi/nf-heapapi-heaprealloc
+      O endereço heap [hHeap] e
+      8 [8 = HEAP_ZERO_MEMORY]  [dwFlags] e
+      O ponteiro [lpMem] e
+      A quantidade de bytes [dwBytes]
+    Retornando
+      o ponteiro.
+
+Rotina para que se delimite um número para um segundo número e um terceiro número:
+  Se o número for menor do que o segundo número,
+    Atribua o segundo número ao número;
+    Retorne.
+  Se o número for maior do que o terceiro número,
+    Atribua o terceiro número ao número.
+
+Rotina para que se eleve um número para um segundo número:
+  Se o segundo número for 0,
+    Atribua 1 ao número;
+    Retorne. \ Exemplo: 3^0 = 1
+  Se o segundo número for menor do que 0,
+    Atribua 0 ao número; \ TODO: Atribua 1 dividido pelo segundo número ao número.
+    Retorne.
+  Atribua 1 para um número resultante.
+  Itere.
+    Se um contador estiver ultrapassando o segundo número,
+      Pare.
+    Multiplique o número resultante pelo número.
+  Reitere.
+  Atribua o número resultante ao número.
+
+Rotina para que se atribua um par de números para um segundo par de números:
+  Atribua
+      o número X deste par de números
+    ao
+      número X deste segundo par de números.
+  Atribua
+      o número Y deste par de números
+    ao
+      número Y deste segundo par de números.
+
+Rotina para que se atribua um número sobre um segundo número em uma fração;
+Rotina para que se atribua um número e um segundo número para uma fração:
+  Atribua o número ao numerador desta fração.
+  Atribua o segundo número ao denominador desta fração.
+
+Rotina para que se atribua um número para uma fração:
+  Atribua o número ao numerador desta fração.
+  Atribua 1 ao denominador desta fração.
+
+Rotina para que se atribua um número para um par de números:
+  Atribua o número ao número X deste par de números.
+  Atribua o número ao número Y deste par de números.
+
+Rotina para que se atribua um número e um segundo número para um par de números:
+  Atribua o número ao número X deste par de números.
+  Atribua o segundo número ao número Y deste par de números.
+
+Rotina para que se atribua uma fração para uma segunda fração:
+  Atribua o numerador desta fração ao numerador desta segunda fração.
+  Atribua o denominador desta fração ao denominador desta segunda fração.
+
+Rotina para que se atribua um número uma proporção para uma fração:
+  Atribua a proporção para a fração.
+  Adicione o número para a fração.
+
+Rotina para que se atribua um número uma proporção para uma segunda proporção:
+  Atribua a proporção para a segunda proporção.
+  Adicione o número para a segunda proporção.
+
+Rotina para que se atribua um par de números fracionários para um segundo par de números fracionários:
+  Atribua
+      a fração deste par de números fracionários
+    à
+      fração deste segundo par de números fracionários.
+  Atribua
+      a segunda fração deste par de números fracionários
+    à
+      segunda fração deste segundo par de números fracionários.
+
+Função para que se atribua o módulo duma fração para uma segunda fração:
+  Atribua a fração à segunda fração.
+  Remova o sinal desde a segunda fração.
+
+Rotina para que se atribua um byte e um número para uma fração:
+  Atribua o byte ao numerador desta fração.
+  Atribua o número ao denominador desta fração.
+
+Rotina para que se escolha aleatoriamente um número:
+  Escolha aleatoriamente o número entre 0 e o maior número.
+  Atribua o número ao número deste contexto.
+
+Rotina para que se multiplique um par de números por um segundo par de números:
+  Multiplique
+      o número X deste par de números
+    pelo
+      número X deste segundo par de números.
+  Multiplique
+      o número Y deste par de números
+    pelo
+      número Y deste segundo par de números.
+
+Rotina para que se multiplique um par de números por um número:
+  Multiplique o número X deste par de números pelo número.
+  Multiplique o número Y deste par de números pelo número.
+
+Rotina para que se multiplique um par de números por um número e um segundo número:
+  Multiplique o número X deste par de números pelo número.
+  Multiplique o número Y deste par de números pelo segundo número.
+
+Rotina para que se multiplique um número por uma fração;
+Rotina para que se redimensione proporcionalmente um número usando uma proporção;
+Rotina para que se redimensione proporcionalmente um número usando uma fração:
+  Se o denominador desta fração for 0,
+    Retorne.
+  Processe "kernel32.dll" "MulDiv" com
+  \ Multiplica dois valores de 32 bits e, em seguida, divide o resultado de 64 bits por um terceiro valor de 32 bits.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winbase/nf-winbase-muldiv
+      O número [nNumber] e
+      O numerador desta fração [nNumerator] e
+      O denominador desta fração [nDenominator]
+    Retornando
+      o número. \ o valor retornado será o resultado arredondado para o inteiro mais próximo. 
+  Se o número for -1,
+    Escreva
+        "Aviso. A Função MulDiv (kernel32.dll) retornou o valor -1, o que pode indicar um overflow ou divisão por 0."
+      junto com
+        o texto CRLF
+      para
+        StdOut.
+
+Rotina para que se multiplique uma fração por um número:
+  Multiplique o numerador desta fração pelo número.
+  Reduza a fração.
+
+Rotina para que se adicione uma fração para uma segunda fração:
+  Preserve a fração.
+  Simplifique a fração e a segunda fração.
+  Adicione o numerador desta fração para o numerador desta segunda fração.
+  Reduza a segunda fração.
+
+Rotina para que se obtenha um máximo divisor comum usando um número e um segundo número:
+  Atribua o número para um dividendo número.
+  Atribua o segundo número ao máximo divisor comum.
+  Remova o sinal desde o dividendo número.
+  Remova o sinal desde o máximo divisor comum.
+  Se o dividendo número for menor do que o máximo divisor comum,
+    Permute o dividendo número com o máximo divisor comum.
+  Se o máximo divisor comum for 0,
+    Atribua 1 ao máximo divisor comum;
+    Retorne.
+  Itere.
+    Divida
+        o dividendo número
+      pelo
+        máximo divisor comum
+      usando um
+        quociente e um
+        resto.
+    Se o resto for 0,
+      Retorne.
+    Atribua o máximo divisor comum ao dividendo número.
+    Atribua o resto ao máximo divisor comum.
+  Reitere.
+
+Rotina para que se corte um número pela metade:
+  Divida o número por 2.
+
+Rotina para que se remova o sinal desde uma fração;
+Rotina para que se de-sign uma fração:
+  Remova o sinal desde o numerador desta fração.
+  Remova o sinal desde o denominador desta fração.
+
+Rotina para que se remova o sinal desde um número;
+Rotina para que se de-sign um número:
+  Se o número for o menor número,
+    Atribua o maior número ao número;
+    Retorne.
+  Se o número for menor do que 0,
+    Inverta o sinal desse número.
+
+Rotina para que se  remova o sinal desde um par de números;
+Rotina para que se de-sign um par de números:
+  Remova o sinal desde o número X deste par de números.
+  Remova o sinal desde o número Y deste par de números.
+
+Função para que se determine se um par de números é menor do que um segundo par de números:
+  Se o número X deste par de números for maior do que o número X deste segundo par de números,
+    Diga não.
+  Se o número Y deste par de números for maior do que o número Y deste segundo par de números,
+    Diga não.
+  Diga sim.
+
+Rotina para que se defina um número como um outro número;
+Rotina para que se coloque um outro número em um número;
+Rotina para que se substitua um número por um outro número;
+Rotina para que se troque um número para um outro número;
+Rotina para que se altere um número para um outro número;
+Rotina para que se modifique um número para um outro número;
+Rotina para que se mude um número para um outro número:
+  Atribua o outro número para o número.
+
+Rotina para que se defina um byte como um outro byte;
+Rotina para que se coloque um outro byte em um byte;
+Rotina para que se substitua um byte por um outro byte;
+Rotina para que se troque um byte para um outro byte;
+Rotina para que se altere um byte para um outro byte;
+Rotina para que se modifique um byte para um outro byte;
+Rotina para que se mude um byte para um outro byte:
+  Atribua o outro byte para o byte.
+
+Rotina para que se defina um ponteiro como um outro ponteiro;
+Rotina para que se coloque um outro ponteiro em um ponteiro;
+Rotina para que se substitua um ponteiro por um outro ponteiro;
+Rotina para que se troque um ponteiro para um outro ponteiro;
+Rotina para que se altere um ponteiro para um outro ponteiro;
+Rotina para que se modifique um ponteiro para um outro ponteiro;
+Rotina para que se mude um ponteiro para um outro ponteiro:
+  Atribua o outro ponteiro para o ponteiro.
+
+Rotina para que se defina um sinalizador como um outro sinalizador;
+Rotina para que se coloque um outro sinalizador em um sinalizador;
+Rotina para que se substitua um sinalizador por um outro sinalizador;
+Rotina para que se troque um sinalizador para um outro sinalizador;
+Rotina para que se altere um sinalizador para um outro sinalizador;
+Rotina para que se modifique um sinalizador para um outro sinalizador;
+Rotina para que se mude um sinalizador para um outro sinalizador:
+  Atribua o outro sinalizador para o sinalizador.
+
+Rotina para que se adicione um número e um segundo número para um par de números:
+  Adicione o número para o número X deste par de números.
+  Adicione o segundo número para o número Y deste par de números.
+
+Rotina para que se adicione um número para um segundo número e um terceiro número para um quarto número:
+  Adicione o número para o segundo número.
+  Adicione o terceiro número para o quarto número.
+
+Rotina para que se adicione um número para uma fração:
+  Adicione o número / 1 para a fração. 
+  \ Converta o número para uma nova fração.
+  \ Adicione a nova fração à primeira fração.
+
+Rotina para que se adicione um número para um par de números:
+  Adicione o número para o número X deste par de números.
+  Adicione o número para o número Y deste par de números.
+
+Rotina para que se adicione um par de números para um segundo par de números:
+  Adicione o número X deste par de números para o número X deste segundo par de números.
+  Adicione o número Y deste par de números para o número Y deste segundo par de números.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

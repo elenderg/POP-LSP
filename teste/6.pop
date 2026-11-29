@@ -1,0 +1,1001 @@
+Rotina para que se obtenha um item (novamente):
+  Limpe o erro do fluxo de entrada/saída.
+  Processe "kernel32.dll" "FindNextFileA" com
+  \ Continua uma pesquisa de arquivo
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-findsubsequentefilea
+    O número identificador deste item [hFindFile]
+    e O endereçamento deste WIN32FINDDATA deste item [lpFindFileData]
+  Retornando um número.
+  Se o número não for 0,
+    Ajuste o item;
+    Retorne.
+  Limpe a categoria deste item.
+  Processe "kernel32.dll" "FindClose" com
+  \Fecha um identificador de pesquisa de arquivo
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-findclose
+    O número identificador deste item. [hFindFile]
+
+Rotina para que se obtenha um item desde um endereço completo:
+  Se o endereço completo não for do tipo pasta, retorne.
+  Atribua o endereço completo ao endereço da pasta deste item.
+  Se a categoria deste item estiver em branco,
+    Obtenha o item desde o endereço completo (pela primeira vez);
+    Retorne.
+  Obtenha o item (novamente).
+
+Rotina para que se obtenha um item desde um endereço completo (pela primeira vez):
+  Limpe o erro do fluxo de entrada/saída.
+  Preserve o endereço completo.
+  Acrescente "*.*" para o endereço completo.
+  Anexe o caractere NULL após o endereço completo.
+  Limpe a categoria deste item.
+  Processe "kernel32.dll" "FindFirstFileA" com
+  \ Pesquisa um diretório por um arquivo ou subdiretório
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-findfirstfilea
+    O caractere inicial deste endereço completo [lpFileName]
+    e O endereçamento deste WIN32FINDDATA deste item [lpFindFileData]
+  Retornando o número identificador deste item. \
+  Se o número identificador deste item for -1 [INVALID_HANDLE_VALUE], retorne.
+  Ajuste o item.
+
+Rotina para que se obtenha um mínimo múltiplo comum usando um número e um segundo número:
+  Obtenha um máximo divisor comum usando o número e o segundo número.
+  Processe "kernel32.dll" "MulDiv" com
+  \ Multiplica dois valores de 32 bits e, em seguida, divide o resultado de 64 bits por um terceiro valor de 32 bits.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winbase/nf-winbase-muldiv
+    O número [nNumber]
+    e O segundo número [nNumerator]
+    e O máximo divisor comum [nDenominator]
+  Retornando o mínimo múltiplo comum.
+
+Rotina para que se obtenha uma letra desde o alfabeto:
+  Atribua a próxima letra à letra.
+  Avance a próxima letra limitando-a para o 'A' maiúsculo e o Z maiúsculo.
+  Adicione 1 para a próxima letra.
+  Se a próxima letra for maior do que o Z maiúsculo, 
+    Atribua o 'A' maiúsculo à próxima letra.
+
+Rotina para que se obtenha um número desde a stack:
+  Atribua 0 ao número.
+  Obtenha um elemento da stack desde a stack.
+  Se o elemento da stack for inexistente, retorne.
+  Converta a string deste elemento da stack para o número.
+  Remova o elemento da stack desde a stack.
+  Destrua o elemento da stack.
+
+Rotina para que se obtenha um deslocamento de coordenadas usando uma string e uma caixa e uma fonte e um alinhamento:
+  Crie o número da fonte desse contexto de dispositivo de memória usando a fonte.
+  Obtenha o deslocamento de coordenadas usando a string e a caixa e a fonte e o alinhamento (rapidamente).
+  Destrua o número da fonte desse contexto de dispositivo de memória.
+
+Rotina para que se obtenha um deslocamento de coordenadas usando uma string e uma caixa e uma fonte e um alinhamento (rapidamente):
+  Se o alinhamento for "à esquerda", 
+    Obtenha o número X deste deslocamento de coordenadas usando a string e a caixa (rápido - esquerda).
+  Se o alinhamento for "à direita", 
+    Obtenha o número X deste deslocamento de coordenadas usando a string e a caixa (rápido - direita).
+  Se o alinhamento for "centralizado", 
+    Obtenha o número X deste deslocamento de coordenadas usando a string e a caixa (rápido - centralizado).
+  Processe "gdi32.dll" "GetTextMetricsA" com
+  \ Preenche o buffer especificado com as métricas para a fonte atualmente selecionada.
+  \https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-gettextmetricsa
+    O contexto de dispositivo de memória [hdc]
+    e O endereçamento dum TEXTMETRIC. [lptm]
+  Adicione a altura desta caixa menos a tmHeight deste TEXTMETRIC dividido por 2 para o número Y deste deslocamento de coordenadas.
+
+Rotina para que se obtenha um posicionamento usando uma localização e uma caixa de texto:
+  Se a caixa de texto for inexistente,
+    Limpe o posicionamento;
+    Retorne.
+  Obtenha uma linha de texto usando a localização e a caixa de texto.
+  Atribua o número da linha desta linha de texto ao número da linha deste posicionamento.
+  Obtenha o número de coluna deste posicionamento usando a linha de texto e a localização e a caixa de texto.
+
+Rotina para que se obtenha um ponteiro RGB desde um BitmapData sob um número da linha e um número de coluna:
+  \ 1 based
+  Atribua o scan0 deste BitmapData ao ponteiro RGB.
+  Adicione o número da linha menos 1 vezes o stride deste BitmapData para o ponteiro RGB.
+  Adicione o número de coluna menos 1 vezes a magnitude dum espaço de cor RGB para o ponteiro RGB.
+
+Rotina para que se obtenha um deslocamento vertical e um deslocamento horizontal usando uma orientação:
+ \ Deslocamento horizontal = distância/afastamento/distanciamento. 
+ \Deslocamento vertical = altitude/elevação/ascensão/subida
+  \ Consulte https://pt.wikipedia.org/wiki/Trigonometria_racional
+  \ A trigonometria racional evita o uso direto de funções transcendentes, como seno e cosseno, substituindo-as por seus equivalentes quadráticos.
+  Preserve a orientação.
+  Normalize a orientação.
+  Normalize a orientação original.
+  Se a orientação não for uniformemente divisível por 20,
+    Estime o deslocamento vertical e o deslocamento horizontal usando a orientação;
+    Retorne.
+  \ special cases
+  Se a orientação for 0,
+    Atribua -10000 ao deslocamento vertical;
+    Atribua -0 ao deslocamento horizontal;
+    Retorne. \ 0 graus
+  Se a orientação for 960,
+    Atribua 10000 ao deslocamento horizontal;
+    Atribua -0 ao deslocamento vertical;
+    Retorne. \ 90 graus
+  Se a orientação for 1920,
+    Atribua 10000 ao deslocamento vertical;
+    Atribua 0 ao deslocamento horizontal;
+    Retorne. \ 180 graus
+  Se a orientação for 2880,
+    Atribua -10000 ao deslocamento horizontal;
+    Atribua 0 ao deslocamento vertical;
+    Retorne. \ 270 graus
+  Se a orientação for 3840,
+    Produza o relatório de informações usando "orientação inválida";
+    Produza o relatório de informações usando a orientação;
+    Produza o relatório de informações usando a orientação original.
+  \ force it ao primeiro eighth do círculo
+  Obtenha o primeiro-oitavo equivalente dessa orientação.
+  \ encontre o primeiro eighth do círculo unsigned values
+  Se a orientação for 20,
+    Atribua 0327 ao deslocamento horizontal;
+    Atribua 9995 ao deslocamento vertical;
+    Pare.  \ 1.875 degraus
+  Se a orientação for 40,
+    Atribua 0654 ao deslocamento horizontal;
+    Atribua 9979 ao deslocamento vertical;
+    Pare.  \ 3.75 degraus
+  Se a orientação for 60,
+    Atribua 0980 ao deslocamento horizontal;
+    Atribua 9952 ao deslocamento vertical;
+    Pare.  \ 5.625 degraus = 1/64 do caminho
+  Se a orientação for 80,
+    Atribua 1305 ao deslocamento horizontal;
+    Atribua 9914 ao deslocamento vertical;
+    Pare.  \7.5 degraus
+  Se a orientação for 100,
+    Atribua 1629 ao deslocamento horizontal;
+    Atribua 9866 ao deslocamento vertical;
+    Pare.  \ 9.375 degraus
+  Se a orientação for 120,
+    Atribua 1951 ao deslocamento horizontal;
+    Atribua 9808 ao deslocamento vertical;
+    Pare.  \ 11.25 degraus = 2/64 do caminho
+  Se a orientação for 140,
+    Atribua 2271 ao deslocamento horizontal;
+    Atribua 9739 ao deslocamento vertical;
+    Pare.  \ 13.125 degraus
+  Se a orientação for 160,
+    Atribua 2588 ao deslocamento horizontal;
+    Atribua 9659 ao deslocamento vertical;
+    Pare.  \ 15 degraus
+  Se a orientação for 180,
+    Atribua 2903 ao deslocamento horizontal;
+    Atribua 9569 ao deslocamento vertical;
+    Pare.  \ 16.875 degraus = 3/64 do caminho
+  Se a orientação for 200,
+    Atribua 3214 ao deslocamento horizontal;
+    Atribua 9469 ao deslocamento vertical;
+    Pare.  \ 18.75 degraus
+  Se a orientação for 220,
+    Atribua 3523 ao deslocamento horizontal;
+    Atribua 9359 ao deslocamento vertical;
+    Pare.  \ 20.625 degraus
+  Se a orientação for 240,
+    Atribua 3827 ao deslocamento horizontal;
+    Atribua 9239 ao deslocamento vertical;
+    Pare.  \ 22.5 degraus = 4/64 do caminho
+  Se a orientação for 260,
+    Atribua 4127 ao deslocamento horizontal;
+    Atribua 9109 ao deslocamento vertical;
+    Pare.  \ 24.375 degraus
+  Se a orientação for 280,
+    Atribua 4423 ao deslocamento horizontal;
+    Atribua 8969 ao deslocamento vertical;
+    Pare.  \ 26.25 degraus
+  Se a orientação for 300,
+    Atribua 4714 ao deslocamento horizontal;
+    Atribua 8819 ao deslocamento vertical;
+    Pare.  \ 28.125 degraus = 5/64 do caminho
+  Se a orientação for 320,
+    Atribua 5000 ao deslocamento horizontal;
+    Atribua 8660 ao deslocamento vertical;
+    Pare.  \ 30 degraus
+  Se a orientação for 340,
+    Atribua 5281 ao deslocamento horizontal;
+    Atribua 8492 ao deslocamento vertical;
+    Pare.  \ 31.875 degraus
+  Se a orientação for 360,
+    Atribua 5556 ao deslocamento horizontal;
+    Atribua 8315 ao deslocamento vertical;
+    Pare.  \ 33.75 degraus = 6/64 do caminho
+  Se a orientação for 380,
+    Atribua 5825 ao deslocamento horizontal;
+    Atribua 8128 ao deslocamento vertical;
+    Pare.  \ 35.625 degraus
+  Se a orientação for 400,
+    Atribua 6088 ao deslocamento horizontal;
+    Atribua 7934 ao deslocamento vertical;
+    Pare.  \ 37.5 degraus
+  Se a orientação for 420,
+    Atribua 6344 ao deslocamento horizontal;
+    Atribua 7730 ao deslocamento vertical;
+    Pare.  \ 39.375 degraus = 7/64 d o caminho
+  Se a orientação for 440,
+    Atribua 6593 ao deslocamento horizontal;
+    Atribua 7518 ao deslocamento vertical;
+    Pare.  \ 41.25 degraus
+  Se a orientação for 460,
+    Atribua 6836 ao deslocamento horizontal;
+    Atribua 7299 ao deslocamento vertical;
+    Pare.  \ 43.125 degraus
+  Se a orientação for 480,
+    Atribua 7071 ao deslocamento horizontal;
+    Atribua 7071 ao deslocamento vertical;
+    Pare.  \ 45 degraus = 8/64 do caminho
+  Reitere. 
+  \ ajuste por segunda eighths do círculo
+  Se a orientação original estiver entre 0 e 480,
+    Inverta o sinal desse deslocamento vertical;
+    Retorne. \ 1st eighth (12:00 para 1:30) -> negative
+  Se a orientação original estiver entre 480 e 960,
+    Permute o deslocamento horizontal com o deslocamento vertical;
+    Inverta o sinal desse deslocamento vertical;
+    Retorne. \ 2nd eighth (1:30 para 3:00)
+  Se a orientação original estiver entre 960 e 1440,
+    Permute o deslocamento horizontal com o deslocamento vertical;
+    Retorne. \ 3rd eighth (3:00 para 4:30)
+  Se a orientação original estiver entre 1440 e 1920, retorne. \ 4th eighth (4:30 para 6:00)
+  Se a orientação original estiver entre 1920 e 2400,
+    Inverta o sinal desse deslocamento horizontal;
+    Retorne. \ 5th eighth (6:00 para 7:30)
+  Se a orientação original estiver entre 2400 e 2880,
+    Permute o deslocamento horizontal com o deslocamento vertical;
+    Inverta o sinal desse deslocamento horizontal;
+    Retorne. \ 6th eighth (7:30 para 9:00)
+  Se a orientação original estiver entre 2880 e 3360,
+    Permute o deslocamento horizontal com o deslocamento vertical;
+    Inverta o sinal desse deslocamento horizontal; Inverta o sinal desse deslocamento vertical;
+    Retorne. \ 7th eighth (9:00 para 10:30)
+  Se a orientação original estiver entre 3360 e 3840,
+    Inverta o sinal desse deslocamento horizontal;
+    Inverta o sinal desse deslocamento vertical;
+    Retorne. \ 8th eighth (10:30 para 12:00)
+
+Rotina para que se obtenha uma linha de texto usando um número da linha e uma caixa de texto:
+  Esvazie a linha de texto.
+  Se a caixa de texto for inexistente, retorne.
+  Itere.
+    Obtenha a linha de texto desde as linhas de texto desta caixa de texto.
+    Se a linha de texto for inexistente, retorne.
+    Se o número da linha desta linha de texto for o número da linha, retorne.
+  Reitere.
+
+Rotina para que se obtenha uma linha de texto usando uma localização e uma caixa de texto:
+  Se a caixa de texto for inexistente,
+    Esvazie a linha de texto;
+    Retorne.
+  Atribua a coordenada Y desta localização para uma coordenada Y.
+  Delimite a coordenada Y para a coordenada Y1 desta caixa desta caixa de texto e a coordenada Y2 desta caixa desta caixa de texto.
+  Atribua a coordenada Y menos a coordenada Y desta globalized origem desta caixa de texto dividido pela altura da linha desta caixa de texto mais 1 para um número da linha. \ calculated field
+  Delimite o número da linha para 1 e a contagem de linhas desta caixa de texto. \ calculated field
+  Obtenha a linha de texto usando o número da linha e a caixa de texto.
+
+Rotina para que se obtenha uma caixa de seleção usando uma linha de texto e uma caixa de texto:
+  Limpe a caixa de seleção.
+  Se a caixa de texto for inexistente, retorne.
+  Se a linha de texto for inexistente, retorne.
+  Obtenha uma caixa usando a linha de texto e a caixa de texto.
+  Atribua a caixa para a caixa de seleção.
+  Obtenha a caixa de seleção usando a linha de texto e a caixa de texto (lado esquerdo).
+  Obtenha a caixa de seleção usando a linha de texto e a caixa de texto (lado direito).
+
+Rotina para que se obtenha uma caixa de seleção usando uma linha de texto e uma caixa de texto (lado esquerdo):
+  Atribua a normalized seleção desta caixa de texto para uma seleção. \ calculated field
+  Atribua a coordenada X desta globalized origem desta caixa de texto à coordenada X1 desta caixa de seleção. \ calculated field
+  Se a âncora de linha desta seleção for o número da linha desta linha de texto,
+    Obtenha uma localização usando a âncora desta seleção e a caixa de texto;
+    Atribua a coordenada X desta localização à coordenada X1 desta caixa de seleção.
+  Delimite a coordenada X1 desta caixa de seleção para a coordenada X1 desta caixa desta caixa de texto e a coordenada X2 desta caixa desta caixa de texto.
+
+Rotina para que se obtenha uma caixa de seleção usando uma linha de texto e uma caixa de texto (lado direito):
+  Atribua a normalized seleção desta caixa de texto para uma seleção. \ calculated field
+  Atribua a coordenada X2 desta caixa desta caixa de texto à coordenada X2 desta caixa de seleção.
+  Se o número de linhas do cursor desta seleção for o número da linha desta linha de texto,
+    Obtenha uma localização usando o cursor de texto desta seleção e a caixa de texto;
+    Atribua a coordenada X desta localização à coordenada X2 desta caixa de seleção.
+  Delimite a coordenada X2 desta caixa de seleção para a coordenada X1 desta caixa desta caixa de texto e a coordenada X2 desta caixa desta caixa de texto.
+
+Rotina para que se obtenha um tamanho usando um endereço completo no sistema de arquivos:
+  Se o endereço completo for do tipo pasta, 
+    Obtenha o tamanho usando o endereço completo no sistema de arquivos (pasta).
+  Se o endereço completo for do tipo arquivo, 
+    Obtenha o tamanho usando o endereço completo no sistema de arquivos (arquivo).
+
+Rotina para que se obtenha um tamanho usando um endereço completo no sistema de arquivos (pasta):
+  Atribua 0 ao tamanho.
+  Itere.
+    Obtenha um item desde o endereço completo.
+    Se o item não for encontrado, retorne.
+    Se a categoria deste item for "arquivo",
+    Adicione o tamanho deste item para o tamanho;
+    Reitere.
+    Atribua o endereço completo para uma segunda endereço completo.
+    Acrescente o designador deste item para a segunda endereço completo.
+    Obtenha uma segunda tamanho usando a segunda endereço completo no sistema de arquivos.
+    Adicione a segunda tamanho para o tamanho.
+  Reitere.
+
+Rotina para que se obtenha um tamanho usando um endereço completo no sistema de arquivos (arquivo):
+  Preserve o endereço completo.
+  Anexe o caractere NULL após o endereço completo.
+  Processe "kernel32.dll" "GetFileAttributesExA" com
+  \ Recupera atributos de um arquivo ou de um diretório especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/nf-fileapi-getfileattributesexa
+    O caractere inicial deste endereço completo [lpFileName]
+    e 0 [fInfoLevelId] \ Consulte https://learn.microsoft.com/pt-br/windows/desktop/api/minwinbase/ne-minwinbase-get_fileex_info_levels
+    e O endereçamento dum WIN32FINDDATA. [lpFileInformation] \  Consulte https://learn.microsoft.com/pt-br/windows/win32/api/fileapi/ns-fileapi-win32_file_attribute_data
+  Atribua o nFileSizeLow deste WIN32FINDDATA ao tamanho.
+
+Rotina para que se obtenha um SockAddr usando um host string:
+  Limpe o erro do fluxo de entrada/saída.
+  \ Para preparar as cadeias de texto
+  Preserve o host string.
+  Anexe o caractere NULL após o host string.
+  \ Obtém o endereço das funções
+  Obtenha umas rotinas da função AddrInfo.
+  Se o erro do fluxo de entrada/saída não estiver em branco, retorne.
+  \ Obtém o SockAddr. Consulte https://learn.microsoft.com/pt-br/windows/win32/api/ws2def/ns-ws2def-addrinfoa
+  Atribua 2 [AF_INET] ao AI_Family dum AddrInfo.
+  Atribua 1 [SOCK_STREAM] ao AI_SocketType deste AddrInfo.
+  Atribua 6 [IPPROTO_TCP] ao AI_Protocol deste AddrInfo.
+  Processe o ponteiro da função GetAddrInfo destas rotinas da função AddrInfo com
+  \ Documentação: -> https://learn.microsoft.com/en-us/windows/win32/api/ws2tcpip/nf-ws2tcpip-getaddrinfo
+    O caractere inicial desta host string
+    e 0
+    e O endereçamento deste AddrInfo
+    e O endereçamento dum AddrInfoPtr
+   Retornando um número resultante.
+  Se o número resultante não for 0, \ Consulte https://learn.microsoft.com/en-us/windows/desktop/WinSock/windows-sockets-error-codes-2
+    Atribua "Não foi possível encontrar o nome do seguinte anfitrião (host): " junto com o host seguido de "." ao erro do fluxo de entrada/saída;
+    Escreva o erro do fluxo de entrada/saída junto com o texto CRLF para StdOut;
+    Retorne.
+  Se o AddrInfoPtr for inexistente,
+    Atribua "Não foi possível encontrar o nome do seguinte anfitrião (host): " junto com o host seguido de "." ao erro do fluxo de entrada/saída;
+    Escreva o erro do fluxo de entrada/saída junto com o texto CRLF para StdOut;
+    Retorne.
+  Atribua o conteúdo deste AI_Addr deste AddrInfoPtr ao SOCKADDR.
+  Processe o ponteiro da função FreeAddrInfo destas rotinas da função AddrInfo com o AddrInfoPtr.
+
+Rotina para que se obtenha uma localização usando um posicionamento e uma caixa de texto:
+  Limpe a localização.
+  Se a caixa de texto for inexistente, retorne.
+  Obtenha uma linha de texto usando o número da linha deste posicionamento e a caixa de texto.
+  Obtenha uma caixa usando a linha de texto e a caixa de texto.
+  Atribua a coordenada Y1 desta caixa à coordenada Y desta localização.
+  Atribua o caractere inicial desta string desta linha de texto ao caractere inicial dum subtexto.
+  Atribua o caractere inicial deste subtexto mais o número de coluna deste posicionamento menos 2 ao caractere final deste subtexto.
+  Obtenha uma largura usando o subtexto e o contexto de dispositivo de memória e a fonte desta caixa de texto.
+  Atribua a coordenada X1 desta caixa mais a largura à coordenada X desta localização.
+  Obtenha um deslocamento de coordenadas usando a working string desta linha de texto e a caixa e a fonte desta caixa de texto e o alinhamento desta caixa de texto.
+  Adicione o número X deste deslocamento de coordenadas para a coordenada X desta localização.
+
+Rotina para que se obtenha uma largura inicial e um subtexto usando uma linha de texto e uma localização e uma caixa de texto (para obter um número de coluna usando uma linha de texto):
+  Limpe a largura inicial.
+  Limpe o subtexto.
+  Se a caixa de texto for inexistente, retorne.
+  Se a linha de texto for inexistente, retorne.
+  Obtenha uma caixa usando a linha de texto e a caixa de texto.
+  Lance o subtexto sobre a working string desta linha de texto.
+  Obtenha um deslocamento de coordenadas usando o subtexto e a caixa e a fonte desta caixa de texto e o alinhamento desta caixa de texto (rapidamente).
+  Atribua a coordenada X desta globalized origem desta caixa de texto mais o número X deste deslocamento de coordenadas à largura inicial. \ calculated field
+  Atribua o caractere inicial deste subtexto mais a delimitação de corte textual menos 1 ao caractere final deste subtexto.
+  Itere.
+    Se o caractere final deste subtexto for maior do que ou igual ao caractere final desta string desta linha de texto, pare.
+    Obtenha uma largura usando o subtexto e o contexto de dispositivo de memória.
+    Atribua a largura inicial mais a largura para uma segunda largura.
+    Se a coordenada X desta localização for menor do que ou igual à segunda largura, pare.
+    Adicione a largura para a largura inicial.
+    Mova o subtexto usando a delimitação de corte textual.
+  Reitere.
+  Atribua o caractere inicial deste subtexto ao caractere final deste subtexto.
+
+Rotina para que se obtenha uma string desde a stack:
+  Limpe a string.
+  Obtenha um elemento da stack desde a stack.
+  Se o elemento da stack for inexistente,
+    Atribua "ERRO" à string;
+    Retorne.
+  Atribua a string deste elemento da stack para a string.
+  Remova o elemento da stack desde a stack.
+  Destrua o elemento da stack.
+
+Rotina para que se obtenha uma string desde a área de transferência do Windows:
+  Limpe a string.
+  Processe "user32.dll" "OpenClipboard" com
+  \ Abre a área de transferência para exame e impede que outros aplicativos modifiquem o conteúdo da área de transferência.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-openclipboard
+    A janela principal do programa. [hWndNewOwner]
+  Processe "user32.dll" "GetClipboardData" com
+  \ Pega os dados da área de transferência
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-getclipboarddata
+  1 [uFormat = CF_TEXT] \ Consulte https://learn.microsoft.com/pt-br/windows/desktop/dataxchg/clipboard-formats
+  Retornando um número identificador.
+  Se o número identificador for 0,
+    Processe "user32.dll" "CloseClipboard"; \ Fecha a área de transferência.
+    \ Documentação: -> https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-closeclipboard
+    Retorne.
+  Processe "kernel32.dll" "GlobalLock" com
+  \ Bloqueia um objeto de memória global e retorna um ponteiro para o primeiro byte do bloco de memória do objeto.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winbase/nf-winbase-globallock
+    O número identificador [hMem]
+  Retornando um endereço do caractere.
+  Converta o endereço do caractere para a string.
+  Processe "kernel32.dll" "GlobalUnlock" com
+  \ Diminui a contagem de bloqueios associada para um objeto de memória que foi alocado com GMEM_MOVEABLE.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winbase/nf-winbase-globalunlock
+    O número identificador. [hMem]
+  Processe "user32.dll" "CloseClipboard".
+
+Rotina para que se obtenha uma lista a partir de umas listas;
+Rotina para que se pegue uma lista de umas listas;
+Rotina para que se pegue uma lista desde umas listas;
+Rotina para que se obtenha uma lista de umas listas;
+Rotina para que se obtenha uma lista desde umas listas:
+  Se  as listas estiverem vazias,
+    Esvazie a lista;
+    Retorne.
+  Se a lista for inexistente,
+    Atribua a lista inicial destas listas à lista;
+    Retorne.
+  Atribua a lista posterior desta lista à lista.
+
+Rotina para que se obtenha uma lista desde umas listas (regressivamente):
+  Se  as listas estiverem vazias,
+    Esvazie a lista;
+    Retorne.
+  Se a lista for inexistente,
+    Atribua a lista final destas listas à lista;
+    Retorne.
+  Atribua o lista anterior desta lista à lista.
+
+Rotina para que se obtenha um segmento inicial desde um texto retornado:
+  Remova os caracteres ignoráveis no início desde o texto retornado.
+  Limpe o segmento inicial.
+  Itere.
+    Se o texto retornado estiver em branco, retorne.
+    Obtenha um byte desde o texto retornado.
+    Se o byte for o caractere de espaço, retorne.
+    Acrescente o byte para o segmento inicial.
+  Reitere.
+
+Rotina para que se obtenha uma largura usando um byte e um canvas:
+  Processe "gdi32.dll" "GetTextExtentPoint32A" com
+  \ Calcula a largura e a altura da seqüência de caracteres de texto especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-gettextextentpoint32a
+    O canvas [hdc]
+    e O endereçamento deste byte [lpString]
+    e 1 [c] \ https://learn.microsoft.com/pt-br/windows/win32/gdi/specifying-length-of-text-output-string
+    e O endereçamento dum par de números. [psizl] \ https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-size
+  Atribua o número X deste par de números à largura.
+
+Rotina para que se obtenha uma largura usando um byte e uns larguras de fonte:
+  Atribua o byte para um número.
+  Obtenha a largura usando o número e a larguras de fonte.
+
+Rotina para que se obtenha uma largura usando um número e uns larguras de fonte:
+  \ Os índices começam em 0
+  Se as larguras de fonte forem nil,
+    Limpe a largura;
+    Retorne.
+  Atribua os data destas larguras de fonte para um endereço numérico.
+  Adicione o número vezes a magnitude deste número para o endereço numérico.
+  Atribua o conteúdo deste endereço numérico ao largura.
+
+Rotina para que se obtenha uma largura usando uma string e um canvas:
+  \ presume que a fonte já esteja selecionada no canvas
+  Processe "gdi32.dll" "GetTextExtentPoint32A" com 
+  \ Calcula a largura e a altura de uma seqüência de caracteres.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-gettextextentpoint32a
+    O canvas [hdc]
+    e O caractere inicial desta string [lpString]
+    e A quantidade de caracteres desta string [c]
+    e O endereçamento dum par de números. [psizl]
+  Atribua o número X deste par de números ao largura.
+
+Rotina para que se obtenha uma largura usando uma string e um canvas e uma fonte:
+  Crie o número da fonte desse canvas usando a fonte.
+  Obtenha a largura usando a string e o canvas.
+  Destrua o número da fonte desse canvas.
+
+Rotina para que se obtenha uma largura usando uma string e uma fonte:
+  \ assumes contexto de dispositivo de memória
+  Obtenha a largura usando a string e o contexto de dispositivo de memória e a fonte.
+
+Rotina para que se obtenha uma coordenada X usando uma string e uma caixa (rápido - centralizado):
+  Obtenha uma largura usando a string e o contexto de dispositivo de memória.
+  Obtenha um abcA e um abcC usando a string e o contexto de dispositivo de memória.
+  Atribua a largura menos o abcA menos o abcC ao largura.
+  Atribua a largura desta caixa menos a largura dividido por 2 menos o abcA à coordenada X.
+
+Rotina para que se obtenha uma coordenada X usando uma string e uma caixa (rápido - esquerda):
+  Obtenha um abcA usando a string e o contexto de dispositivo de memória.
+  Atribua - o abcA à coordenada X.
+
+Rotina para que se obtenha uma coordenada X usando uma string e uma caixa (rápido - direita):
+  Obtenha um abcA e um abcC usando a string e o contexto de dispositivo de memória.
+  Obtenha uma largura usando a string e o contexto de dispositivo de memória.
+  Atribua a largura menos o abcA menos o abcC ao largura.
+  Atribua a largura desta caixa menos a largura menos o abcA à coordenada X.
+
+\Rotina para que se globalize uma caixa usando um par de números:
+  \ Mova a caixa usando o par de números.
+
+\Rotina para que se globalize uma localização usando um par de números:
+  \ Mova a localização usando o par de números.
+
+Rotina para que se volte para o começo:
+  Restaure o contexto.
+
+Rotina para que se garanta uma linha de texto em uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se as linhas de texto desta caixa de texto não estiverem vazias, retorne.
+  Crie a linha de texto usando o retorno de carro.
+  Acrescente a linha de texto para as linhas de texto desta caixa de texto.
+  Enumere novamente as linhas de texto desta caixa de texto.
+
+Rotina para que se mude alinhamento usando uma caixa de texto e um alinhamento:
+  Se a caixa de texto for inexistente, retorne.
+  Relembre a caixa de texto com "alinhamento".
+  Alinhe a caixa de texto usando o alinhamento.
+
+Rotina para que se execute algum WM_ACTIVATE com um wParam:
+  Subdivida o wParam em uma word e uma segunda word. \ Reparta/Seccione o wParam em duas words
+  Atribua a segunda word para um número.
+  Se o número for 0,
+    Execute algum WM_ACTIVATE com o wParam (deactivate);
+    Retorne.
+  Execute algum WM_ACTIVATE com o wParam (activate).
+
+Rotina para que se execute algum WM_ACTIVATE com um wParam (activate):
+  Processe "user32.dll" "SetFocus" com
+  \ Define o foco do teclado para a janela especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-setfocus
+    A janela principal do programa.[hWnd]
+  Processe "user32.dll" "ClipCursor" com
+  \ Limita o cursor para uma área retangular na tela.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-clipcursor
+  0. [*lpRect]
+  \ SetErrorMode(SEM_FAILCRITICALERRORS) \ Faz com que o sistema não exibe a caixa de mensagem de certos erros de disco
+  \ https://learn.microsoft.com/pt-br/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode
+  Crie um evento.
+  Atribua "activate" à categoria deste evento.
+  Enfileire o evento.
+  Processe "user32.dll" "PostMessageA" com
+  \ Coloca uma mensagem na fila de mensagens
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-postmessagea
+    A janela principal do programa [hWnd]
+    e 0 [Msg = WM_NULL]
+    e 0 [wParam]
+    e 0. [lParam]
+
+Rotina para que se execute algum WM_ACTIVATE com um wParam (deactivate):
+  Crie um evento.
+  Atribua "deactivate" à categoria deste evento.
+  Enfileire o evento.
+  Processe "user32.dll" "PostMessageA" com
+  \ Consulte https://learn.microsoft.com/pt-br/windows/win32/winmsg/about-messages-and-message-queues
+    A janela principal do programa [hWnd]
+    e 0 [Msg = WM_NULL]
+    e 0 [wParam]
+    e 0. [lParam]
+
+Rotina para que se execute algum WM_CHAR com um wParam e um lParam:
+  \Se a tecla Alt estiver para baixo, retorne. \ removed for Spanish teclado AltGr e ctrl+alt characters
+  \Se a tecla Ctrl estiver para baixo, retorne. \ removed for Spanish teclado AltGr e ctrl+alt characters
+  Atribua o wParam para um byte.
+  Se o byte não for imprimível, retorne.
+  Crie um evento.
+  Atribua "pressionamento de tecla" à categoria deste evento.
+  Se a tecla Shift está para baixo, 
+    Ative o sinalizador de tecla Shift deste evento.
+  Atribua o byte ao byte deste evento.
+  Converta o lParam para a tecla deste evento.
+  Enfileire o evento.
+
+Rotina para que se execute algum WM_CREATE com uma janela do programa:
+  Atribua a janela do programa à janela principal do programa.
+
+Rotina para que se execute algum WM_DESTROY:
+  Processe "user32.dll" "PostQuitMessage" com
+  \ Indica ao sistema que uma thread fez uma solicitação para encerrar (sair).
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-postquitmessage
+  \ Usado em questão para uma mensagem WM_DESTROY.
+  0. [nExitCode] \ parâmetro wParam da mensagem WM_QUIT.
+
+Rotina para que se execute algum WM_LBUTTONDBLCLK com um lParam:
+  Crie um evento.
+  Atribua "clique duplo" à categoria deste evento. \traduzido
+  Se a tecla Alt estiver para baixo, 
+    Ative o sinalizador de tecla Alt deste evento.
+  Se a tecla Ctrl estiver para baixo, 
+    Ative o sinalizador de tecla Ctrl deste evento.
+  Se a tecla Shift estiver para baixo, 
+    Ative o sinalizador de tecla Shift deste evento.
+  Converta o lParam para a localização deste evento.
+  Enfileire o evento.
+
+Rotina para que se execute algum WM_LBUTTONDOWN com um lParam:
+  Crie um evento.
+  Atribua "clique do botão esquerdo" à categoria deste evento.
+  Se a tecla Alt estiver para baixo, 
+    Ative o sinalizador de tecla Alt deste evento.
+  Se a tecla Ctrl estiver para baixo, 
+    Ative o sinalizador de tecla Ctrl deste evento.
+  Se a tecla Shift estiver para baixo, 
+    Ative o sinalizador de tecla Shift deste evento.
+  Converta o lParam para a localização deste evento.
+  Enfileire o evento.
+
+Rotina para que se execute algum WM_PAINT com uma janela do programa:
+  Processe "user32.dll" "BeginPaint" com
+  \ Prepara uma janela para pintura e preenche uma estrutura PAINTSTRUCT com informações sobre a pintura.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-beginpaint
+    A janela do programa [hWnd]
+    e O endereçamento dum PAINTSTRUCT.[lpPaint] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/winuser/ns-winuser-PAINTSTRUCT
+  Processe "user32.dll" "EndPaint" com
+  \ Marca o fim da pintura na janela especificada.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/winuser/nf-winuser-endpaint
+    A janela do programa [hWnd]
+    e O endereçamento desta PAINTSTRUCT. [*lpPaint]
+  Crie um evento.
+  Atribua "atualização de tela" à categoria deste evento.
+  Enfileire o evento.
+
+Rotina para que se execute algum WM_RBUTTONDBLCLK com um lParam:
+  Crie um evento.
+  Atribua "clique direito duplo" à categoria deste evento.
+  Se a tecla Alt está para baixo, 
+    Ative o sinalizador de tecla Alt deste evento.
+  Se a tecla Ctrl está para baixo, 
+    Ative o sinalizador de tecla Ctrl deste evento.
+  Se a tecla Shift está para baixo, 
+    Ative o sinalizador de tecla Shift deste evento.
+  Converta o lParam para a localização deste evento.
+  Enfileire o evento.
+
+Rotina para que se execute algum WM_RBUTTONDOWN com um lParam:
+  Crie um evento.
+  Atribua "clique do botão direito" à categoria deste evento.
+  Se a tecla Alt está para baixo, 
+    Ative o sinalizador de tecla Alt deste evento.
+  Se a tecla Ctrl está para baixo, 
+    Ative o sinalizador de tecla Ctrl deste evento.
+  Se a tecla Shift está para baixo, 
+    Ative o sinalizador de tecla Shift deste evento.
+  Converta o lParam para a localização deste evento.
+  Enfileire o evento.
+
+Rotina para que se execute algum WM_SETCURSOR:
+  Atualize o cursor.
+
+Rotina para que se execute algum WM_SYSKEYDOWN com um wParam e um lParam;
+Rotina para que se execute algum WM_KEYDOWN com um wParam e um lParam:
+  Atribua o wParam para uma tecla.
+  Se a tecla com o lParam é alguma tecla de cancelamento ou tecla modificadora, retorne.
+  Se a tecla for alguma tecla do tipo WM_CHAR, retorne.
+  Crie um evento.
+  Atribua "pressionamento de tecla" à categoria deste evento.
+  Se a tecla Alt está para baixo, 
+    Ative o sinalizador de tecla Alt deste evento.
+  Se a tecla Ctrl está para baixo, 
+    Ative o sinalizador de tecla Ctrl deste evento.
+  Se a tecla Shift está para baixo, 
+    Ative o sinalizador de tecla Shift deste evento.
+  Atribua a tecla à tecla deste evento.
+  Enfileire o evento.
+
+Rotina para que se execute capitalize usando uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se nada estiver selecionado na caixa de texto, retorne.
+  Relembre a caixa de texto com "capitalize".
+  Capitalize as linhas de texto selecionadas na caixa de texto.
+  Enquadre a seleção atual na caixa de texto.
+  Selecione o texto na caixa de texto.
+
+Rotina para que se efetue cópias usando uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se nada estiver selecionado na caixa de texto, retorne.
+  Extraia uma string desde a caixa de texto (trecho selecionado).
+  Atribua a string sobre a área de transferência do Windows.
+
+Rotina para que se execute cut usando uma caixa de texto:
+  Se a caixa de texto for inexistente, retorne.
+  Se nada estiver selecionado na caixa de texto, retorne.
+  Relembre a caixa de texto.
+  Extraia uma string desde a caixa de texto (trecho selecionado).
+  Atribua a string sobre a área de transferência do Windows.
+  Remova qualquer trecho selecionado na caixa de texto.
+  Selecione o texto na caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando um console:
+  Se o console for inexistente, retorne. \não falta o clique normal aqui?
+  Se a categoria deste evento for "pressionamento de tecla",
+    Execute o evento usando o console (pressionamento de tecla);
+    Retorne.
+  Se a categoria deste evento for "atualização de tela",
+    Execute o evento usando o console (atualização de tela);
+    Retorne.
+  Se a categoria deste evento for "clique do botão direito",
+    Execute o evento usando o console (clique direito);
+    Retorne.
+  Se a categoria deste evento for "movimentação de cursor",
+    Execute o evento usando o console (exibir cursor do mouse);
+    Retorne.
+
+Rotina para que se execute um evento usando um console (tecla backspace):
+  Se o texto retornado deste console estiver em branco, retorne.
+  Se o evento foi alterado, retorne.
+  Execute o evento usando a caixa de texto deste console (tecla backspace).
+  Remova o último caractere desde o texto retornado deste console.
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (seta pra baixo):
+  Role a caixa de texto deste console para baixo one linha reta.
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (tecla End):
+  Role a caixa de texto deste console para a base.
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (tecla Enter):
+  Execute o evento usando a caixa de texto deste console (tecla Enter).
+  Renuncie ao controle.
+
+Rotina para que se execute um evento usando um console (tecla Home):
+  Role a caixa de texto deste console para o topo.
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (pressionamento de tecla):
+  Se a tecla deste evento for a tecla backspace,
+    Execute o evento usando o console (tecla backspace);
+    Retorne.
+  Se a tecla deste evento for a seta pra baixo,
+    Execute o evento usando o console (seta pra baixo);
+    Retorne.
+  Se a tecla deste evento for a tecla End,
+    Execute o evento usando o console (tecla End);
+    Retorne.
+  Se a tecla deste evento for a tecla Enter,
+    Execute o evento usando o console (tecla Enter);
+    Retorne.
+  Se a tecla deste evento for a tecla Home,
+    Execute o evento usando o console (tecla Home);
+    Retorne.
+  Se a tecla deste evento for a tecla PgDn,
+    Execute o evento usando o console (tecla Page Down);
+    Retorne.
+  Se a tecla deste evento for a tecla PgUp,
+    Execute o evento usando o console (tecla Page Up);
+    Retorne.
+  Se a tecla deste evento for a seta pra cima,
+    Execute o evento usando o console (seta pra cima);
+    Retorne.
+  Se o byte deste evento não for imprimível, retorne.
+  Acrescente o byte deste evento para o texto retornado deste console.
+  Execute o evento usando a caixa de texto deste console (caracteres gráficos).
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (tecla Page Down):
+  Role a caixa de texto deste console para baixo one página.
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (tecla Page Up):
+  Role a caixa de texto deste console para cima one página.
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (atualização de tela):
+  Mostre o console.
+
+Rotina para que se execute um evento usando um console (clique direito):
+  Mostre o cursor de mão.
+  Role o console usando o evento.
+  Atualize o cursor.
+
+Rotina para que se execute um evento usando um console (exibir cursor do mouse):
+  Mostre a seta do mouse.
+
+Rotina para que se execute um evento usando um console (seta pra cima):
+  Role a caixa de texto deste console para cima one linha reta.
+  Mostre o console.
+
+Rotina para que se execute um evento usando um terminal:
+  Se o terminal for inexistente, retorne.
+  Se a categoria deste evento for "pressionamento de tecla",
+    Execute o evento usando o terminal (pressionamento de tecla);
+    Retorne.
+  Se a categoria deste evento for "atualização de tela",
+    Execute o evento usando o terminal (atualização de tela);
+    Retorne.
+  Se a categoria deste evento for "movimentação de cursor",
+    Execute o evento usando o terminal (exibir cursor do mouse);
+    Retorne.
+  Se a categoria deste evento for "clique do botão esquerdo", 
+    Renuncie ao controle. \ *** added por invisível turtle book questionable
+
+Rotina para que se execute um evento usando um terminal (tecla backspace):
+  Se o texto retornado deste terminal estiver em branco, retorne.
+  Se o evento foi alterado, retorne.
+  Remova o último caractere desde o texto retornado deste terminal.
+  Remova o último caractere desde a string deste último quora destes quoras deste terminal.
+  Mostre o terminal.
+
+Rotina para que se execute um evento usando um terminal (tecla Enter):
+  Renuncie ao controle. \Abdique
+
+Rotina para que se execute um evento usando um terminal (pressionamento de tecla):
+  Se a tecla deste evento for a tecla backspace,
+    Execute o evento usando o terminal (tecla backspace);
+    Retorne.
+  Se a tecla deste evento for a tecla Enter,
+    Execute o evento usando o terminal (tecla Enter);
+    Retorne.
+  Se o byte deste evento não for imprimível, retorne.
+  Acrescente o byte deste evento para o texto retornado deste terminal.
+  Acrescente o byte deste evento para a string deste último quora destes quoras deste terminal.
+  Mostre o terminal.
+
+Rotina para que se execute um evento usando um terminal (atualização de tela):
+  Mostre o terminal.
+
+Rotina para que se execute um evento usando um terminal (exibir cursor do mouse):
+  Mostre a seta do mouse.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla backspace):
+  Se a caixa de texto for inexistente, retorne.
+  Se não existir something para backspace na caixa de texto, retorne.
+  Relembre a caixa de texto com "backspace".
+  Se o evento foi alterado, 
+    Remova bytes dessa caixa de texto (backspace com pulo).
+  Se o evento não foi alterado, 
+    Remova bytes dessa caixa de texto (backspace).
+  Selecione o texto na caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla Delete):
+  Se a caixa de texto for inexistente, retorne.
+  Se não existir something para remover na caixa de texto, retorne.
+  Relembre a caixa de texto com "delete".
+  Se o evento foi alterado, 
+    Remova bytes dessa caixa de texto (Delete + pulo).
+  Se o evento não foi alterado, 
+    Remova bytes dessa caixa de texto (Tecla Del).
+  Selecione o texto na caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (seta pra baixo):
+  Se a caixa de texto for inexistente, retorne.
+  Se o cursor de texto dessa caixa de texto estiver sobre a última linha reta, 
+    Ative um sinalizador.
+  Se o sinalizador estiver ativo, 
+    Mova o cursor de texto para o último caractere dessa caixa de texto.
+  Se o sinalizador não estiver ativo, 
+    Mova o cursor de texto para baixo na caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla End):
+  Se a caixa de texto for inexistente, retorne.
+  Se o evento foi alterado, 
+    Mova o cursor de texto para o último caractere dessa caixa de texto.
+  Se o evento não foi alterado, 
+    Mova o cursor de texto para o último caractere dessa linha de texto atual de  a caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla Enter):
+  Se a caixa de texto for inexistente, retorne.
+  Relembre a caixa de texto com "insert return".
+  Remova qualquer trecho selecionado na caixa de texto.
+  Insira o retorno de carro para a caixa de texto.
+  Selecione o texto na caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla Esc):
+  Se a caixa de texto for inexistente, retorne.
+  Solte a caixa de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla Home):
+  Se a caixa de texto for inexistente, retorne.
+  Se o evento foi alterado, 
+    Mova o cursor de texto para o primeiro caractere dessa caixa de texto.
+  Se o evento não foi alterado, 
+    Mova o cursor de texto para o primeiro caractere da linha de texto atual de  a caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (clique duplo):
+  Se a caixa de texto for inexistente, retorne.
+  Solte a caixa de texto.
+  Mova o cursor de texto para a direita para algum non-alfanumérico byte na caixa de texto.
+  Mova a âncora para o lado esquerdo para algum non-alfanumérico byte na caixa de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (seta esquerda):
+  Se a caixa de texto for inexistente, retorne.
+  Se o evento foi alterado, 
+    Jump o cursor de texto para a esquerda na caixa de texto.
+  Se o evento não foi alterado, 
+    Mova o cursor de texto para a esquerda na caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla Page Down):
+  Se a caixa de texto for inexistente, retorne.
+  Role a caixa de texto para baixo one página.
+  Mova o cursor de texto para baixo one página na caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla Page Up):
+  Se a caixa de texto for inexistente, retorne.
+  Role a caixa de texto para cima one página.
+  Mova o cursor de texto para cima one página na caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (caracteres gráficos):
+  Relembre a caixa de texto com "insert".
+  Remova qualquer trecho selecionado na caixa de texto.
+  Insira o byte deste evento para a caixa de texto.
+  Selecione o texto na caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (seta direita):
+  Se a caixa de texto for inexistente, retorne.
+  Se o evento foi alterado, 
+    Jump o cursor de texto para a direita na caixa de texto.
+  Se o evento não foi alterado, 
+    Mova o cursor de texto para a direita na caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (tecla Tab):
+  Se a caixa de texto for inexistente, retorne.
+  Relembre a caixa de texto com "insert".
+  Remova qualquer trecho selecionado na caixa de texto.
+  Insira o caractere de espaço para a caixa de texto.
+  Divida o cursor da coluna desta seleção desta caixa de texto por 2 usando um quociente e um resto.
+  Se o resto for 0, 
+    Insira o caractere de espaço para a caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute um evento usando uma caixa de texto (seta pra cima):
+  Se a caixa de texto for inexistente, retorne.
+  Mova o cursor de texto para cima na caixa de texto.
+  Se o sinalizador de tecla Shift deste evento não estiver ativo, 
+    Solte a caixa de texto.
+  Limpe a última operação desta caixa de texto.
+  Role a caixa de texto para o cursor de texto.
+
+Rotina para que se execute os eventos enfileirados usando um console:
+  Se o console for inexistente, retorne.
+  Itere.
+    Desenfileire um evento.
+    Se o evento for inexistente, retorne.
+    Execute o evento usando o console.
+  Reitere.
+
+Rotina para que se execute os eventos enfileirados usando um terminal:
+  Se o terminal for inexistente, retorne.
+  Itere.
+    Desenfileire um evento.
+    Se o evento for inexistente, retorne.
+    Execute o evento usando o terminal.
+  Reitere.

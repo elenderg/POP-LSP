@@ -1,0 +1,379 @@
+Rotina para que se defina uma string como uma outra string;
+Rotina para que se coloque uma outra string em uma string;
+Rotina para que se substitua uma string por uma outra string;
+Rotina para que se troque uma string para uma outra string;
+Rotina para que se altere uma string para uma outra string;
+Rotina para que se modifique uma string para uma outra string;
+Rotina para que se mude uma string para uma outra string:
+  Atribua a outra string para a string.
+  \Rotina para que se insira aspas em uma string; \ IMPORTANTE
+
+Rotina para que se cite uma string:
+  Atribua as aspas duplas para uma segunda string.
+  Lance um subtexto sobre a string.
+  Itere.
+    Se o subtexto estiver em branco,
+      Pare.
+    Acrescente
+        o conteúdo deste caractere inicial deste subtexto
+      para
+        a segunda string.
+    Se o conteúdo deste caractere inicial deste subtexto for as aspas duplas,
+      Acrescente as aspas duplas para a segunda string.
+    Adicione 1 para o caractere inicial deste subtexto.
+  Reitere.
+  Acrescente as aspas duplas para a segunda string.
+  Atribua a segunda string à string.
+
+Rotina para que se substitua em uma string um subtexto por um segundo subtexto;
+Rotina para que se substitua um subtexto em uma string por um segundo subtexto;
+Rotina para que se substitua um subtexto por um segundo subtexto em uma string ;
+Rotina para que se substitua um subtexto em uma string usando um segundo subtexto:
+  Se o subtexto não estiver na string,
+    Escreva "string vazia" junto com o texto CRLF para STDOUT;
+    Retorne.
+  Atribua a quantidade de caracteres deste subtexto para um número denominado
+      comprimento.
+  Atribua "" para uma string denominada resultado.
+  Lance um percorredor sobre a string.
+  Adicione
+      o comprimento
+    para
+      o caractere final deste segmento inicial deste percorredor.
+  Adicione
+      o comprimento
+    para
+      o caractere inicial deste segmento final deste percorredor.
+  Acrescente o segmento inicial deste percorredor para o resultado.
+  Remova os caracteres finais desde o resultado usando 1.
+  Itere.
+    Se o segmento final deste percorredor estiver em branco,
+      Remova o último caractere desde o resultado;
+      Pare.
+    Se o segmento inicial deste percorredor for igual ao subtexto,
+      Remova os caracteres finais desde o resultado usando o comprimento
+          menos 1;
+      Acrescente o segundo subtexto para o resultado;
+      Adicione
+          1
+        para
+          o caractere inicial deste segmento inicial deste percorredor;
+      Adicione
+          1
+        para
+          o caractere final deste segmento inicial deste percorredor;
+      Reitere.
+    Se o segmento final deste percorredor não for igual ao subtexto,
+      Acrescente
+          o conteúdo deste caractere final deste segmento inicial deste
+          percorredor
+        para
+          o resultado;
+      Adicione
+          1
+        para
+          o caractere inicial deste segmento inicial deste percorredor;
+      Adicione
+          1
+        para
+          o caractere final deste segmento inicial deste percorredor;
+      Adicione
+          1
+        para
+          o caractere inicial deste segmento final deste percorredor;
+      Reitere.
+    Atribua o resultado para a string.
+
+Rotina para que se atribua uma fração para uma string;
+Rotina para que se converta uma fração para uma string:
+  Limpe a string.
+  Preserve a fração.
+  Se a fração for negativa,
+    Atribua "-" à string;
+    Remova o sinal desde a fração.
+  Reduza a fração.
+  Converta a fração para um numeral misto.
+  Se o numeral misto for 0,
+    Acrescente "0" para a string;
+    Retorne.
+  Se o número inteiro deste numeral misto não for 0,
+    Acrescente o número inteiro deste numeral misto para a string.
+  Se o fração deste numeral misto for 0,
+    Retorne.
+  Se a string não estiver em branco,
+    Acrescente o sinal de adição para a string.
+  Acrescente
+      o numerador deste numeral misto seguido de "/"
+    junto com
+      o denominador deste numeral misto
+    para
+      a string.
+
+Rotina para que se avance um percorredor até encontrar o próximo espaço;
+Rotina para que se avance um percorredor até o próximo espaço:
+  Itere.
+    Avance o percorredor.
+    Se o conteúdo deste caractere final deste segmento inicial deste percorredor não for o caractere de espaço,
+      Reitere.
+    Se o conteúdo deste caractere final deste segmento inicial deste percorredor for o caractere de espaço,
+      Pare.
+  Reitere.
+
+Rotina para que se recue um percorredor até o próximo espaço;
+Rotina para que se recue um percorredor até encontrar o próximo espaço:
+  Itere.
+    Recue o percorredor.
+    Recue o percorredor.
+    Se o conteúdo deste caractere inicial deste segmento final deste percorredor não for o caractere de espaço,
+      Reitere.
+    Se o conteúdo deste caractere inicial deste segmento final deste percorredor for o caractere de espaço,
+      Pare.
+  Reitere.
+
+Rotina para que se recue um percorredor por um número:
+  Subtraia
+      o número
+    desde
+      o caractere inicial deste segmento inicial deste percorredor.
+  Subtraia
+      o número
+    desde
+      o caractere final deste segmento final deste percorredor.
+
+\acrescente
+Rotina para que se acrescente um byte para uma string;
+Rotina para que se acrescente um byte para o final de uma string;
+Rotina para que se acrescente um byte para o fim de uma string;
+\adicione
+Rotina para que se adicione um byte para uma string;
+Rotina para que se adicione um byte para o fim de uma string;
+Rotina para que se adicione um byte para o final de uma string;
+\anexe
+Rotina para que se anexe um byte no fim de uma string;
+Rotina para que se anexe um byte para uma string;
+Rotina para que se anexe um byte para o final de uma string;
+\coloque
+Rotina para que se coloque um byte no fim de uma string;
+Rotina para que se coloque um byte no final de uma string;
+\ponha
+Rotina para que se ponha um byte no fim de uma string;
+Rotina para que se ponha um byte no final de uma string;
+\posponha
+Rotina para que se posponha um byte para uma string;
+\insira
+Rotina para que se insira um byte em uma string;
+Rotina para que se insira um byte no fim de uma string;
+Rotina para que se insira um byte no final de uma string;
+\inclua
+Rotina para que se inclua um byte em uma string;
+Rotina para que se inclua um byte no fim de uma string;
+Rotina para que se inclua um byte no final de uma string:
+  Atribua a quantidade de caracteres desta string para um número denominado
+      quantidade de caracteres armazenados.
+  Reaponte
+      o caractere inicial desta string
+    usando
+      a quantidade de caracteres desta string
+    mais
+      1.
+  Atribua
+      o caractere inicial desta string
+    mais
+      a quantidade de caracteres armazenados
+    ao
+      caractere final desta string.
+  Atribua o byte para o conteúdo deste caractere final desta string.
+  \adicione
+
+Rotina para que se adicione um byte no fim de uma string usando uma contagem;
+Rotina para que se adicione um byte no final de uma string usando uma contagem;
+\anexe
+Rotina para que se anexe um byte em uma string usando uma contagem;
+Rotina para que se anexe um byte no final de uma string usando uma contagem;
+\insira
+Rotina para que se insira um byte em uma string usando uma contagem;
+Rotina para que se insira um byte no fim de uma string usando uma contagem;
+Rotina para que se insira um byte no final de uma string usando uma contagem;
+\coloque
+Rotina para que se coloque um byte em uma string usando uma contagem;
+Rotina para que se coloque um byte no fim de uma string usando uma contagem;
+Rotina para que se coloque um byte no final de uma string usando uma contagem;
+\ponha
+Rotina para que se ponha um byte em uma string usando uma contagem;
+Rotina para que se ponha um byte no fim de uma string usando uma contagem;
+Rotina para que se ponha um byte no final de uma string usando uma contagem;
+\posponha
+Rotina para que se posponha um byte para uma string usando uma contagem;
+\acrescente
+Rotina para que se acrescente um byte no fim de uma string usando uma contagem;
+Rotina para que se acrescente um byte para o final de uma string usando uma contagem;
+Rotina para que se acrescente um byte para uma string usando uma contagem:
+  Preserve a contagem.
+  Itere.
+    Se a contagem for menor do que 1,
+      Retorne.
+    Acrescente o byte para a string.
+    Subtraia 1 desde a contagem.
+  Reitere.
+
+\adicione
+Rotina para que se adicione um sinalizador em uma string;
+Rotina para que se adicione um sinalizador no fim de uma string;
+Rotina para que se adicione um sinalizador no final de uma string;
+\coloque
+Rotina para que se coloque um sinalizador em uma string;
+Rotina para que se coloque um sinalizador no fim de uma string;
+Rotina para que se coloque um sinalizador no final de uma string;
+\insira
+Rotina para que se insira um sinalizador em uma string;
+Rotina para que se insira um sinalizador no fim de uma string;
+Rotina para que se insira um sinalizador no final de uma string;
+\inclua
+Rotina para que se inclua um sinalizador em uma string;
+Rotina para que se inclua um sinalizador no fim de uma string;
+Rotina para que se inclua um sinalizador no final de uma string;
+\posponha
+Rotina para que se posponha um sinalizador para uma string;
+\acrecente
+Rotina para que se acrescente um sinalizador no fim de uma string;
+Rotina para que se acrescente um sinalizador para uma string:
+  Converta o sinalizador para uma segunda string.
+  Acrescente a segunda string para a string.
+
+\adicione
+Rotina para que se adicione uma fração para uma string;
+Rotina para que se adicione uma fração para o fim de uma string;
+Rotina para que se adicione uma fração para o final de uma string;
+\anexe
+Rotina para que se anexe uma fração em uma string;
+Rotina para que se anexe uma fração para o fim de uma string;
+Rotina para que se anexe uma fração para o final de uma string;
+\coloque
+Rotina para que se coloque uma fração para o fim de uma string;
+Rotina para que se coloque uma fração para o final de uma string;
+\ponha
+Rotina para que se ponha uma fração para o fim de uma string;
+Rotina para que se ponha uma fração para o final de uma string;
+\posponha
+Rotina para que se posponha uma fração para o fim de uma string;
+Rotina para que se posponha uma fração para o final de uma string;
+\insira
+Rotina para que se insira uma fração para o fim de uma string;
+Rotina para que se insira uma fração para o final de uma string;
+\inclua
+Rotina para que se inclua uma fração em uma string;
+Rotina para que se inclua uma fração para o fim de uma string;
+Rotina para que se inclua uma fração para o final de uma string;
+\acrescente
+Rotina para que se acrescente uma fração para uma string:
+  Converta a fração para uma segunda string.
+  Acrescente a segunda string para a string.
+  
+\adicione
+Rotina para que se adicione um número para o fim de uma string;
+Rotina para que se adicione um número para o final de uma string;
+\anexe
+Rotina para que se anexe um número no fim de uma string;
+Rotina para que se anexe um número no final de uma string;
+\coloque
+Rotina para que se coloque um número no fim de uma string;
+Rotina para que se coloque um número no final de uma string;
+\ponha
+Rotina para que se ponha um número no fim de uma string;
+Rotina para que se ponha um número no final de uma string;
+\posponha
+Rotina para que se posponha um número para uma string;
+\insira
+Rotina para que se insira um número no fim de uma string;
+Rotina para que se insira um número no final de uma string;
+\inclua
+Rotina para que se inclua um número no fim de uma string;
+Rotina para que se inclua um número no final de uma string;
+\acrescente
+Rotina para que se acrescente um número no fim de uma string;
+Rotina para que se acrescente um número no final de uma string;
+Rotina para que se acrescente um número para uma string:
+  Converta o número para uma segunda string.
+  Acrescente a segunda string para a string.
+
+\acrescente
+\adicione
+\anexe
+\coloque
+\insira
+\inclua
+\posponha
+Rotina para que se acrescente um ponteiro para uma string:
+  Converta o ponteiro para uma segunda string.
+  Acrescente a segunda string para a string.
+
+\acrescente
+\adicione
+\anexe
+\coloque
+\insira
+\inclua
+\posponha
+Rotina para que se acrescente um texto hexadecimal para um segundo texto hexadecimal;
+Rotina para que se acrescente uma string para uma segunda string:
+  Se a string estiver em branco, retorne.
+  Atribua a quantidade de caracteres desta string para uma quantidade de caracteres denominada quantidade de caracteres agrupados.
+  Atribua a quantidade de caracteres desta segunda string para uma quantidade de caracteres denominada quantidade de caracteres armazenados.
+  Adicione a quantidade de caracteres armazenados para a quantidade de caracteres agrupados.
+  Reaponte o caractere inicial desta segunda string usando a quantidade de caracteres agrupados.
+  Atribua o caractere inicial desta segunda string mais a quantidade de caracteres armazenados para um ponteiro.
+  Copie bytes desde o caractere inicial desta string para o ponteiro pela quantidade de caracteres desta string.
+  Atribua o caractere inicial desta segunda string mais a quantidade de caracteres agrupados menos 1 ao caractere final desta segunda string.
+
+\acrescente
+\adicione
+\anexe
+\coloque
+\insira
+\inclua
+\posponha
+Rotina para que se acrescente uma string para uma segunda string (para transparência nos emails):
+  Se a string estiver em branco, retorne.
+  Lance um percorredor sobre a string.
+  Itere.
+    Mova o percorredor (usando diretrizes de arquivos de texto).
+    Se o segmento inicial deste percorredor estiver em branco, retorne.
+    Se o segmento inicial deste percorredor começa com ".", acrescente "." para a segunda string.
+    Acrescente o segmento inicial deste percorredor para a segunda string.
+  Reitere.
+
+\acrescente
+\adicione
+\anexe
+\coloque
+\insira
+\inclua
+\posponha
+Rotina para que se acrescente uma string para uma segunda string usando uma contagem:
+  Preserve a contagem.
+  Itere.
+    Se a contagem for menor do que 1, retorne.
+    Acrescente a string para a segunda string.
+    Subtraia 1 desde a contagem.
+  Reitere.
+
+\acrescente
+\adicione
+\anexe
+\coloque
+\insira
+\inclua
+\posponha
+Rotina para que se acrescente um temporizador para uma string:
+  Converta o temporizador para uma segunda string.
+  Acrescente a segunda string para a string.
+
+Rotina para que se adicione zeros no final de uma string até chegar em um número;
+Rotina para que se insira zeros no final de uma string até chegar em um número;
+Rotina para que se posponha zeros para uma string até alcançar um número;
+Rotina para que se acrescente zeros para uma string até atingir um número;
+Rotina para que se acrescente zeros para uma string até chegar em um número:
+  Itere.
+    Se a quantidade de caracteres desta string for maior do que ou igual ao número, retorne.
+    Acrescente "0" para a string.
+  Reitere.
