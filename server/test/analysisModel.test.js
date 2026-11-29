@@ -1966,6 +1966,50 @@ test('prefers matching trailing routine-name suffixes for scalar calls', () => {
   }
 });
 
+test('filters scalar literal overloads by type before candidate evaluation', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Uma unidade numérica é um número.',
+    'Um quadrado são 1440 unidades numéricas.',
+    'Uma caixa é uma estrutura.',
+    'Rotina para que se pinte um byte: Retorne.',
+    'Rotina para que se pinte uma caixa: Retorne.',
+    'Rotina para que se pinte um número: Retorne.',
+    'Rotina para que se pinte um quadrado: Retorne.',
+    'Rotina para que se pinte uns quadrados: Retorne.',
+    'Rotina para que se pinte uns quadrados na diagonal: Retorne.',
+    'Rotina para que se teste:',
+    '  Pinte 1 quadrado.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const call = optimized.routines[6].calls[0];
+  const optimizedCall =
+    optimizedMetrics.routineResolutionProfile.slowestCalls[0];
+  const completeCall =
+    completeMetrics.routineResolutionProfile.slowestCalls[0];
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(call.target.parameters[0].grammaticalNumber, 'plural');
+  assert.equal(call.target.parameters[0].type.normalizedName, 'quadrados');
+  assert.equal(optimizedCall.candidatesExamined, 1);
+  assert.ok(optimizedCall.candidatesRejectedByTypeCompatibility >= 4);
+  assert.equal(completeCall.candidatesExamined, 6);
+});
+
 test('falls back when a matching trailing routine-name suffix has incompatible arguments', () => {
   const source = [
     'Um número é um byte.',
@@ -1989,7 +2033,7 @@ test('falls back when a matching trailing routine-name suffix has incompatible a
 
   assert.equal(call.target.trailingNameSuffix, undefined);
   assert.equal(call.target.parameters[0].type.normalizedName, 'quadrados');
-  assert.equal(profile.candidatesExamined, 2);
+  assert.equal(profile.candidatesExamined, 1);
 });
 
 test('uses literal types to skip incompatible single-parameter overloads', () => {

@@ -6452,6 +6452,8 @@ function resolveRoutineCallCore(
         source,
         statementRange,
         nameMatch,
+        caller,
+        globalVariables,
         symbols
       )) {
         return true;
@@ -6898,7 +6900,7 @@ function resolveRoutineCallCore(
     const separatorDistance = separatorMatch?.distance ?? 0;
 
     const distances: number[] = [];
-    const exactVariableArgumentTypes: (TypeReference | undefined)[] =
+    const exactArgumentTypes: (TypeReference | undefined)[] =
       new Array<TypeReference | undefined>(argumentsList.length).fill(undefined);
     const fieldAccesses: RoutineFieldAccess[] = [];
     const variableAccesses: RoutineVariableAccess[] = [];
@@ -7046,20 +7048,24 @@ function resolveRoutineCallCore(
         argumentsList.length === parameters.length &&
         argumentType &&
         !localVariable &&
-        !scalarArgumentType &&
         !typeOperatorArgument &&
         !typeCast &&
         !expressionType &&
-        !hasImplicitDefiniteArticle &&
-        !implicitDefiniteArticle &&
-        isSimpleDefiniteArticleRoutineVariableArgument(
-          source,
-          argumentsList[index],
-          caller,
-          globalVariables
+        (
+          scalarArgumentType ||
+          (
+            !hasImplicitDefiniteArticle &&
+            !implicitDefiniteArticle &&
+            isSimpleDefiniteArticleRoutineVariableArgument(
+              source,
+              argumentsList[index],
+              caller,
+              globalVariables
+            )
+          )
         )
       ) {
-        exactVariableArgumentTypes[index] = argumentType;
+        exactArgumentTypes[index] = argumentType;
       }
       distances.push(compatibleDistance);
     }
@@ -7127,12 +7133,12 @@ function resolveRoutineCallCore(
       if (
         !routine.returnParameter &&
         distances.every(distance => distance === 0) &&
-        exactVariableArgumentTypes.every(
+        exactArgumentTypes.every(
           (type): type is TypeReference => type !== undefined
         ) &&
         separatorDistance === 0 &&
         matchingCalls.length === 1 &&
-        canStopRoutineCandidateSearchAfterExactVariableMatch(
+        canStopRoutineCandidateSearchAfterExactTypeMatch(
           source,
           statementRange,
           candidateMatches,
@@ -7140,7 +7146,7 @@ function resolveRoutineCallCore(
           nameMatch,
           argumentEnd,
           argumentsList,
-          exactVariableArgumentTypes,
+          exactArgumentTypes,
           symbols
         )
       ) {
@@ -8571,11 +8577,10 @@ function isIncompatibleSingleLiteralRoutineCandidate(
   source: string,
   statementRange: SourceRange,
   nameMatch: RoutineNameMatch,
+  caller: RoutineDeclaration,
+  globalVariables: GlobalVariableSymbolTable,
   symbols: TypeSymbolTable
 ): boolean {
-  if (nameMatch.parameters.length !== 1) {
-    return false;
-  }
   const qualifier = findTrailingParentheticalQualifier(
     source,
     nameMatch.nameEnd,
@@ -8588,6 +8593,38 @@ function isIncompatibleSingleLiteralRoutineCandidate(
     nameMatch.trailingNameSuffix
   );
   const argument = trimRange(source, nameMatch.nameEnd, argumentEnd);
+  const scalarLiteralType = resolveScalarLiteralType(
+    source,
+    argument,
+    symbols
+  );
+  if (scalarLiteralType) {
+    if (
+      nameMatch.trailingNameSuffix &&
+      !nameMatch.trailingNameSuffixMatchLength
+    ) {
+      return true;
+    }
+    if (nameMatch.parameters.length !== 1) {
+      return true;
+    }
+    const parameter = nameMatch.parameters[0];
+    return getRoutineArgumentTypeDistance(
+      scalarLiteralType,
+      parameter.type.name,
+      symbols
+    ) === undefined || !matchesScalarRoutineArgumentNumber(
+      source,
+      argument,
+      parameter,
+      caller,
+      globalVariables,
+      symbols
+    );
+  }
+  if (nameMatch.parameters.length !== 1) {
+    return false;
+  }
   return isIncompatibleLiteralRoutineArgument(
     source,
     argument,
@@ -8721,7 +8758,7 @@ function isSimpleDefiniteArticleRoutineVariableArgument(
   );
 }
 
-function canStopRoutineCandidateSearchAfterExactVariableMatch(
+function canStopRoutineCandidateSearchAfterExactTypeMatch(
   source: string,
   statementRange: SourceRange,
   candidates: RoutineNameMatch[],
