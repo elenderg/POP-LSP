@@ -1,5 +1,5 @@
-Estamos tendo ganhos reais.
-Mas eu notei algo curioso e que pode ser mais uma otimização que irá reduzir ainda mais o número de candidatos.
+Nos últimos commits, tivemoso ganhos reais de desempenho.
+Mas eu notei algo curioso e que pode ser mais uma otimização que irá reduzir ainda mais o número de candidatos possíveis para a resolução de rotinas.
 
 No statement `Escolha aleatoriamente a saturação desta cor entre a saturação desta segunda cor e a saturação desta terceira cor`
 o relatório indicou como possíveis candidatos as rotinas a seguir

@@ -1,0 +1,1003 @@
+Rotina para que se escolha aleatoriamente uma orientação:
+  Escolha aleatoriamente a orientação entre 0 e 3839.
+  Atribua a orientação à orientação deste contexto.
+
+Rotina para que se mova um vértice uns twips para a esquerda;
+Rotina para que se mova um vértice para a esquerda uns twips:
+  Mova o vértice usando - os twips e 0.
+
+Rotina para que se mova um vértice para a direita uns twips;
+Rotina para que se mova um vértice uns twips para a direita:
+  Mova o vértice usando os twips e 0.
+
+Rotina para que se mova um vértice para uma localização:
+  Se o vértice for inexistente, retorne.
+  Atribua a localização à localização deste vértice.
+
+Rotina para que se mova um vértice para cima uns twips:
+  Mova o vértice usando 0 e - os twips.
+
+Rotina para que se ande uns twips;
+Rotina para que se mova uns twips:
+  \Aguarde pelo delay. ***
+  Atribua a localização deste contexto à localização inicial duma linha reta.
+  Atribua a localização deste contexto à localização final desta linha reta.
+  Obtenha um deslocamento vertical e um deslocamento horizontal usando a orientação deste contexto.
+  Adicione o deslocamento horizontal vezes os twips dividido por 10000 para a coordenada X desta localização final desta linha reta.
+  Adicione o deslocamento vertical vezes os twips dividido por 10000 para a coordenada Y desta localização final desta linha reta.
+  Atribua a localização final desta linha reta à localização deste contexto.
+
+Rotina para que se ande uns twips para baixo;
+Rotina para que se ande para baixo uns twips;
+Rotina para que se mova uns twips para baixo;
+Rotina para que se mova para baixo uns twips:
+  Adicione os twips para a coordenada Y desta localização deste contexto.
+
+Rotina para que se ande uns twips para a esquerda;
+Rotina para que se ande para a esquerda uns twips;
+Rotina para que se mova uns twips para a esquerda;
+Rotina para que se mova para a esquerda uns twips:
+  Subtraia os twips desde a coordenada X desta localização deste contexto.
+
+Rotina para que se ande uns twips para a direita;
+Rotina para que se ande para a direita uns twips;
+Rotina para que se mova uns twips para a direita;
+Rotina para que se mova para a direita uns twips:
+  Adicione os twips para a coordenada X desta localização deste contexto.
+
+Rotina para que se ande uns twips para cima;
+Rotina para que se ande para cima uns twips;
+Rotina para que se mova uns twips para cima;
+Rotina para que se mova para cima uns twips:
+  Subtraia os twips desde a coordenada Y desta localização deste contexto.
+
+Rotina para que se mova um vértice para baixo uns twips:
+  Mova o vértice usando 0 e os twips.
+
+Rotina para que se mova um vértice usando um par de números:
+  Mova o vértice usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova um vértice usando uns x-twips e uns y-twips:
+  Se o vértice for inexistente, retorne.
+  Adicione o x-twips para a ordenada X deste vértice.
+  Adicione o y-twips para a ordenada Y deste vértice.
+
+Rotina para que se mova uma caixa de texto para baixo uns twips:
+  Mova a caixa de texto usando 0 e os twips.
+
+Rotina para que se mova uma caixa de texto usando um par de números:
+  Mova a caixa de texto usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova uma caixa de texto usando uns x-twips e uns y-twips:
+  Se a caixa de texto for inexistente, retorne.
+  Mova a caixa desta caixa de texto usando o x-twips e o y-twips.
+
+Rotina para que se mova uma caixa de texto uns twips para a esquerda;
+Rotina para que se mova uma caixa de texto para a esquerda uns twips:
+  Mova a caixa de texto usando - os twips e 0.
+
+Rotina para que se mova uma caixa de texto para a direita uns twips;
+Rotina para que se mova uma caixa de texto uns twips para a direita:
+  Mova a caixa de texto usando os twips e 0.
+
+Rotina para que se mova uma caixa de texto para uma localização:
+  Se a caixa de texto for inexistente, retorne.
+  Calcule um valor da diferença entre a localização e o canto superior esquerdo desta caixa de texto.
+  Mova a caixa de texto usando o valor da diferença.
+
+Rotina para que se mova uma caixa de texto para cima uns twips:
+  Mova a caixa de texto usando 0 e - os twips.
+
+Rotina para que se mova para a direita uns twips e para baixo uns outros twips;
+Rotina para que se mova uns twips para a direita e uns outros twips para baixo:
+  Mova a localização deste contexto para a direita os twips.
+  Mova a localização deste contexto para baixo os outros twips.
+
+Rotina para que se mova para a direita uns twips e para cima uns outros twips;
+Rotina para que se mova uns twips para a direita e uns outros twips para cima:
+  Mova a localização deste contexto para a direita os twips.
+  Mova a localização deste contexto para cima os outros twips.
+
+Rotina para que se mova para uma localização:
+  Atribua a localização à localização deste contexto.
+
+Rotina para que se mova uma localização aproximadamente uns twips em algum direction:
+  Escolha aleatoriamente uma segunda localização dentre os twips em a localização.
+  Atribua a segunda localização à localização.
+
+Rotina para que se mova uma localização para uma segunda localização:
+  Atribua a segunda localização à localização.
+
+Rotina para que se mova uma localização usando um par de números:
+  Mova a localização usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova uma localização usando uns x-twips e uns y-twips:
+  Adicione o x-twips para a coordenada X desta localização.
+  Adicione o y-twips para a coordenada Y desta localização.
+
+Rotina para que se mova uma localização uns twips para baixo;
+Rotina para que se mova uma localização para baixo uns twips:
+  Mova a localização usando 0 e os twips.
+
+Rotina para que se mova uma localização uns twips para a esquerda;
+Rotina para que se mova uma localização para a esquerda uns twips:
+  Mova a localização usando - os twips e 0.
+
+Rotina para que se mova uma localização para a direita uns twips;
+Rotina para que se mova uma localização uns twips para a direita:
+  Mova a localização usando os twips e 0.
+
+Rotina para que se mova uma localização uns twips para a direita e uns outros twips para baixo:
+  Adicione os twips para a coordenada X desta localização.
+  Adicione os outros twips para a coordenada Y desta localização.
+
+Rotina para que se mova uma localização uns twips para cima;
+Rotina para que se mova uma localização para cima uns twips:
+  Mova a localização usando 0 e - os twips.
+
+Rotina para que se mova um polígono para baixo uns twips:
+  Mova o polígono usando 0 e os twips.
+
+Rotina para que se mova um polígono usando um par de números:
+  Mova o polígono usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova um polígono usando uns x-twips e uns y-twips:
+  Se o polígono for inexistente, retorne.
+  Itere.
+    Obtenha um vértice desde os vértices deste polígono.
+    Se o vértice for inexistente, retorne.
+    Mova o vértice usando o x-twips e o y-twips.
+  Reitere.
+
+Rotina para que se mova um polígono uns twips para a esquerda;
+Rotina para que se mova um polígono para a esquerda uns twips:
+  Mova o polígono usando - os twips e 0.
+
+Rotina para que se mova um polígono para a esquerda uns twips e para baixo uns outros twips:
+  Mova o polígono para a esquerda os twips.
+  Mova o polígono para baixo os outros twips.
+
+Rotina para que se mova um polígono para a esquerda uns twips e para cima uns outros twips:
+  Mova o polígono para a esquerda os twips.
+  Mova o polígono para cima os outros twips.
+
+Rotina para que se mova um polígono para a direita uns twips:
+  Mova o polígono usando os twips e 0.
+
+Rotina para que se mova um polígono para a direita uns twips e para baixo uns outros twips:
+  Mova o polígono para a direita os twips.
+  Mova o polígono para baixo os outros twips.
+
+Rotina para que se mova um polígono para a direita uns twips e para cima uns outros twips:
+  Mova o polígono para a direita os twips.
+  Mova o polígono para cima os outros twips.
+
+Rotina para que se mova um polígono para uma localização:
+  Se o polígono for inexistente, retorne.
+  Calcule um valor da diferença entre a localização e o canto superior esquerdo desta caixa deste polígono.
+  Mova o polígono usando o valor da diferença.
+
+Rotina para que se mova um polígono para cima uns twips:
+  Mova o polígono usando 0 e - os twips.
+
+Rotina para que se mova para a esquerda uns twips e para baixo uns outros twips;
+Rotina para que se mova uns twips para a esquerda e para baixo uns outros twips;
+Rotina para que se mova para a esquerda uns twips e uns outros twips para baixo;
+Rotina para que se mova uns twips para a esquerda e uns outros twips para baixo:
+  Mova a localização deste contexto para a esquerda os twips.
+  Mova a localização deste contexto para baixo os outros twips.
+
+Rotina para que se mova para a esquerda uns twips e para cima uns outros twips;
+Rotina para que se mova uns twips para a esquerda e para cima uns outros twips;
+Rotina para que se mova para a esquerda uns twips e uns outros twips para cima;
+Rotina para que se mova uns twips para a esquerda e uns outros twips para cima:
+  Mova a localização deste contexto para a esquerda os twips.
+  Mova a localização deste contexto para cima os outros twips.
+
+Rotina para que se mova uma linha reta para baixo uns twips:
+  Mova a linha reta usando 0 e os twips.
+
+Rotina para que se mova uma linha reta usando um par de números:
+  Mova a linha reta usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova uma linha reta usando uns x-twips e uns y-twips:
+  Adicione o x-twips para a coordenada X desta localização inicial desta linha reta.
+  Adicione o y-twips para a coordenada Y desta localização inicial desta linha reta.
+  Adicione o x-twips para a coordenada X desta localização final desta linha reta.
+  Adicione o y-twips para a coordenada Y desta localização final desta linha reta.
+
+Rotina para que se mova uma linha reta para a esquerda uns twips:
+  Mova a linha reta usando - os twips e 0.
+
+Rotina para que se mova uma linha reta para uma localização:
+  Calcule um valor da diferença entre a localização e a localização inicial desta linha reta.
+  Mova a linha reta usando o valor da diferença.
+
+Rotina para que se mova uma linha reta uns twips para a direita;
+Rotina para que se mova uma linha reta para a direita uns twips:
+  Mova a linha reta usando os twips e 0.
+
+Rotina para que se mova uma linha reta para cima uns twips:
+  Mova a linha reta usando 0 e - os twips.
+
+Rotina para que se mova para o centro;
+Rotina para que se comece no centro:
+  Atribua o centro desta caixa deste contexto à localização deste contexto.
+
+Rotina para que se mova para o meio de uma caixa;
+Rotina para que se comece no meio de uma caixa;
+Rotina para que se mova para o centro de uma caixa;
+Rotina para que se comece no centro de uma caixa:
+  Atribua o centro desta caixa à localização deste contexto.
+
+Rotina para que se mova uma elipse para baixo uns twips:
+  Mova a elipse usando 0 e os twips.
+
+Rotina para que se mova uma elipse usando um par de números:
+  Mova a elipse usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova uma elipse usando uns x-twips e uns y-twips:
+  Mova a caixa desta elipse usando o x-twips e o y-twips.
+
+Rotina para que se mova uma elipse para a esquerda uns twips:
+  Mova a elipse usando - os twips e 0.
+
+Rotina para que se mova uma elipse para a direita uns twips:
+  Mova a elipse usando os twips e 0.
+
+Rotina para que se mova uma elipse para uma localização:
+  Calcule um valor da diferença entre a localização e o canto superior esquerdo desta elipse.
+  Mova a elipse usando o valor da diferença.
+
+Rotina para que se mova uma elipse para cima uns twips:
+  Mova a elipse usando 0 e - os twips.
+
+Rotina para que se mova uma caixa usando uns x-twips e uns y-twips:
+  Adicione o x-twips para a coordenada X1 desta caixa.
+  Adicione o y-twips para a coordenada Y1 desta caixa.
+  Adicione o x-twips para a coordenada X2 desta caixa.
+  Adicione o y-twips para a coordenada Y2 desta caixa.
+
+Rotina para que se mova uma caixa para a esquerda para uma coordenada:
+  Mova a caixa para a esquerda a coordenada X1 desta caixa menos a coordenada.
+
+Rotina para que se mova uma caixa para o lado esquerdo de uma segunda caixa;
+Rotina para que se mova uma caixa para a esquerda de uma segunda caixa:
+  Mova a caixa para a esquerda a coordenada X1 desta caixa menos a coordenada X1 desta segunda caixa.
+
+Rotina para que se mova uma caixa uns twips para a esquerda;
+Rotina para que se mova uma caixa para a esquerda uns twips:
+  Mova a caixa usando - os twips e 0.
+
+Rotina para que se mova uma caixa para o lado direito de uma segunda caixa:
+  Mova a caixa para a direita a coordenada X2 desta segunda caixa menos a coordenada X2 desta caixa.
+
+Rotina para que se mova uma caixa uns twip para direita;
+Rotina para que se mova uma caixa uns twip para a direita;
+Rotina para que se mova uma caixa para a direita uns twips:
+  Mova a caixa usando os twips e 0.
+
+Rotina para que se mova uma caixa para uma localização:
+  Calcule um valor da diferença entre a localização e o canto superior esquerdo desta caixa.
+  Mova a caixa usando o valor da diferença.
+
+Rotina para que se mova uma caixa para o canto superior esquerdo de uma segunda caixa:
+  Mova a caixa para o canto superior esquerdo desta segunda caixa.
+
+Rotina para que se mova uma caixa para o topo de uma segunda caixa:
+  Mova a caixa para cima a coordenada Y1 desta caixa menos a coordenada Y1 desta segunda caixa.
+
+Rotina para que se mova uma caixa uns twips para cima;
+Rotina para que se mova uma caixa para cima uns twips:
+  Mova a caixa usando 0 e - os twips.
+
+Rotina para que se ande uns twips para trás:
+  Dê meia volta.
+  Mova os twips.
+  Dê meia volta.
+
+Rotina para que se mova uma caixa para a base de uma segunda caixa:
+  Mova a caixa para baixo a coordenada Y2 desta segunda caixa menos a coordenada Y2 desta caixa.
+
+Rotina para que se mova uma caixa perto do lado esquerdo de uma segunda caixa;
+Rotina para que se mova uma caixa perto da esquerda de uma segunda caixa:
+  Mova a caixa para a esquerda dessa segunda caixa.
+  Escolha aleatoriamente uma quantidade de caracteres entre 0 e a largura desta caixa vezes 3/4. \ testar
+  Mova a caixa para a direita a quantidade de caracteres.
+
+Rotina para que se mova uma caixa uns twips para baixo;
+Rotina para que se mova uma caixa para baixo uns twips:
+  Mova a caixa usando 0 e os twips.
+
+Rotina para que se mova uma caixa usando um par de números:
+  Mova a caixa usando o número X deste par de números e o número Y deste par de números.
+
+Rotina para que se mova uma caixa usando um par de números racionais e uma localização;
+Rotina para que se mova uma caixa usando uma par de números fracionários e uma localização:
+  Calcule um valor da diferença entre o canto superior esquerdo desta caixa e a localização.
+  Atribua o valor da diferença para uma segunda valor da diferença.
+  Redimensione proporcionalmente a segunda valor da diferença usando o par de números fracionários.
+  Subtraia o valor da diferença desde a segunda valor da diferença.
+  Mova a caixa usando a segunda valor da diferença.
+
+Rotina para que se inverta horizontalmente um polígono:
+  Se o polígono for inexistente, retorne.
+  Atribua a caixa deste polígono para uma caixa.
+  Itere.
+    Obtenha um vértice desde os vértices deste polígono.
+    Se o vértice for inexistente, retorne.
+    Subtraia a coordenada X1 desta caixa desde a ordenada X deste vértice.
+    Atribua a coordenada X2 desta caixa menos a ordenada X deste vértice à ordenada X deste vértice.
+  Reitere.
+
+[OPERAÇÕES COM PDF]
+
+\Rotina para que se transcreva a borda do pdf usando uma cor:
+\  Se a cor for a cor da borda atual deste pdf state, retorne.
+\  Transcreva a cor sem passar pra próxima linha.
+\  Transcreva " RG".
+\  Atribua a cor à cor da borda atual deste pdf state.
+
+\Rotina para que se transcreva o preenchimento do pdf usando uma cor:
+\  Se a cor for a cor de preenchimento atual deste pdf state, retorne.
+\  Transcreva a cor sem passar pra próxima linha.
+\  Transcreva " rg".
+\  Atribua a cor à cor de preenchimento atual deste pdf state.
+
+Rotina para que se atribua umas larguras de fonte para um trecho:
+  \ usado na conversão de pdf
+  Limpe o trecho.
+  Se a larguras de fonte forem inexistente, retorne.
+  Atribua o data destas larguras de fonte para um endereço numérico.
+  Atribua 0 para um contador.
+  Itere.
+    Se o contador for maior do que a contagem destas larguras de fonte, pare.
+    Adicione 1 para o contador.
+    Acrescente o conteúdo deste endereço numérico seguido de " " para o trecho.
+    Adicione 1 para uma contagem.
+    Se a contagem for uniformemente divisível por 16, 
+      Acrescente o texto CRLF para o trecho.
+    Adicione a magnitude dum número para o endereço numérico.
+  Reitere.
+
+Rotina para que se transcreva uma localização sem passar pra próxima linha:
+  Transcreva a coordenada X desta localização sem passar pra próxima linha.
+  Transcreva a altura atual deste pdf state menos a coordenada Y desta localização sem passar pra próxima linha.
+
+Rotina para que se transcreva uma string:
+  Acrescente a string para os conteúdos atuais deste pdf state.
+
+Rotina para que se transcreva uma string sem passar pra próxima linha:
+  Acrescente a string para os conteúdos atuais deste pdf state sem passar pra próxima linha.
+
+Rotina para que se transcreva o borda do pdf usando uma cor:
+  Se a cor for a cor da borda atual deste pdf state, retorne.
+  Transcreva a cor sem passar pra próxima linha.
+  Transcreva " RG".
+  Atribua a cor à cor da borda atual deste pdf state.
+
+Rotina para que se transcreva o preenchimento do pdf usando uma cor:
+  Se a cor for a cor de preenchimento atual deste pdf state, retorne.
+  Transcreva a cor sem passar pra próxima linha.
+  Transcreva " rg".
+  Atribua a cor à cor de preenchimento atual deste pdf state.
+
+Rotina para que se transcreva setcolor usando uma cor denominada cor da borda e uma cor denominada cor de preenchimento:
+  Se a cor de preenchimento não estiver clear,
+    Transcreva o preenchimento do pdf usando a cor de preenchimento.
+  Se a cor da borda não estiver clear,
+    Transcreva o borda do pdf usando a cor da borda.
+
+Rotina para que se include uma fonte no current pdf:
+  Encontre um objeto pdf usando o nome desta fonte e a catálogo de fontes deste pdf state.
+  Se o objeto pdf não for inexistente, retorne.
+  Crie uma definição da fonte usando a fonte.
+  Converta a definição da fonte para pdf em units.
+  \ stream
+  Atribua a actual data dessa fonte para um trecho.
+  Converta o trecho para uma cifra hexadecimal.
+  Adicione um stream objeto pdf denominado stream usando "font stream".
+  Acrescente o número deste stream seguido de " 0 obj" para o stream.
+  Acrescente "<<" para o stream sem passar pra próxima linha.
+  Acrescente "/Filter /ASCIIHexDecode" para o stream sem passar pra próxima linha.
+  Acrescente " /Length " junto com a quantidade de caracteres deste cifra hexadecimal para o stream sem passar pra próxima linha.
+  Acrescente " /Length1 " junto com a quantidade de caracteres deste trecho para o stream sem passar pra próxima linha.
+  Acrescente ">>" para o stream.
+  Acrescente "stream" para o stream.
+  Acrescente a cifra hexadecimal para o stream.
+  Acrescente "endstream" para o stream.
+  Acrescente "endobj" para o stream.
+  \ descriptor
+  Adicione um descriptor objeto pdf denominado descriptor usando "fonte descriptor".
+  Atribua "F" junto com o número deste descriptor para um nome da fonte.
+  Atribua o nome desta fonte para um nome base da fonte.
+  Replace o caractere de espaço com o underline no nome base da fonte.
+  Acrescente o número deste descriptor seguido de " 0 obj" para o descriptor.
+  Acrescente "<<" para o descriptor.
+  Acrescente "/Type /FontDescriptor" para o descriptor.
+  Acrescente "/FontName /" junto com o nome base da fonte para o descriptor.
+  Acrescente "/FontFile2 " junto com o número deste stream seguido de " 0 R" para o descriptor.
+  Acrescente "/Flags " junto com o valor de configuração desta definição da fonte para o descriptor.
+  Acrescente "/FontBBox [" junto com a caixa de fonte desta definição da fonte seguido de "]" para o descriptor.
+  Acrescente "/Ascent " junto com o valor da ascensão desta definição da fonte para o descriptor.
+  Acrescente "/Descent " junto com o valor da descensão desta definição da fonte para o descriptor.
+  Acrescente "/CapHeight " junto com o valor da altura desta definição da fonte para o descriptor.
+  Acrescente "/ItalicAngle " junto com o valor do ângulo itálico desta definição da fonte para o descriptor.
+  Acrescente "/StemV " junto com o valor da largura vertical desta definição da fonte para o descriptor.
+  Acrescente ">>" para o descriptor.
+  Acrescente "endobj" para o descriptor.
+  \ definition
+  Adicione um definition objeto pdf denominado definition usando "fonte definition".
+  Atribua o nome da fonte ao nome da fonte desta definition.
+  Acrescente o número desta definition seguido de " 0 obj" para a definition.
+  Acrescente "<<" para a definition.
+  Acrescente "/Type /Font" para a definition.
+  Acrescente "/Subtype /TrueType" para a definition.
+  Acrescente "/Name /" junto com o nome da fonte para a definition.
+  Acrescente "/BaseFont /" junto com o nome base da fonte para a definition.
+  Acrescente "/Encoding /WinAnsiEncoding" para a definition.
+  Acrescente "/FontDescriptor " junto com o número deste descriptor seguido de " 0 R" para a definition.
+  Acrescente "/FirstChar 0" para a definition.
+  Acrescente "/LastChar 255" para a definition.
+  Atribua as larguras de fonte desta definição da fonte para um segundo trecho.
+  Acrescente "/Widths [" para a definition.
+  Acrescente o segundo trecho seguido de "]" para a definition.
+  Acrescente ">>" para a definition.
+  Acrescente "endobj" para a definition.
+  Atribua a definição da fonte à definição da fonte desta definition.
+  Catalogue a definition usando o nome desta fonte e a catálogo de fontes deste pdf state.
+
+Rotina para que se include uma fonte em um objeto pdf:
+  Se o objeto pdf for inexistente, retorne.
+  Encontre uma fonte objeto pdf usando o nome desta fonte e a catálogo de fontes deste pdf state.
+  Se a fonte objeto pdf for inexistente, retorne.
+  Atribua "/" junto com o nome da fonte deste fonte objeto pdf seguido de " " junto com o número deste fonte objeto pdf seguido de " 0 R" para uma string.
+  Encontre um conjunto de texto usando a string e os textos de fonte deste objeto pdf.
+  Se o conjunto de texto não for inexistente, retorne.
+  Crie um novo conjunto de texto usando a string.
+  Acrescente o novo conjunto de texto para os textos de fonte deste objeto pdf.
+
+Rotina para que se encontre um objeto pdf usando um categoria:
+  Esvazie o objeto pdf.
+  Itere.
+    Obtenha o objeto pdf usando os objetos deste pdf state.
+    Se o objeto pdf for inexistente, pare.
+    Se a categoria deste objeto pdf for a categoria, pare.
+  Reitere.
+
+Rotina para que se end uma folha (modo pdf - finalização do conteúdo atual):
+  Atribua os conteúdos atuais deste pdf state para um content objeto pdf.
+  Atribua os data deste content objeto pdf para um trecho.
+  Limpe os data trecho deste content objeto pdf.
+  Acrescente o número deste content objeto pdf seguido de " 0 obj" para o content objeto pdf.
+  Acrescente "<</Length " junto com a quantidade de caracteres deste trecho seguido de " >>" para o content objeto pdf.
+  Acrescente "stream" para o content objeto pdf.
+  Acrescente o trecho para os data trecho deste content objeto pdf.
+  Acrescente "endstream" para o content objeto pdf.
+  Acrescente "endobj" para o content objeto pdf.
+  Desative a sinalizador de páginas deste pdf state.
+
+Rotina para que se end uma folha (modo pdf - finalização da página atual - fontes):
+  Atribua a página atual deste pdf state para um objeto pdf denominado página.
+  Se os textos de fonte desta página estiverem vazias, retorne.
+  Acrescente "/Font <<" para a página sem passar pra próxima linha.
+  Itere.
+    Obtenha um conjunto de texto desde as textos de fonte desta página.
+    Se o conjunto de texto for inexistente, pare.
+    Se um sinalizador estiver ativo, 
+      Acrescente " " para a página sem passar pra próxima linha.
+    Acrescente a string deste conjunto de texto para a página sem passar pra próxima linha.
+    Ative o sinalizador.
+  Reitere.
+  Acrescente ">>" para a página.
+
+Rotina para que se end uma folha (modo pdf - finalização da página atual - recursos):
+  Atribua a página atual deste pdf state para um objeto pdf denominado página.
+  Se as textos de imagem desta página estiverem vazias, retorne.
+  Acrescente "/XObject <<" para a página sem passar pra próxima linha.
+  Itere.
+    Obtenha um conjunto de texto desde as textos de imagem desta página.
+    Se o conjunto de texto for inexistente, pare.
+    Se um sinalizador estiver ativo, 
+      Acrescente " " para a página sem passar pra próxima linha.
+    Acrescente a string deste conjunto de texto para a página sem passar pra próxima linha.
+    Ative o sinalizador.
+  Reitere.
+  Acrescente ">>" para a página.
+
+Rotina para que se end uma folha (modo pdf - finalização da página atual):
+  Atribua a página atual deste pdf state para um objeto pdf denominado página.
+  Acrescente "/Resources" para a página.
+  Acrescente "<<" para a página.
+  Acrescente "/ProcSet [/PDF /Text /ImageC]" para a página.
+  End a folha (modo pdf - finalização da página atual - fontes).
+  End a folha (modo pdf - finalização da página atual - recursos).
+  Acrescente ">>" para a página. \ end resources
+  Acrescente ">>" para a página. \ end página
+  Acrescente "endobj" para a página.
+
+Rotina para que se end uma folha (modo pdf):
+  End a folha (modo pdf - finalização da página atual).
+  End a folha (modo pdf - finalização do conteúdo atual).
+
+Rotina para que se acabe a impressão;
+Rotina para que se conclua a impressão;
+Rotina para que se finalize a impressão;
+Rotina para que se termine a impressão;
+Rotina para que se acabe de imprimir:
+  Se o sinalizador de documentos deste pdf state estiver ativo,
+    Acabe de imprimir (modo pdf);
+    Retorne.
+  Processe "gdi32.dll" "EndDoc" com
+  \ Termina um trabalho de impressão.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-enddoc
+    A área de impressão. [hdc]
+  Finalize a área de impressão.
+
+Rotina para que se acabe de imprimir (modo pdf):
+  Se o sinalizador de documentos deste pdf state não estiver ativo, retorne.
+  Acabe de imprimir o conteúdo deste endereço pdf deste pdf state.
+
+Rotina para que se acabe de imprimir um pdf:
+  Acabe de imprimir o pdf (finalização do objeto pai).
+  Acabe de imprimir o pdf (inserção de índice).
+  Acabe de imprimir o pdf (finalização do objeto raiz).
+  Limpe o pdf.
+  Acabe de imprimir o pdf (inserção de cabeçalho).
+  Acabe de imprimir o pdf (deslocamento e inserção de objetos).
+  Acabe de imprimir o pdf (inserção de tabela XREF).
+  Acabe de imprimir o pdf (inserção do trailer).
+  Acabe de imprimir o pdf (inserção de rodapé).
+  Destrua a catálogo de fontes deste pdf state.
+  Destrua os marcadores deste pdf state.
+  Destrua os objetos deste pdf state.
+  Desative o sinalizador de documentos deste pdf state.
+
+Rotina para que se acabe de imprimir um pdf (inserção de rodapé):
+  Acrescente "startxref" junto com o texto CRLF para o pdf.
+  Acrescente o deslocamento da tabela XREF deste pdf state junto com o texto CRLF para o pdf.
+  Acrescente "%%EOF" para o pdf.
+
+Rotina para que se acabe de imprimir um pdf (inserção de cabeçalho):
+  Acrescente "%PDF-1.3" junto com o texto CRLF para o pdf. \PDF file conformant to revision 3 of the specification
+  Acrescente "%âãÏÓ" junto com o texto CRLF para o pdf. \ It is a comment, so it's ignored by the PDF reader, but it serves as a warning that this document may contain non-ASCII characters 
+  Acrescente o texto CRLF para o pdf.
+
+Rotina para que se acabe de imprimir um pdf (inserção de marcadores - criação de objetos):
+  Obtenha um marcador pdf desde os marcadores deste pdf state.
+  Se o marcador pdf for inexistente, retorne.
+  Adicione um entry objeto pdf usando "outline entry".
+  Atribua a entry objeto pdf ao objeto pdf desta marcador pdf.
+  Reitere.
+
+Rotina para que se acabe de imprimir um pdf (inserção de marcadores):
+  Se os marcadores deste pdf state estiverem vazias, retorne.
+  Acabe de imprimir o pdf (inserção de marcadores - criação de objetos).
+  Itere.
+    Obtenha um marcador pdf desde os marcadores deste pdf state.
+    Se o marcador pdf for inexistente, retorne.
+    Atribua o objeto pdf desta marcador pdf para um object objeto pdf denominado object.
+    Acrescente o número deste object seguido de " 0 obj" para o object.
+    Acrescente "<<" para o object.
+    Converta o título de índice remissivo deste marcador pdf para uma string formatada.
+    Acrescente "/Title " junto com a string formatada para o object.
+    Acrescente "/Parent " junto com o número deste marcador do pdf deste pdf state seguido de " 0 R" para o object.
+    Se o próximo marcador pdf desta marcador pdf não for inexistente,
+      Acrescente "/Next " junto com o número deste objeto pdf deste próximo marcador pdf deste marcador pdf seguido de " 0 R" para o object.
+    Se o marcador pdf anterior desta marcador pdf não for inexistente,
+      Acrescente "/Prev " junto com o número deste objeto pdf deste marcador pdf anterior deste marcador pdf seguido de " 0 R" para o object.
+    Acrescente "/Dest [" junto com a destinação deste marcador pdf seguido de " 0 R /XYZ null " junto com a altura da página deste marcador pdf seguido de " null]" para o object.
+    Acrescente ">>" para o object.
+    Acrescente "endobj" para o object.
+  Reitere.
+
+Rotina para que se acabe de imprimir um pdf (inserção de índice):
+  Esvazie o marcador do pdf deste pdf state.
+  Se os marcadores deste pdf state estiverem vazios, retorne.
+  Adicione um marcador do pdf usando "outline".
+  Atribua o marcador do pdf ao marcador do pdf deste pdf state.
+  Acabe de imprimir o pdf (inserção de marcadores).
+  Acrescente o número deste marcador do pdf seguido de " 0 obj" para o marcador do pdf.
+  Acrescente "<<" para o marcador do pdf.
+  Acrescente "/Type /Outlines" para o marcador do pdf.
+  Acrescente "/First " junto com o número deste objeto pdf deste primeiro marcador pdf destes marcadores deste pdf state seguido de " 0 R" para o marcador do pdf.
+  Acrescente "/Last " junto com o número deste objeto pdf deste último marcador pdf destes marcadores deste pdf state seguido de " 0 R" para o marcador do pdf .
+  Acrescente "/Count " junto com a contagem destes marcadores deste pdf state para o marcador do pdf.
+  Acrescente ">>" para o marcador do pdf.
+  Acrescente "endobj" para o marcador do pdf.
+
+Rotina para que se acabe de imprimir um pdf (inserção do trailer):
+  Acrescente "trailer" junto com o texto CRLF para o pdf.
+  Acrescente "<<" junto com o texto CRLF para o pdf.
+  Atribua a contagem destes objetos deste pdf state mais 1 para uma contagem.
+  Acrescente "/Size " junto com a contagem junto com o texto CRLF para o pdf.
+  Acrescente "/Root " junto com o número deste objeto da raiz deste pdf state seguido de " 0 R" junto com o texto CRLF para o pdf.
+  Acrescente ">>" junto com o texto CRLF para o pdf.
+  Acrescente o texto CRLF para o pdf.
+
+Rotina para que se acabe de imprimir um pdf (inserção de tabela XREF):
+  Atribua a quantidade de caracteres deste pdf ao deslocamento da tabela XREF deste pdf state.
+  Acrescente "xref" junto com o texto CRLF para o pdf.
+  Atribua a contagem destes objetos deste pdf state mais 1 para uma contagem.
+  Acrescente "0 " junto com a contagem junto com o texto CRLF para o pdf.
+  Acrescente "0000000000 65535 f" junto com o texto CRLF para o pdf. \ generation number
+  Itere.
+    Obtenha um objeto pdf desde os objetos deste pdf state.
+    Se o objeto pdf for inexistente, pare.
+    Zero preencha o offset deste objeto pdf usando 10 e acrescente o mesmo para o pdf.
+    Acrescente " 00000 n" junto com o texto CRLF para o pdf.
+  Reitere.
+  Acrescente o texto CRLF para o pdf.
+
+Rotina para que se acabe de imprimir um pdf (finalização do objeto pai):
+  Atribua o objeto pai deste pdf state para um objeto pai.
+  Acrescente "/Kids [" para o objeto pai sem passar pra próxima linha.
+  Itere.
+    Obtenha um objeto pdf desde os objetos deste pdf state.
+    Se o objeto pdf for inexistente, pare.
+    Se a categoria deste objeto pdf não for "page", reitere.
+    Se um sinalizador estiver ativo,
+      Acrescente " " para o objeto pai sem passar pra próxima linha.
+    Acrescente o número deste objeto pdf seguido de " 0 R" para o objeto pai sem passar pra próxima linha.
+    Ative o sinalizador.
+    Adicione 1 para uma contagem.
+    Se a contagem for uniformemente divisível por 20,
+      Acrescente o texto CRLF seguido de " " para o objeto pai sem passar pra próxima linha.
+  Reitere.
+  Acrescente "]" para o objeto pai.
+  Acrescente "/Count " junto com a contagem para o objeto pai.
+  Acrescente ">>" para o objeto pai.
+  Acrescente "endobj" para o objeto pai.
+
+Rotina para que se acabe de imprimir um pdf (finalização do objeto raiz):
+  Atribua o objeto da raiz deste pdf state para um objeto da raiz.
+  Acrescente "/Pages " junto com o número deste objeto pai deste pdf state seguido de " 0 R" para o objeto da raiz.
+  Encontre um objeto pdf usando "page".
+  Acrescente "/OpenAction [" junto com o número deste objeto pdf seguido de " 0 R /XYZ null null 1]" para o objeto da raiz.
+  Acrescente "/PageMode /UseNone" para o objeto da raiz.
+  Se o marcador do pdf deste pdf state não for inexistente,
+    Acrescente "/Outlines " junto com o número deste marcador do pdf deste pdf state seguido de " 0 R" para o objeto da raiz.
+  Acrescente ">>" para o objeto da raiz.
+  Acrescente "endobj" para o objeto da raiz.
+
+Rotina para que se acabe de imprimir um pdf (deslocamento e inserção de objetos):
+  Obtenha um objeto pdf desde os objetos deste pdf state.
+  Se o objeto pdf for inexistente, pare.
+  Atribua a quantidade de caracteres deste pdf ao offset deste objeto pdf.
+  Acrescente o data trecho deste objeto pdf para o pdf.
+  Acrescente o texto CRLF para o pdf.
+  Reitere.
+
+Rotina para que se pinte uma string sob uma localização com uma cor e uma fonte (modo pdf):
+  Se a string estiver em branco, retorne.
+  Preserve a localização.
+  Include a fonte no current pdf.
+  Include a fonte na página atual deste pdf state.
+  Encontre um definition objeto pdf denominado definition usando o nome desta fonte e a catálogo de fontes deste pdf state.
+  Se o definition for inexistente, retorne. \ erro
+  Crie uma definição da fonte usando a fonte e a string.
+  Transcreva o borda do pdf usando a cor.
+  Transcreva o preenchimento do pdf usando a cor.
+  Transcreva "BT".
+  Transcreva "/" junto com o nome da fonte desta definition seguido de " " junto com a adjusted altura desta fonte seguido de " Tf".
+\ Adicione a adjusted altura desta fonte menos o valor de espaçamento desta definição da fonte para o a coordenada Y desta localização. \ Errado
+  Adicione o valor da ascensão desta definição da fonte para a coordenada Y desta localização. \ Certo. Necessário para a linha ficar em cima
+  Transcreva a localização sem passar pra próxima linha.
+  Transcreva "Td".
+  Transcreva "[" sem passar pra próxima linha.
+  Converta a definição da fonte para pdf em units.
+  Converta a string e a definição da fonte e a definição da fonte desta definition para um trecho por pdf output.
+  Transcreva o trecho sem passar pra próxima linha.
+  Transcreva "]" sem passar pra próxima linha.
+  Transcreva " TJ".
+  Transcreva "ET".
+  Destrua a definição da fonte.
+
+Rotina para que se pinte uma string sob uma localização com uma cor e uma fonte:
+  Se a sinalizador de páginas deste pdf state estiver ativo,
+    Pinte a string sob a localização com a cor e a fonte (modo pdf);
+    Retorne.
+  Defina o código da cor desse contexto do dispositivo atual usando a cor.
+  Crie o número da fonte desse contexto do dispositivo atual usando a fonte.
+  Ajuste espaçamento  da fonte usando a string.
+  Atribua o caractere inicial desta string ao caractere inicial dum subtexto.
+  Atribua o caractere inicial deste subtexto mais a delimitação de corte textual menos 1 ao caractere final deste subtexto.
+  Preserve a localização.
+  Itere.
+    Se o subtexto estiver em branco, pare.
+    Se o caractere final deste subtexto for maior do que o caractere final desta string, 
+      Atribua o caractere final desta string ao caractere final deste subtexto.
+    Processe "gdi32.dll" "TextOutA" com
+  \ Grava uma sequência de caracteres no DC especificado, usando a fonte, a cor de fundo e a cor do texto atualmente selecionadas.
+    \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-textouta
+      O contexto do dispositivo atual [hdc]
+      e A coordenada X desta localização [x]
+      e A coordenada Y desta localização [y]
+      e O caractere inicial deste subtexto [lpString]
+      e A quantidade de caracteres deste subtexto. [c]
+    Obtenha uma largura usando o subtexto e o contexto do dispositivo atual.
+    Adicione a largura para a coordenada X desta localização.
+    Mova o subtexto usando a delimitação de corte textual.
+  Reitere.
+  Destrua o número da fonte desse contexto do dispositivo atual.
+
+Rotina para que se pinte uma caixa arredondada com uma cor da borda e uma cor de preenchimento (modo pdf):
+  Se a cor da borda e a cor de preenchimento são clear, retorne.
+  Se o raio desta caixa arredondada for 0,
+    Pinte a caixa arredondada tal como uma caixa com a cor da borda e a cor de preenchimento (modo pdf);
+    Retorne.
+  Atribua o raio desta caixa arredondada para um raio.
+  Atribua o raio vezes 2 para um offset.
+  Atribua a caixa arredondada para uma caixa.
+  Transcreva setcolor usando a cor da borda e a cor de preenchimento.
+  \ initial moveto
+  Transcreva moveto usando a coordenada X1 desta caixa e a coordenada Y1 desta caixa mais o raio.
+  \ canto superior esquerdo
+  Atribua a coordenada X1 desta caixa e a coordenada Y1 desta caixa e a coordenada X1 desta caixa mais o offset e a coordenada Y1 desta caixa mais o offset para uma elipse.
+  Transcreva o arco dessa elipse usando "canto superior esquerdo".
+  Transcreva lineto usando a coordenada X2 desta caixa menos o raio e a coordenada Y1 desta caixa.
+  \ canto superior direito
+  Atribua a coordenada X2 desta caixa menos o offset e a coordenada Y1 desta caixa e a coordenada X2 desta caixa e a coordenada Y1 desta caixa mais o offset ao elipse.
+  Transcreva o arco dessa elipse usando "canto superior direito".
+  Transcreva lineto usando a coordenada X2 desta caixa e a coordenada Y2 desta caixa menos o raio.
+  \ canto inferior direito
+  Atribua a coordenada X2 desta caixa menos o offset e a coordenada Y2 desta caixa menos o offset e a coordenada X2 desta caixa e a coordenada Y2 desta caixa ao elipse.
+  Transcreva o arco dessa elipse usando "canto inferior direito".
+  Transcreva lineto usando a coordenada X1 desta caixa mais o raio e a coordenada Y2 desta caixa.
+  \ canto inferior esquerdo
+  Atribua a coordenada X1 desta caixa e a coordenada Y2 desta caixa menos o offset e a coordenada X1 desta caixa mais o offset e a coordenada Y2 desta caixa ao elipse.
+  Transcreva o arco dessa elipse usando "canto inferior esquerdo ".
+  \ finish para cima
+  Transcreva "h".
+  Transcreva stroke e preencha usando a cor da borda e a cor de preenchimento.
+
+Rotina para que se pinte uma caixa arredondada com uma cor da borda e uma cor de preenchimento:
+  Se a sinalizador de páginas deste pdf state estiver ativo,
+    Pinte a caixa arredondada com a cor da borda e a cor de preenchimento (modo pdf);
+    Retorne.
+  Preserve a caixa arredondada.
+  Crie o hPen desse contexto do dispositivo atual usando a cor da borda.
+  Crie o hBrush desse contexto do dispositivo atual usando a cor de preenchimento.
+  Se a cor da borda estiver clear, 
+    Adicione a quantidade de twips/pixel para o canto superior esquerdo desta caixa arredondada.
+  Atribua o raio desta caixa arredondada vezes 2 para um diâmetro.
+  Processe "gdi32.dll" "RoundRect" com
+  \ Desenha um retângulo com cantos arredondados.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-roundrect
+    O contexto do dispositivo atual [hDC]
+    e A coordenada X1 desta caixa arredondada
+    e A coordenada Y1 desta caixa arredondada
+    e A coordenada X2 desta caixa arredondada
+    e A coordenada Y2 desta caixa arredondada
+    e O diâmetro [width]
+    e O diâmetro. [height]
+  Destrua o hBrush desse contexto do dispositivo atual.
+  Destrua o hPen desse contexto do dispositivo atual.
+
+Rotina para que se pinte um polígono com uma cor denominada cor da borda e uma cor denominada cor de preenchimento:
+  Se a sinalizador de páginas deste pdf state estiver ativo,
+    Pinte o polígono com a cor da borda e a cor de preenchimento (modo pdf);
+    Retorne.
+  Se o polígono for inexistente, retorne.
+  Pinte o polígono com a cor de preenchimento (apenas no interior).
+  Pinte o polígono com a cor da borda (apenas na borda).
+
+Rotina para que se pinte um polígono com uma cor denominada cor da borda e uma cor denominada cor de preenchimento (modo pdf):
+  Se o polígono for inexistente, retorne.
+  Se a cor da borda e a cor de preenchimento são clear, retorne.
+  Transcreva setcolor usando a cor da borda e a cor de preenchimento.
+  Obtenha um vértice desde os vértices deste polígono.
+  Se o vértice for inexistente, retorne.
+  Transcreva moveto usando a localização deste vértice.
+  Itere.
+    Obtenha o vértice desde os vértices deste polígono.
+    Se o vértice for inexistente, pare.
+    Transcreva lineto usando a localização deste vértice.
+  Reitere.
+  Transcreva stroke e preencha usando a cor da borda e a cor de preenchimento.
+
+Rotina para que se pinte uma imagem (modo pdf):
+  Se a imagem for inexistente, retorne.
+  Atribua
+    A coordenada X1 desta caixa desta imagem
+    Menos a coordenada X1 desta caixa intacta desta imagem
+    Dividido pela quantidade de twips/pixel
+    Para um número X.
+  Atribua
+    A coordenada Y1 desta caixa desta imagem
+    Menos a coordenada Y1 desta caixa intacta desta imagem
+    Dividido pela quantidade de twips/pixel para um número Y.
+  Atribua a largura desta caixa desta imagem dividido pela quantidade de twips/pixel para uma largura.
+  Atribua a altura desta caixa desta imagem dividido pela quantidade de twips/pixel para uma altura.
+  Processe "gdiplus.dll" "GdipCreateBitmapFromScan0" com
+  \ Cria um objeto Bitmap com base em uma matriz de bytes junto com informações de tamanho e formato.
+    A largura [width]
+    e A altura [height]
+    e 0 [stride]
+    e 137224 [format = PixelFormat24bppRGB]
+    e 0 [scan0]
+    e O endereçamento dum gpBitmap. [*bitmap]
+  Processe "gdiplus.dll" "GdipGetImageGraphicsContext" com
+  \ INSERIR Documentação
+    O gpBitmap
+    e O endereçamento dum gpGraphic.
+  Se o sinalizador de escala de cinza desta imagem estiver ativo, 
+    Crie um GpImageAttributes (escala de cinza).
+  Processe "gdiplus.dll" "GdipDrawImageRectRectI" com
+  \Desenha uma imagem em um local especificado.
+    O gpGraphic [*graphics]
+    e O gpBitmap desta imagem [*image] \ https://learn.microsoft.com/pt-br/windows/desktop/api/gdiplusheaders/nl-gdiplusheaders-image
+    [*destPoints] \ https://learn.microsoft.com/pt-br/windows/desktop/api/gdiplustypes/nl-gdiplustypes-point
+   e 0 [dstx]
+   e 0 [dsty]
+   [/*destPoints]
+   [count]
+    e A largura [dstwidth]
+    e A altura [dstheight]
+   [/count]
+    e O número X [srcx]
+    e O número Y [srcy]
+    e A largura [srcwidth]
+    e A altura [srcheight]
+    e 2 [srcUnit = UnitPixel]
+    e O GpImageAttributes [*imageAttributes] \ https://learn.microsoft.com/pt-br/windows/desktop/api/gdiplusimageattributes/nl-gdiplusimageattributes-imageattributes
+    e nil [callback]
+    e 0. [*callbackData]
+  Se o GpImageAttributes não for inexistente, 
+    Destrua o GpImageAttributes.
+  Processe "gdiplus.dll" "GdipDeleteGraphics" com
+  \Exclui o objeto Graphics especificado.
+   O gpGraphic. [*graphics]
+  Pinte o gpBitmap sob o canto superior esquerdo desta caixa desta imagem (modo pdf).
+  Processe "gdiplus.dll" "GdipDisposeImage" com
+  \Descarta o objeto Image especificado.
+    O gpBitmap. [*image]
+
+Rotina para que se pinte uma imagem:
+  Se a sinalizador de páginas deste pdf state estiver ativo,
+    Pinte a imagem (modo pdf);
+    Retorne.
+  Se a imagem for inexistente, retorne.
+  Salve o contexto do dispositivo atual.
+  Cubra externamente a caixa desta imagem.
+  Processe "gdiplus.dll" "GdipCreateFromHDC" com
+  \ Cria um objeto Graphics associado para um contexto de dispositivo especificado.
+  \ Ao usar esta função para criar um objeto Graphics, certifique-se de que o objeto Graphics seja excluído antes que o contexto do dispositivo seja liberado.
+    O contexto do dispositivo atual [hdc] \ Identificador para um contexto de dispositivo que será associado ao novo objeto Graphics.
+    e O endereçamento dum gpGraphic [**graphics] \Ponteiro para uma variável que recebe um ponteiro para o novo objeto Graphics criado.
+    retornando um número denominado status.
+  \Se o status for 0,
+    \Escreva "Função GdipCreateFromHDC invocada com sucesso." junto com o texto CRLF para StdOut.
+  Se o status não for 0, 
+    Converta o status para uma string denominada string de erro;
+    Escreva "Erro na função GdipCreateFromHDC da biblioteca gdiplus.dll. Número do erro: " junto com o texto CRLF junto com a string de erro para StdOut.
+  Processe "gdiplus.dll" "GdipSetPageUnit" com
+  \Define a unidade de medida para este objeto Graphics.
+  \A unidade da página pertence à transformação da página, que converte as coordenadas da página em coordenadas do dispositivo.
+    O gpGraphic [*graphics] \ Ponteiro para o objeto Metafile.
+    \ https://learn.microsoft.com/pt-br/windows/win32/api/gdiplusenums/ne-gdiplusenums-metafiletype
+    e 2 [unit = pixels] \ Elemento da enumeração Unit que especifica a unidade de medida para este objeto Graphics.
+    \ https://learn.microsoft.com/pt-br/windows/win32/api/gdiplusenums/ne-gdiplusenums-unit
+    \ https://learn.microsoft.com/pt-br/windows/win32/api/gdiplusgraphics/nl-gdiplusgraphics-graphics
+    retornando o status.
+  \Se o status for 0,
+    \Escreva "Função GdipSetPageUnit invocada com sucesso." junto com o texto CRLF para StdOut.
+  Se o status não for 0, 
+    Converta o status para a string de erro;
+    Escreva "Erro na função GdipSetPageUnit da biblioteca gdiplus.dll. Número do erro: " junto com o texto CRLF junto com a string de erro para StdOut.
+  Pinte a imagem sobre o gpGraphic sob a coordenada X1 desta caixa intacta desta imagem e a coordenada Y1 desta caixa intacta desta imagem.
+  Processe "gdiplus.dll" "GdipDeleteGraphics" com
+  \ Exclui o objeto Graphics especificado.
+    O gpGraphic [*graphics] \ponteito do número identificador do objeto Graphics.
+   \Valor de retorno da funlção: Retorna o valor GpStatus, sendo que o valor 0 significa que a função foi bem sucedida.
+    retornando o status.
+  \Se o status for 0,
+    \Escreva "Função GdipDeleteGraphics invocada com sucesso." junto com o texto CRLF junto com o texto CRLF para StdOut.
+  Se o status não for 0, 
+    Converta o status para a string de erro;
+    Escreva "Erro na função GdipDeleteGraphics da biblioteca gdiplus.dll. Número do erro: " junto com o texto CRLF junto com a string de erro para StdOut.
+  Restaure o contexto do dispositivo atual.
+
+Rotina para que se pinte uma linha reta com uma cor (modo pdf):
+  Se a cor estiver clear, retorne.
+  Transcreva setcolor usando a cor e a cor preta.
+  Transcreva moveto usando a localização inicial desta linha reta.
+  Transcreva lineto usando a localização final desta linha reta.
+  Transcreva stroke e preencha usando a cor e a cor preta.
+
+Rotina para que se pinte uma linha reta com uma cor:
+  Se a sinalizador de páginas deste pdf state estiver ativo,
+    Pinte a linha reta com a cor (modo pdf);
+    Retorne.
+  Crie o hPen desse contexto do dispositivo atual usando a cor.
+  Processe "gdi32.dll" "MoveToEx" com
+  \ Atualiza a posição atual para o ponto especificado e, opcionalmente, retorna a posição anterior.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-movetoex
+    O contexto do dispositivo atual [hdc]
+    e A coordenada X desta localização inicial desta linha reta [x]
+    e A coordenada Y desta localização inicial desta linha reta [y]
+    e nil. [lppt] \ Consulte https://learn.microsoft.com/pt-br/windows/win32/api/windef/ns-windef-point
+  Processe "gdi32.dll" "LineTo" com
+  \ Desenha uma linha da posição atual até, mas não incluindo, o ponto especificado.
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-lineto
+    O contexto do dispositivo atual [hdc]
+    e A coordenada X desta localização final desta linha reta [x]
+    e A coordenada Y desta localização final desta linha reta. [y]
+  Converta a cor para um código da cor.
+  Processe "gdi32.dll" "SetPixelV" com
+  \ Define o pixel nas coordenadas especificadas para a aproximação mais próxima da cor especificada.
+  \https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-setpixelv
+    O contexto do dispositivo atual [hdc]
+    e A coordenada X desta localização final desta linha reta [x]
+    e A coordenada Y desta localização final desta linha reta [y]
+    e O código da cor.
+  Destrua o hPen desse contexto do dispositivo atual.
+
+Rotina para que se pinte um gpBitmap sob uma localização (modo pdf):
+  Se o gpBitmap for inexistente, retorne.
+  \ adicione xobject
+  Adicione um objeto pdf denominado xobject usando "image object".
+  Atribua "I" junto com o número deste xobject para um nome.
+  \ adicione para image resources em página atual
+  Atribua "/" junto com o nome seguido de " " junto com o número deste xobject seguido de " 0 R" para uma string.
+  Crie um new conjunto de texto usando a string.
+  Acrescente o new conjunto de texto para os textos de imagem desta página atual deste pdf state.
+  \ finish setting para cima xobject
+  Acrescente o número deste xobject seguido de " 0 obj" para o xobject.
+  Acrescente "<<" para o xobject.
+  Acrescente "/Type /XObject" para o xobject.
+  Acrescente "/Subtype /Image" para o xobject.
+  Acrescente "/ColorSpace /DeviceRGB" para o xobject.
+  Acrescente "/Width " junto com a largura deste gpBitmap para o xobject.
+  Acrescente "/Height " junto com a altura deste gpBitmap para o xobject.
+  Acrescente "/BitsPerComponent 8" para o xobject.
+  Converta o gpBitmap para um trecho (modo pdf).
+  Converta o trecho para uma cifra hexadecimal.
+  Acrescente "/Filter /ASCIIHexDecode" para o xobject.
+  Acrescente "/Length " junto com a quantidade de caracteres deste cifra hexadecimal para o xobject.
+  Acrescente ">>" para o xobject.
+  Acrescente "stream" para o xobject.
+  Acrescente a cifra hexadecimal para o xobject.
+  Acrescente "endstream" para o xobject.
+  Acrescente "endobj" para o xobject.
+  \ pinte o image no conteúdos atuais
+  Atribua a largura deste gpBitmap vezes a quantidade de twips/pixel para uma largura.
+  Atribua a altura deste gpBitmap vezes a quantidade de twips/pixel para uma altura.
+  Atribua a coordenada X desta localização para um número X.
+  Atribua a altura atual deste pdf state menos a coordenada Y desta localização menos a altura para um número Y.
+  Transcreva "q".
+  Transcreva a largura seguido de " 0 0 " junto com a altura seguido de " " junto com o número X seguido de " " junto com o número Y seguido de " cm".
+  Transcreva "/" junto com o nome seguido de " Do".
+  Transcreva "Q".
+
+Rotina para que se pinte uma elipse com uma cor denominada cor da borda e uma cor denominada cor de preenchimento (modo pdf):
+  Se a cor da borda e a cor de preenchimento são clear, retorne.
+  Transcreva setcolor usando a cor da borda e a cor de preenchimento.
+  Atribua a coordenada X1 desta elipse e a coordenada Y1 desta elipse para uma localização.
+  Adicione o y-extent desta elipse dividido por 2 para a coordenada Y desta localização.
+  Transcreva moveto usando a localização.
+  Transcreva o arco dessa elipse usando "canto superior esquerdo". \ 
+  Transcreva o arco dessa elipse usando "canto superior direito".
+  Transcreva o arco dessa elipse usando "canto inferior direito".
+  Transcreva o arco dessa elipse usando "canto inferior esquerdo ".
+  Transcreva stroke e preencha usando a cor da borda e a cor de preenchimento.
+
+Rotina para que se pinte uma elipse com uma cor denominada cor da borda e uma cor denominada cor de preenchimento:
+  Se a sinalizador de páginas deste pdf state estiver ativo,
+    Pinte a elipse com a cor da borda e a cor de preenchimento (modo pdf);
+    Retorne.
+  Preserve a elipse.
+  Crie o hPen desse contexto do dispositivo atual usando a cor da borda.
+  Crie o hBrush desse contexto do dispositivo atual usando a cor de preenchimento.
+  Se a cor da borda estiver clear, 
+    Adicione a quantidade de twips/pixel para o canto superior esquerdo desta elipse.
+  Processe "gdi32.dll" "Ellipse" com
+  \ Desenha uma elipse
+  \ Documentação: -> https://learn.microsoft.com/pt-br/windows/win32/api/wingdi/nf-wingdi-ellipse
+    O contexto do dispositivo atual [hDC]
+    e A coordenada X1 [do retângulo delimitador] desta elipse [left]
+    e A coordenada Y1 [do retângulo delimitador] desta elipse [top]
+    e A coordenada X2 [do retângulo delimitador] desta elipse [right]
+    e A coordenada Y2 [do retângulo delimitador] desta elipse. [bottom]
+  Destrua o hBrush desse contexto do dispositivo atual.
+  Destrua o hPen desse contexto do dispositivo atual.

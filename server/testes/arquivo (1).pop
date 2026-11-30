@@ -1,0 +1,31 @@
+Rotina para que se divida um ponteiro por um número;
+Rotina para que se divida um número por um segundo número:
+  Se o segundo número for 0,
+    Atribua o maior número ao número;
+    Retorne.
+  Decodifique $8B8508000000. \ mov eax,[ebp+8] \ o número
+  Decodifique $8B9D0C000000. \ mov ebx,[ebp+12] \ o segundo número
+  Decodifique $8B00. \ mov eax,[eax]
+  Decodifique $99. \ cdq
+  Decodifique $F73B. \ div [ebx] \ means div eax,[ebx] but é weird form
+  Decodifique $8B9D08000000. \ mov ebx,[ebp+8] \ o número
+  Decodifique $8903. \ mov [ebx],eax
+
+Rotina para que se divida um ponteiro por um segundo número usando um quociente e um resto;
+Rotina para que se divida um número por um segundo número usando um quociente e um resto:
+  Se o segundo número for 0,
+    Atribua o maior número ao quociente;
+    Atribua 0 ao resto;
+    Retorne.
+  Decodifique $8B8508000000. \ mov eax,[ebp+8] ; -> salva o 1º número (epb+8) no registrador eax
+  Decodifique $8B9D0C000000. \ mov ebx,[ebp+12] ; -> salva o 2º número (epb+12) no registrador ebx
+  Decodifique $8B00. \ mov eax,[eax]
+  Decodifique $99. \ cdq
+  Decodifique $F73B. \ idiv [ebx] ; -> é a mesma lista que idiv eax,[ebx] mas está num formato estranho
+  Decodifique $8B9D10000000. \ mov ebx,[ebp+16] ; ->salva o quociente (ebp+16) no registrador ebx
+  Decodifique $8903. \ mov [ebx],eax ; -> salva eax no endereço de ebx
+  Decodifique $8B9D14000000. \ mov ebx,[ebp+20] ; ->salva o resto (ebp+20) no registrador ebx
+  Decodifique $8913. \ mov [ebx],edx ; -> salva o conteúdo de edx no registrador ebx
+
+\------------------------------------------------------------------------------------------------------------------------------------
+

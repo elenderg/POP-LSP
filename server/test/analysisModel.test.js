@@ -80,7 +80,7 @@ test('builds a position-preserving syntax tree and shared symbol index', () => {
   assert.equal(getDocumentAnalysis(parsed, source.length), analysis);
 });
 
-test('resolves cross-file routine parameter types from the workspace catalog', () => {
+test('rejects a cross-file call with incompatible sibling scalar types', () => {
   const typeSource = [
     'Um ponteiro é uma estrutura com 4 bytes.',
     'Um caractere inicial é um ponteiro para um byte.',
@@ -118,14 +118,15 @@ test('resolves cross-file routine parameter types from the workspace catalog', (
     routines: base.flatMap(parsed => parsed.routines)
   };
   const parsed = parseTypeDeclarations(callerSource, catalog);
-  const reponte = parsed.routines[0].calls[0].target;
+  const call = parsed.routines[0].calls[0];
 
-  assert.deepEqual(parsed.diagnostics, []);
-  assert.ok(reponte);
-  assert.equal(reponte.name.normalizedName, 'reaponte');
+  assert.equal(call.target, undefined);
+  assert.ok(parsed.diagnostics.some(diagnostic =>
+    diagnostic.message.startsWith('No compatible routine found')
+  ));
 });
 
-test('preserves multiplication expressions in scalar routine arguments', () => {
+test('accepts a base-type number literal but rejects a numeric expression for a derived scalar', () => {
   const typeSource = [
     'Um número é uma estrutura.',
     'Uma contagem é um número.',
@@ -140,7 +141,8 @@ test('preserves multiplication expressions in scalar routine arguments', () => {
   ].join('\n');
   const callerSource = [
     'Rotina para que se faça algo:',
-    '  Associe um endereço do ABC denominado original endereço do ABC usando 256 vezes a magnitude dum ABC.'
+    '  Associe um endereço do ABC denominado original endereço do ABC usando 256.',
+    '  Associe um endereço do ABC usando 256 vezes a magnitude dum ABC.'
   ].join('\n');
   const baseParseOptions = {
     resolveRoutineCalls: false,
@@ -157,14 +159,13 @@ test('preserves multiplication expressions in scalar routine arguments', () => {
   };
   const parsed = parseTypeDeclarations(callerSource, catalog);
   const caller = parsed.routines[0];
-  const call = caller.calls[0];
+  const [literalCall, expressionCall] = caller.calls;
 
-  assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target?.name.normalizedName, 'associe');
-  assert.deepEqual(call.arguments.map(argument => argument.name), [
-    'original endereço do ABC',
-    '256 vezes a magnitude dum ABC'
-  ]);
+  assert.equal(literalCall.target?.name.normalizedName, 'associe');
+  assert.equal(expressionCall.target, undefined);
+  assert.ok(parsed.diagnostics.some(diagnostic =>
+    diagnostic.message.startsWith('No compatible routine found')
+  ));
 });
 
 test('resolves pointer fields through contracted local variable owners', () => {
@@ -2119,6 +2120,61 @@ test('uses literal types to skip incompatible single-parameter overloads', () =>
   assert.ok(optimizedCalls.every(call =>
     call.candidatesRejectedByTypeCompatibility === 2
   ));
+});
+
+test('does not match sibling scalar types when resolving routine overloads', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Uma luminosidade é um número.',
+    'Um brilho é uma luminosidade.',
+    'Um percentual é um número.',
+    'Uma cor é uma estrutura com uma luminosidade.',
+    'Rotina para que se escolha aleatoriamente um número entre um segundo número e um terceiro número:',
+    '  Retorne.',
+    'Rotina para que se escolha aleatoriamente uma luminosidade entre um percentual e um segundo percentual:',
+    '  Retorne.',
+    'Rotina para que se escolha aleatoriamente uma cor entre uma segunda cor e uma terceira cor:',
+    '  Escolha aleatoriamente a luminosidade desta cor entre a luminosidade desta segunda cor e a luminosidade desta terceira cor.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const caller = parsed.routines.find(routine =>
+    routine.parameters[0]?.type.normalizedName === 'cor' &&
+    routine.parameters.length === 3
+  );
+  const call = caller?.calls[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(call?.target?.parameters[0].type.normalizedName, 'número');
+  assert.deepEqual(
+    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    ['número', 'número', 'número']
+  );
+});
+
+test('accepts a base-type number literal for a derived scalar but rejects base variables', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Uma contagem é um número.',
+    'Uma quantidade é um número.',
+    'para que se duplique uma contagem:',
+    '  Retorne.',
+    'para que se teste:',
+    '  Duplique 123.',
+    '  Duplique a quantidade.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste'
+  );
+
+  assert.equal(caller?.calls[0].target?.parameters[0].type.normalizedName, 'contagem');
+  assert.equal(caller?.calls[1].target, undefined);
+  assert.equal(
+    parsed.diagnostics.filter(diagnostic =>
+      diagnostic.message.startsWith('No compatible routine found')
+    ).length,
+    1
+  );
 });
 
 test('filters incompatible literal arguments after splitting multi-parameter calls', () => {

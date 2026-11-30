@@ -1,0 +1,1001 @@
+Rotina para que se pinte o 'É' maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 1+84/100 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 1+1/2 quadrado.
+  Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 1/4 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ê maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 1+84/100 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/8 quadrados.
+  Vire para a direita.
+  Ande 2/8 quadrado.
+  Vire para a esquerda 3/32.
+  Pinte 7/8 quadrado.
+  Vire para 6/32.
+  Pinte 7/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ë maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 1+84/100 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 1/3 quadrado.
+  Pinte 1/8 quadrado.
+  Ande 1 quadrado.
+  Pinte 1/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o È maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 1+84/100 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 49/100 quadrado.
+  \Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 2/4 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o big-e-acento til:
+  Salve o contexto.
+  Pinte 4 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 2 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para 1/8.
+  Pinte 9/16 quadrado.
+  Vire para 3/16.
+  Pinte 1 quadrado.
+  Vire para a esquerda 3/16.
+  Pinte 5/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o F maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 2 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o G maiúsculo:
+  Salve o contexto.
+  Ande 1+7/8 quadrados.
+  Pinte 7/8 quadrado.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 1 quadrado na diagonal.
+  Redefina o contexto.
+  Ande 1+6/8 quadrados.
+  Dê meia volta.
+  Pinte 7/8 quadrado.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 7/8 quadrado.
+  Vire para a esquerda.
+  Pinte 7/8 quadrado.
+  Vire para a esquerda.
+  Pinte 1/32 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o H maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Redefina o contexto.
+  Ande 1+80/100 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Vire para a direita.
+  Ande 2 quadrados.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o I maiúsculo:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o Í maiúsculo:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 1/2 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Î maiúsculo:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/8 quadrados.
+  Vire para a direita.
+  Ande 2/8 quadrado.
+  Vire para a esquerda 3/32.
+  Pinte 7/8 quadrado.
+  Vire para 6/32.
+  Pinte 7/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ï maiúsculo:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 1/3 quadrado.
+  Pinte 1/8 quadrado.
+  Ande 1 quadrado.
+  Pinte 1/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ì maiúsculo:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  Redefina o contexto.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Redefina o contexto.
+  Ande 3+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 68/100 quadrado.
+  \Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 3/4 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o J maiúsculo:
+  Salve o contexto.
+  Ande 1+7/8 quadrados.
+  Dê meia volta.
+  Pinte 6/8 quadrado.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 2+5/8 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o K maiúsculo:
+  Salve o contexto.
+  Pinte 3+3/4 quadrados.
+  Dê meia volta.
+  Ande 1+3/4 quadrados.
+  Vire para a esquerda.
+  Pinte 1 quadrado.
+  Salve o contexto.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 3/4 quadrado.
+  Restaure o contexto.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 1 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o L maiúsculo:
+  Salve o contexto.
+  Ande 3+5/8 quadrados.
+  Dê meia volta.
+  Pinte 3+5/8 quadrados.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o M maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para 41/96.
+  Pinte 9/4 quadrado.
+  Vire para 62/96.
+  Pinte 9/4 quadrado.
+  Vire para 41/96.
+  Pinte 3+1/2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o N maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para 41/96.
+  Pinte 8/2 quadrado.
+  Vire para a esquerda 41/96.
+  Pinte 3+1/2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o Ñ maiúsculo:
+  Salve o contexto.
+  Pinte 3+1/2 quadrados.
+  Vire para 41/96.
+  Pinte 8/2 quadrado.
+  Vire para a esquerda 41/96.
+  Pinte 3+1/2 quadrados.
+  Restaure o contexto.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4 quadrados.
+  Vire para 1/8.
+  Pinte 9/16 quadrado.
+  Vire para 3/16.
+  Pinte 1 quadrado.
+  Vire para a esquerda 3/16.
+  Pinte 5/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o 'O' maiúsculo:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Restaure o contexto.
+
+Rotina para que se pinte o Ó maiúsculo:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/8 quadrados.
+  Vire para a direita.
+  Ande 1+14/16 quadrado.
+  Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 1/4 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ô maiúsculo:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/8 quadrados.
+  Vire para a direita.
+  Ande 2/8 quadrado.
+  Vire para a esquerda 3/32.
+  Pinte 7/8 quadrado.
+  Vire para 6/32.
+  Pinte 7/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ö maiúsculo:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 1/3 quadrado.
+  Pinte 1/8 quadrado.
+  Ande 1 quadrado.
+  Pinte 1/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ò maiúsculo:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  \Ande 5/100 quadrado.
+  \Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 3/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Õ maiúsculo:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Pinte 2 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 2 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 1/8 quadrado.
+  Vire para a esquerda.
+  Vire para 1/8.
+  Pinte 9/16 quadrado.
+  Vire para 3/16.
+  Pinte 1 quadrado.
+  Vire para a esquerda 3/16.
+  Pinte 5/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o P maiúsculo:
+  Salve o contexto.
+  Pinte 3+4/8 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 1 quadrado na diagonal.
+  Restaure o contexto.
+
+Rotina para que se pinte o Q maiúsculo:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 1+6/8 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/4.
+  Pinte 1 quadrado na diagonal.
+  Redefina o contexto.
+  Ande 1 quadrado.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para 1/8.
+  Pinte 1+1/2 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o R maiúsculo:
+  Salve o contexto.
+  Pinte 3+4/8 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Vire para a esquerda 7/96.
+  Pinte 3/2 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o S maiúsculo:
+  Salve o contexto.
+  Ande 7/8 quadrado.
+  Dê meia volta.
+  Vire para a esquerda 1/8.
+  Pinte 7/8 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 7/8 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 2 quadrados na diagonal.
+  Vire para a direita.
+  Pinte 7/8 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 7/8 quadrado na diagonal.
+  Restaure o contexto.
+
+Rotina para que se pinte o T maiúsculo:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 3+4/8 quadrados.
+  Vire para a esquerda.
+  Ande 1 quadrado.
+  Dê meia volta.
+  Pinte 2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o U maiúsculo:
+  Salve o contexto.
+  Ande 3+1/2 quadrados.
+  Dê meia volta.
+  Pinte 3+1/2 quadrados.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o Ú maiúsculo:
+  Salve o contexto.
+  Ande 3+1/2 quadrados.
+  Dê meia volta.
+  Pinte 3+1/2 quadrados.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 3+4/5 quadrados.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 1/2 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Û maiúsculo:
+  Salve o contexto.
+  Ande 3+1/2 quadrados.
+  Dê meia volta.
+  Pinte 3+1/2 quadrados.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/8 quadrados.
+  Vire para a direita.
+  Ande 1/8 quadrados.
+  Vire para a esquerda.
+  Vire para a direita.
+  Ande 1/8 quadrado.
+  Vire para a esquerda 3/32.
+  Pinte 7/8 quadrado.
+  Vire para 6/32.
+  Pinte 7/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ü maiúsculo:
+  Salve o contexto.
+  Ande 3+1/2 quadrados.
+  Dê meia volta.
+  Pinte 3+1/2 quadrados.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 1/2 quadrado.
+  Pinte 1/8 quadrado.
+  Ande 1 quadrado.
+  Pinte 1/8 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Ù maiúsculo:
+  Salve o contexto.
+  Ande 3+1/2 quadrados.
+  Dê meia volta.
+  Pinte 3+1/2 quadrados.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Vire para a esquerda.
+  Pinte 3+1/2 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4+1/2 quadrados.
+  Vire para a direita.
+  Ande 50/100 quadrado.
+  \Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 1/4 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o V maiúsculo:
+  Salve o contexto.
+  Ande 3+1/2 quadrados.
+  Dê meia volta.
+  Pinte 2+1/2 quadrados.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 2+1/2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o W maiúsculo:
+  Salve o contexto.
+  Ande 3+1/2 quadrados.
+  Dê meia volta.
+  Pinte 3+1/2 quadrados.
+  Vire para a esquerda 41/96.
+  Pinte 9/4 quadrado.
+  Vire para a esquerda 61/96.
+  Pinte 9/4 quadrado.
+  Restaure o contexto.
+  Salve o contexto.
+  Vire para a direita.
+  Ande 2 quadrados.
+  Vire para a esquerda 2/3 quadrados.
+  Pinte 3+1/2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o X maiúsculo:
+  Salve o contexto.
+  Pinte 6/8 quadrado.
+  Vire para 1/8.
+  Pinte 2 quadrados na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 6/8 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Ande 2 quadrados.
+  Vire para a esquerda.
+  Pinte 6/8 quadrado.
+  Vire para a esquerda 1/8.
+  Pinte 2 quadrados na diagonal.
+  Vire para 1/8.
+  Pinte 6/8 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o Y maiúsculo:
+  Salve o contexto.
+  Ande 3+5/8 quadrados.
+  Dê meia volta.
+  Pinte 1 quadrado.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 1+5/8 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o Ý maiúsculo:
+  Salve o contexto.
+  Ande 3+5/8 quadrados.
+  Dê meia volta.
+  Pinte 1 quadrado.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado.
+  Redefina o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 1+5/8 quadrados.
+  \ início do acento
+  Restaure o contexto.
+  Salve o contexto.
+  Ande 4 quadrados.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Vire para 4/32.
+  Pinte 1 quadrado menos 1/2 quadrado.
+  \ fim do acento
+  Restaure o contexto.
+
+Rotina para que se pinte o Z maiúsculo:
+  Salve o contexto.
+  Ande 3+5/8 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Vire para a direita.
+  Pinte 5/8 quadrado.
+  Vire para 1/8.
+  Pinte 2 quadrados na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 5/8 quadrado.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o acento circunflexo:
+  Salve o contexto.
+  Ande 3 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 1 quadrado na diagonal.
+  Restaure o contexto.
+
+Rotina para que se pinte o sinal de dois pontos:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 1/2 quadrado.
+  Ande 1/2 quadrado.
+  Ande 1 quadrado.
+  Pinte 1/2 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte a vírgula:
+  Salve o contexto.
+  Dê meia volta.
+  Ande 1 quadrado.
+  Vire para a esquerda 3/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 1/2 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o cifrão:
+  Salve o contexto.
+  Ande 1 quadrado.
+  Dê meia volta.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 2 quadrados na diagonal.
+  Vire para a direita.
+  Pinte 1 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 1 quadrado na diagonal.
+  Redefina o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a direita.
+  Ande 1/2 quadrado.
+  Dê meia volta.
+  Pinte 5 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte as aspas duplas:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1/2 quadrado.
+  Vire para a esquerda.
+  Ande 2+1/2 quadrados.
+  Pinte 1+1/2 quadrados.
+  Redefina o contexto.
+  Vire para a direita.
+  Ande 1+1/2 quadrados.
+  Vire para a esquerda.
+  Ande 2+1/2 quadrados.
+  Pinte 1+1/2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o número oito:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a esquerda 3/8.
+  Pinte 9/10 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 178/100 quadrados na diagonal.
+  Vire para a esquerda.
+  Pinte 9/10 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 9/10 quadrado na diagonal.
+  Vire para a esquerda.
+  Pinte 178/100 quadrados na diagonal.
+  Vire para a direita.
+  Pinte 9/10 quadrado na diagonal.
+  Restaure o contexto.
+
+Rotina para que se pinte o sinal de igualdade:
+  Salve o contexto.
+  Ande 1+1/2 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Vire para a esquerda.
+  Ande 1 quadrado.
+  Vire para a esquerda.
+  Pinte 2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o ponto de exclamação:
+  Salve o contexto.
+  Ande 4 quadrados.
+  Vire para a direita.
+  Ande 1 quadrado.
+  Vire para a direita.
+  Pinte 3 quadrados.
+  Ande 1 quadrado.
+  Pinte 1/2 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o número five:
+  Salve o contexto.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Vire para a esquerda.
+  Dê meia volta.
+  \Ande 1 quadrado.
+  Vire para a esquerda 3/8.
+  Pinte 1 quadrados na diagonal.
+  Vire para a esquerda.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado.
+  Vire para a direita.
+  Pinte 1+5/8 quadrados.
+  Vire para a direita.
+  Pinte 2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o número quatro:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 2 quadrados.
+  Vire para a esquerda.
+  Pinte 3+5/8 quadrados.
+  Vire para a esquerda 3/8.
+  Pinte 2 quadrados na diagonal.
+  Vire para a esquerda 3/8.
+  Pinte 2 quadrados.
+  Restaure o contexto.
+
+Rotina para que se pinte o sinal menor do que:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 2 quadrados.
+  Vire para a esquerda.
+  Ande 1 quadrado.
+  Vire para a esquerda 17/96.
+  Pinte 9/4 quadrado.
+  Vire para 34/96.
+  Pinte 9/4 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte a chave de abertura:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 2 quadrados.
+  Dê meia volta.
+  Pinte 1 quadrado.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para a direita.
+  Pinte 1 quadrado na diagonal.
+  Vire para a esquerda 1/8.
+  Pinte 1 quadrado.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o colchete de abertura:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 2 quadrados.
+  Dê meia volta.
+  Pinte 1 quadrado.
+  Vire para a direita.
+  Pinte 4 quadrados.
+  Vire para a direita.
+  Pinte 1 quadrado.
+  Restaure o contexto.
+
+Rotina para que se pinte o parênteses de abertura:
+  Salve o contexto.
+  Vire para a direita.
+  Ande 1+1/2 quadrados.
+  Vire para a esquerda 3/8.
+  Pinte 1 quadrado na diagonal.
+  Vire para 1/8.
+  Pinte 2 quadrados.
+  Vire para 1/8.
+  Pinte 1 quadrado na diagonal.
+  Restaure o contexto.
+
+Rotina para que se pinte uma linha reta tão alta quanto uma caixa:
+  Pinte a altura desta caixa.
+
+Rotina para que se pinte uma linha reta tão comprida quanto uma caixa:
+  Pinte a largura desta caixa.

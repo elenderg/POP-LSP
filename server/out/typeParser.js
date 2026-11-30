@@ -6438,20 +6438,6 @@ function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
             return pointerDistance + 1;
         }
     }
-    const reverseDistance = expectedSymbol?.isScalar &&
-        expectedSymbol.scale === '1/1' &&
-        isNumberTypeName(actual.name)
-        ? symbols.getBaseTypeDistance(expectedName, actual.name)
-        : undefined;
-    if (reverseDistance !== undefined) {
-        return -reverseDistance;
-    }
-    const actualSymbol = symbols.lookup(actual.name);
-    if (actualSymbol?.isScalar &&
-        expectedSymbol?.isScalar &&
-        actualSymbol.scale === expectedSymbol.scale) {
-        return 0;
-    }
     return symbols.getPluralMatches(expectedName)
         .map(symbol => symbols.getBaseTypeDistance(actual.name, symbol.name))
         .find((distance) => distance !== undefined);
@@ -6673,6 +6659,9 @@ function getRoutineExpressionTypeDistance(expressionType, expectedName, symbols)
     const directDistance = getRoutineArgumentTypeDistance(expressionType, expectedName, symbols);
     if (directDistance !== undefined) {
         return directDistance;
+    }
+    if (symbols.lookup(expectedName)?.isScalar) {
+        return undefined;
     }
     const expectedDistance = symbols.getBaseTypeDistance(expectedName, expressionType.name);
     if (expectedDistance !== undefined) {
