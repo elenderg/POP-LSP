@@ -131,11 +131,11 @@ Rotina para que se escureça uma cor por um quantia:
   Subtraia o quantia desde a luminosidade desta cor.
   Delimite a luminosidade desta cor para 0 e 1000.
 
-Rotina para que se escureça uma cor em uns percentual;
-Rotina para que se escureça uma cor por uns percentual;
-Rotina para que se escureça uma cor aproximadamente uns percentual;
-Rotina para que se escureça uma cor em aproximadamente uns percentual;
-Rotina para que se escureça uma cor uns percentual:\ TODO: Verificar se percentual é um tipo escalar
+Rotina para que se escureça uma cor em um percentual;
+Rotina para que se escureça uma cor por um percentual;
+Rotina para que se escureça uma cor aproximadamente um percentual;
+Rotina para que se escureça uma cor em aproximadamente um percentual;
+Rotina para que se escureça uma cor um percentual:\ TODO: Verificar se percentual é um tipo escalar
   Atribua a luminosidade desta cor menos o percentual à luminosidade desta cor.
   Delimite a luminosidade desta cor para 0 e 1000.
 
@@ -215,7 +215,7 @@ Rotina para que se converta um sinalizador para uma string:
   \ Se o sinalizador não estiver ativo,
   Atribua "NÃO" à string.
 
-Rotina para que se reaponte um ponteiro usando uma quantidade de bytes:
+Rotina para que se reaponte um ponteiro usando um número denominado quantidade de bytes:
   Se o ponteiro for inexistente,
     Associe o ponteiro usando a quantidade de bytes;
     Retorne.
@@ -938,7 +938,7 @@ Função para que se determine se uma string está em branco:
   Decodifique $B800000000. \ mov eax,0
   \ FIM:
 
-Rotina para que se preencha bytes com um byte começando sob um ponteiro por uma quantidade de bytes:
+Rotina para que se preencha bytes com um byte começando sob um ponteiro por um número denominado quantidade de bytes:
   Decodifique $8BBD0C000000. \ mov edi,[ebp+12] \ o ponteiro
   Decodifique $8B3F. \ mov edi,[edi]
   Decodifique $8B8D10000000. \ mov ecx,[ebp+16] \ a contagem
@@ -949,7 +949,7 @@ Rotina para que se preencha bytes com um byte começando sob um ponteiro por uma 
   Decodifique $F3AA. \ rep stosb
 
 \Rotina para que se copie um número de bytes desde um ponteiro para um segundo ponteiro;
-Rotina para que se copie bytes desde um ponteiro para um segundo ponteiro por uma quantidade de bytes:
+Rotina para que se copie bytes desde um ponteiro para um segundo ponteiro por um número denominado quantidade de bytes:
     \ copie handling overlap com 1 byte moves
   Decodifique $8BB508000000. \ mov esi,[ebp+8] \ o ponteiro
   Decodifique $8B36. \ mov esi,[esi]

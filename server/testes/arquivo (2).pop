@@ -818,7 +818,8 @@ Rotina para que se acrescente zeros para uma string até chegar em um número:
     Acrescente "0" para a string.
   Reitere.
 
-Rotina para que se associe um ponteiro usando uma quantidade de bytes: \ Aloque memória RAM para um ponteiro
+Rotina para que se associe um ponteiro usando um número denominado quantidade de bytes : 
+  \ Aloque memória RAM para um ponteiro
   Se a quantidade de bytes for 0,
     Esvazie o ponteiro;
     Retorne.

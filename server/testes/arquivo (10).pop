@@ -448,7 +448,7 @@ Rotina para que se transcreva lineto usando uma localização:
   Transcreva a localização sem passar pra próxima linha.
   Transcreva "l". \ lineto
 
-Rotina para que se transcreva lineto usando um número X e um número Y:
+Rotina para que se transcreva lineto usando um número denominado número X e um número denominado número Y:
   Atribua o número X e o número Y para uma localização.
   Transcreva lineto usando a localização.
 
@@ -456,7 +456,7 @@ Rotina para que se transcreva moveto usando uma localização:
   Transcreva a localização sem passar pra próxima linha.
   Transcreva "m". \ moveto
 
-Rotina para que se transcreva moveto usando um número X e um número Y:
+Rotina para que se transcreva moveto usando um número denominado  número X e um número denominado  número Y:
   Atribua o número X e o número Y para uma localização.
   Transcreva moveto usando a localização.
 
