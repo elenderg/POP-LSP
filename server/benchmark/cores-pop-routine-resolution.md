@@ -104,3 +104,31 @@ de números` caiu de 109 para 10. Candidatos como `imagem` ainda podem aparecer
 no perfil quando a expressão e suas segmentações não permitem inferir os tipos
 com segurança antes da resolução; nesses casos, a incompatibilidade é
 descartada durante a avaliação de tipos.
+
+## Efeito dos sinais unários em chamadas de movimento
+
+Nova medição em 30/11/2026, usando o catálogo contextual dos mesmos 21 arquivos
+`.pop` em `server/testes/` (Windows-1252). Os tempos são a mediana de 7
+execuções, após uma execução de aquecimento; o intervalo mostra os valores
+mínimo e máximo. As contagens foram estáveis nas 7 execuções.
+
+| Statement | Candidatos | Mediana | Intervalo |
+|---|---:|---:|---:|
+| `Mova a caixa usando 0 e - os twips` | 36 | 12,51 ms | 11,28–14,75 ms |
+| `Mova a linha reta usando - os twips e 0` | 94 | 24,99 ms | 23,14–32,39 ms |
+| `Mova a elipse usando - os twips e 0` | 94 | 26,07 ms | 25,01–32,93 ms |
+| `Mova a imagem usando - os twips e 0` | 94 | 22,71 ms | 21,30–26,15 ms |
+| `Mova a caixa usando - os twips e 0` | 94 | 28,43 ms | 27,42–33,56 ms |
+
+Como controles, as chamadas sem sinal no primeiro argumento (`... usando os
+twips e 0`) também avaliaram 36 candidatos para caixa, linha reta, elipse e
+imagem. As chamadas `... usando 0 e - os twips` avaliaram igualmente 36,
+exatamente como suas variantes sem sinal.
+
+Comparadas às contagens anteriores registradas para as chamadas com sinal no
+primeiro argumento, houve redução de 103 para 94 candidatos; para `Mova a
+caixa usando 0 e - os twips`, de 51 para 36. Ainda assim, o sinal inicial
+continua associado a 94 candidatos, contra 36 na variante sem sinal. Portanto,
+a pré-filtragem ainda não é equivalente entre essas duas formas. Os tempos
+anteriores eram medições pontuais; não são diretamente comparáveis à mediana
+de 7 execuções desta rodada.

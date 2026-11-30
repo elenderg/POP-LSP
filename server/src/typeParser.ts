@@ -9173,6 +9173,17 @@ function getKnownRoutineArgumentType(
     };
   }
   const parsedExpression = parseRoutineExpression(source, argument, []);
+  if (parsedExpression?.kind === 'unary') {
+    return getKnownRoutineArgumentType(
+      source,
+      parsedExpression.operand.range,
+      caller,
+      globalVariables,
+      symbols,
+      routines,
+      implicitDefiniteArticle
+    );
+  }
   if (parsedExpression && parsedExpression.kind !== 'operand') {
     return undefined;
   }

@@ -4568,6 +4568,51 @@ test('resolves unary negative expressions in every routine argument position', (
   );
 });
 
+test('unary signs do not prevent filtering routine candidates by argument type', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Um twip é um número.',
+    'Uma quantidade de twips é uns twips.',
+    'Os twips são uns twips.',
+    'Um byte é um número.',
+    'Uns bytes são uns bytes.',
+    'Rotina para que se mova um número usando uns números: Retorne.',
+    'Rotina para que se mova um número usando uns twips: Retorne.',
+    'Rotina para que se mova um número usando uns bytes: Retorne.',
+    'Rotina para que se teste:',
+    '  Mova 1 usando os twips.',
+    '  Mova 1 usando - os twips.',
+    '  Retorne.'
+  ].join('\n');
+  let metrics;
+  const parsed = parseTypeDeclarations(
+    source,
+    undefined,
+    value => { metrics = value; }
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste'
+  );
+  const calls = caller?.calls ?? [];
+  const profiles = metrics.routineResolutionProfile.slowestCalls;
+  const candidatesFor = statement =>
+    profiles.find(profile =>
+      source.slice(profile.rangeStart, profile.rangeEnd)
+        .trim()
+        .replace(/\.$/u, '') === statement
+    )?.candidatesExamined;
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    calls.map(call => call.target?.parameters[1].type.normalizedName),
+    ['twips', 'twips']
+  );
+  assert.equal(
+    candidatesFor('Mova 1 usando - os twips'),
+    candidatesFor('Mova 1 usando os twips')
+  );
+});
+
 test('resolves slash-containing names and slash-separated fractions', () => {
   const source = [
     'Um número é uma estrutura.',
