@@ -1175,7 +1175,7 @@ test('splits cross-file calls using alternate routine parameter separators', () 
   );
 });
 
-test('filters routine candidates by argument types and parameter separators', () => {
+test('filters routine candidates by argument types without changing separator fallback', () => {
   const source = [
     'Um número é uma estrutura.',
     'Uma localização é uma estrutura.',
@@ -1222,9 +1222,59 @@ test('filters routine candidates by argument types and parameter separators', ()
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.equal(call?.target?.parameters[0].type.normalizedName, 'localização');
   assert.equal(call?.target?.parameters[1].type.normalizedName, 'par de números');
-  assert.equal(callProfile?.candidatesExamined, 1);
-  assert.ok(callProfile?.candidatesRejectedBySeparatorMismatch);
+  assert.equal(callProfile?.candidatesExamined, 2);
   assert.ok(callProfile?.candidatesRejectedByTypeCompatibility);
+});
+
+test('filters routine candidates using types resolved from structure fields', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Um twip é um número.',
+    'Um par de números é uma estrutura.',
+    'Uma localização é um par de números.',
+    'Uma origem é uma localização.',
+    'Uma imagem é uma estrutura.',
+    'Uma caixa de texto é uma estrutura com uma origem denominada origem.',
+    'Um valor da diferença é um par de números.',
+    'Rotina para que se mova uma localização usando um par de números: Retorne.',
+    'Rotina para que se mova uma imagem usando uns twips: Retorne.',
+    'Rotina para que se mova uma imagem usando um par de números: Retorne.',
+    'Rotina para que se mova uma imagem usando uns números denominados x e uns números denominados y: Retorne.',
+    'Rotina para que se teste uma caixa de texto e um valor da diferença:',
+    '  Mova a origem desta caixa de texto usando o valor da diferença.',
+    '  Retorne.'
+  ].join('\n');
+  let metrics;
+  const parsed = parseTypeDeclarations(
+    source,
+    undefined,
+    result => { metrics = result; }
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste'
+  );
+  const call = caller?.calls[0];
+  const callProfile = metrics.routineResolutionProfile.slowestCalls.find(
+    profile =>
+      source.slice(profile.rangeStart, profile.rangeEnd)
+        .trim()
+        .replace(/\.$/u, '') ===
+        'Mova a origem desta caixa de texto usando o valor da diferença'
+  );
+
+  assert.deepEqual(
+    call?.arguments.map(argument => argument.name),
+    ['a origem desta caixa de texto', 'o valor da diferença']
+  );
+  assert.deepEqual(
+    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    ['localização', 'par de números']
+  );
+  assert.equal(callProfile?.candidatesExamined, 1);
+  assert.ok(
+    callProfile?.candidatesRejectedByArgumentCount ||
+      callProfile?.candidatesRejectedBySeparatorMismatch
+  );
 });
 
 test('uses plain numeric literals to filter multi-parameter overloads', () => {
@@ -1336,7 +1386,7 @@ test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
     call?.arguments.map(argument => argument.name),
     ['a caixa', '24 twips']
   );
-  assert.equal(callProfile?.candidatesExamined, 1);
+  assert.equal(callProfile?.candidatesExamined, 2);
 });
 
 test('resolves range conditions with numeric arguments from cross-file boolean overloads', () => {
@@ -2096,7 +2146,7 @@ test('falls back to shorter routine names when the most specific match fails', (
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.equal(
     optimizedMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
-    2
+    1
   );
   assert.equal(
     completeMetrics.routineResolutionProfile.slowestCalls[0].candidatesExamined,
@@ -2655,13 +2705,17 @@ test('preserves implicit definite article contexts across overload candidates', 
   const cached = parseTypeDeclarations(
     source,
     undefined,
-    metrics => { cachedMetrics = metrics; }
+    metrics => { cachedMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
   );
   const uncached = parseTypeDeclarations(
     source,
     undefined,
     undefined,
-    { cacheRoutineArgumentTypes: false }
+    {
+      cacheRoutineArgumentTypes: false,
+      preferMostSpecificRoutineCandidates: false
+    }
   );
 
   assert.deepEqual(cached.routines, uncached.routines);

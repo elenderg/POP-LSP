@@ -3966,7 +3966,7 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
         ? orderRoutineNameMatchesByParameterSpecificity(compatibleCandidateMatches, symbols)
         : compatibleCandidateMatches;
     const candidateMatches = preferMostSpecificRoutineCandidates
-        ? filterRoutineNameMatchesByKnownArguments(source, statementRange, orderedCandidateMatches, caller, globalVariables, symbols)
+        ? filterRoutineNameMatchesByKnownArguments(source, statementRange, orderedCandidateMatches, caller, globalVariables, symbols, routines)
         : orderedCandidateMatches;
     if (activeRoutineResolutionProfileCounters?.currentCall) {
         activeRoutineResolutionProfileCounters.currentCall.normalizedName =
@@ -4334,6 +4334,7 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
             distance: totalDistance,
             nameLength: nameEnd - statementRange.start,
             trailingNameSuffixMatchLength: nameMatch.trailingNameSuffixMatchLength ?? 0,
+            separatorSpecificity: separatorMatch?.specificity ?? 0,
             separatorDistance
         });
         recordSlowRoutineCandidate(candidateProfile, nameMatch, candidateIndex, parameters, candidateArgumentCount, argumentSplittingMs, argumentTypeResolutionMs, expressionResolutionMs, candidateProfile ? node_perf_hooks_1.performance.now() - candidateStartedAt : 0);
@@ -4354,6 +4355,7 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
         second.trailingNameSuffixMatchLength -
             first.trailingNameSuffixMatchLength ||
         first.distance - second.distance ||
+        second.separatorSpecificity - first.separatorSpecificity ||
         first.separatorDistance - second.separatorDistance)[0]?.call;
     if (!resolvedCall) {
         recordUnresolvedRoutineCallReferences(source, statementRange, routines, caller, globalVariables, symbols, nameMatches);
@@ -4373,8 +4375,9 @@ function getRoutineArgumentSeparatorMatch(source, argumentsList, parameters, rou
 function getRoutineArgumentSeparatorMatchCore(source, argumentsList, parameters, routine) {
     const expectedSeparators = getRoutineParameterSeparators(source, parameters, routine);
     if (!expectedSeparators) {
-        return { distance: 0, mismatch: false };
+        return { distance: 0, mismatch: false, specificity: 0 };
     }
+    const specificity = expectedSeparators.reduce((total, separators) => total + separators.length, 0);
     let distance = 0;
     let mismatch = expectedSeparators.length !== argumentsList.length - 1;
     distance += Math.abs(expectedSeparators.length - (argumentsList.length - 1)) * 4;
@@ -4406,7 +4409,7 @@ function getRoutineArgumentSeparatorMatchCore(source, argumentsList, parameters,
             }
         }
     }
-    return { distance, mismatch };
+    return { distance, mismatch, specificity: mismatch ? 0 : specificity };
 }
 function trimRoutineTrailingNameSuffix(source, start, end, trailingNameSuffix) {
     if (!trailingNameSuffix) {
@@ -5299,59 +5302,84 @@ function orderRoutineNameMatchesByParameterSpecificity(candidates, symbols) {
     }
     return ordered;
 }
-function filterRoutineNameMatchesByKnownArguments(source, statementRange, candidates, caller, globalVariables, symbols) {
-    const knownCompatibleArguments = [];
-    const actualTypesByRange = new Map();
+function filterRoutineNameMatchesByKnownArguments(source, statementRange, candidates, caller, globalVariables, symbols, routines) {
+    const argumentDataByCandidate = new Map();
+    const argumentCountMismatches = new Set();
     for (const candidate of candidates) {
-        if (candidate.parameters.length < 2 || candidate.routine.returnParameter) {
+        const qualifier = findTrailingParentheticalQualifier(source, candidate.nameEnd, statementRange.end);
+        if (candidate.routine.name.qualifier !== qualifier?.text) {
             continue;
         }
-        const qualifier = findTrailingParentheticalQualifier(source, candidate.nameEnd, statementRange.end);
-        if (candidate.routine.name.qualifier !== qualifier?.text ||
+        if (candidate.parameters.length === 0 || candidate.routine.returnParameter) {
+            continue;
+        }
+        const argumentData = getRoutineCandidateArgumentData(source, statementRange, candidate, caller, globalVariables, symbols, routines);
+        if (!argumentData) {
+            continue;
+        }
+        if (argumentData.argumentsList.length !== candidate.parameters.length) {
+            argumentCountMismatches.add(candidate);
+            continue;
+        }
+        argumentDataByCandidate.set(candidate, argumentData);
+    }
+    const countCompatibleCandidates = candidates.filter(candidate => !argumentCountMismatches.has(candidate));
+    const knownCompatibleArguments = [];
+    const actualTypesByRange = new Map();
+    for (const candidate of countCompatibleCandidates) {
+        if (candidate.parameters.length < 2 ||
+            candidate.routine.returnParameter ||
             candidate.trailingNameSuffix &&
                 !candidate.trailingNameSuffixMatchLength) {
             continue;
         }
-        const argumentEnd = trimRoutineTrailingNameSuffix(source, candidate.nameEnd, qualifier?.start ?? statementRange.end, candidate.trailingNameSuffix);
-        const argumentRange = trimRange(source, candidate.nameEnd, argumentEnd);
-        const separatedArguments = splitRoutineArgumentsUsingParameterSeparators(source, argumentRange, candidate.parameters, candidate.routine);
-        const argumentsList = trimScalarRoutineArgumentPrefixes(source, separatedArguments ?? splitRoutineArguments(source, argumentRange), candidate.parameters, symbols);
-        if (argumentsList.length !== candidate.parameters.length) {
+        const argumentData = argumentDataByCandidate.get(candidate);
+        if (!argumentData) {
             continue;
         }
-        const seedSeparatorMatch = getRoutineArgumentSeparatorMatch(source, argumentsList, candidate.parameters, candidate.routine);
+        const seedSeparatorMatch = getRoutineArgumentSeparatorMatch(source, argumentData.argumentsList, candidate.parameters, candidate.routine);
         if (seedSeparatorMatch?.mismatch) {
             continue;
         }
-        const actualTypes = argumentsList.map(argument => {
-            const key = `${argument.start}:${argument.end}`;
+        const actualTypes = argumentData.argumentsList.map(argument => {
+            const implicitDefiniteArticle = candidate.implicitDefiniteArticle === true ||
+                hasContractedDefiniteArticleBefore(source, argument.start, candidate.nameEnd);
+            const key = `${argument.start}:${argument.end}:` +
+                `${implicitDefiniteArticle ? 1 : 0}`;
             if (!actualTypesByRange.has(key)) {
-                actualTypesByRange.set(key, getKnownRoutineArgumentType(source, argument, caller, globalVariables, symbols) ?? null);
+                actualTypesByRange.set(key, getKnownRoutineArgumentType(source, argument, caller, globalVariables, symbols, routines, implicitDefiniteArticle) ?? null);
             }
             return actualTypesByRange.get(key) ?? null;
         });
         if (!actualTypes.every((type) => type !== null)) {
             continue;
         }
-        if (actualTypes.some((type, index) => !isKnownRoutineArgumentCompatible(source, argumentsList[index], type, candidate.parameters[index].type.name, symbols))) {
+        if (actualTypes.some((type, index) => !isKnownRoutineArgumentCompatible(source, argumentData.argumentsList[index], type, candidate.parameters[index].type.name, symbols))) {
             continue;
         }
         knownCompatibleArguments.push({
             nameMatch: candidate,
-            argumentEnd,
-            argumentsList,
+            argumentEnd: argumentData.argumentEnd,
+            argumentsList: argumentData.argumentsList,
             actualTypes
         });
     }
     if (knownCompatibleArguments.length === 0) {
-        return candidates;
+        if (activeRoutineResolutionProfileCounters?.currentCall) {
+            activeRoutineResolutionProfileCounters.currentCall
+                .candidatesRejectedByArgumentCount += argumentCountMismatches.size;
+        }
+        return countCompatibleCandidates;
+    }
+    if (activeRoutineResolutionProfileCounters?.currentCall) {
+        activeRoutineResolutionProfileCounters.currentCall
+            .candidatesRejectedByArgumentCount += argumentCountMismatches.size;
     }
     const separatorMismatches = new Set();
-    const argumentCountMismatches = new Set();
     const incompatibleCandidates = new Set();
     const compatibleCandidates = new Set();
     for (const knownArguments of knownCompatibleArguments) {
-        for (const candidate of candidates) {
+        for (const candidate of countCompatibleCandidates) {
             if (candidate.nameEnd !== knownArguments.nameMatch.nameEnd ||
                 candidate.routine.returnParameter) {
                 continue;
@@ -5360,20 +5388,19 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
             if (candidate.routine.name.qualifier !== qualifier?.text) {
                 continue;
             }
-            const argumentEnd = trimRoutineTrailingNameSuffix(source, candidate.nameEnd, qualifier?.start ?? statementRange.end, candidate.trailingNameSuffix);
-            if (argumentEnd !== knownArguments.argumentEnd) {
+            const argumentData = argumentDataByCandidate.get(candidate);
+            if (!argumentData ||
+                argumentData.argumentEnd !== knownArguments.argumentEnd ||
+                !areRoutineArgumentRangesEqual(argumentData.argumentsList, knownArguments.argumentsList)) {
                 continue;
             }
-            const separatorMatch = getRoutineArgumentSeparatorMatch(source, knownArguments.argumentsList, candidate.parameters, candidate.routine);
-            if (separatorMatch?.mismatch) {
+            const separatorMatch = getRoutineArgumentSeparatorMatch(source, argumentData.argumentsList, candidate.parameters, candidate.routine);
+            if (separatorMatch?.mismatch &&
+                argumentData.argumentsList.slice(1).some(argument => isScalarRoutineLiteral(source, argument))) {
                 separatorMismatches.add(candidate);
                 continue;
             }
-            if (candidate.parameters.length !== knownArguments.argumentsList.length) {
-                argumentCountMismatches.add(candidate);
-                continue;
-            }
-            if (knownArguments.actualTypes.some((type, index) => !isKnownRoutineArgumentCompatible(source, knownArguments.argumentsList[index], type, candidate.parameters[index].type.name, symbols))) {
+            if (knownArguments.actualTypes.some((type, index) => !isKnownRoutineArgumentCompatible(source, argumentData.argumentsList[index], type, candidate.parameters[index].type.name, symbols))) {
                 incompatibleCandidates.add(candidate);
             }
             else {
@@ -5386,39 +5413,99 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
             .candidatesRejectedBySeparatorMismatch +=
             [...separatorMismatches].filter(candidate => !compatibleCandidates.has(candidate)).length;
         activeRoutineResolutionProfileCounters.currentCall
-            .candidatesRejectedByArgumentCount +=
-            [...argumentCountMismatches].filter(candidate => !compatibleCandidates.has(candidate)).length;
-        activeRoutineResolutionProfileCounters.currentCall
             .candidatesRejectedByTypeCompatibility +=
             [...incompatibleCandidates].filter(candidate => !compatibleCandidates.has(candidate)).length;
     }
-    return candidates.filter(candidate => compatibleCandidates.has(candidate) ||
+    return countCompatibleCandidates.filter(candidate => compatibleCandidates.has(candidate) ||
         !separatorMismatches.has(candidate) &&
-            !argumentCountMismatches.has(candidate) &&
             !incompatibleCandidates.has(candidate));
 }
-function getKnownRoutineArgumentType(source, argument, caller, globalVariables, symbols) {
+function getRoutineCandidateArgumentData(source, statementRange, candidate, caller, globalVariables, symbols, routines) {
+    const qualifier = findTrailingParentheticalQualifier(source, candidate.nameEnd, statementRange.end);
+    if (candidate.routine.name.qualifier !== qualifier?.text) {
+        return undefined;
+    }
+    const argumentEnd = trimRoutineTrailingNameSuffix(source, candidate.nameEnd, qualifier?.start ?? statementRange.end, candidate.trailingNameSuffix);
+    const argumentRange = trimRange(source, candidate.nameEnd, argumentEnd);
+    const localVariable = parseLocalVariableDeclaration(source, argumentRange, symbols);
+    const localVariablesByArgument = new Map();
+    let argumentsList;
+    if (localVariable?.inputArgumentRange) {
+        const precedingArgumentsRange = trimTrailingWord(source, trimRange(source, argumentRange.start, localVariable.range.start), 'para');
+        argumentsList = [
+            ...splitRoutineArguments(source, precedingArgumentsRange).filter(argument => normalizeTypeName(source.slice(argument.start, argument.end)) !== 'para'),
+            localVariable.name.range,
+            localVariable.inputArgumentRange
+        ];
+        localVariablesByArgument.set(argumentsList.length - 2, localVariable);
+    }
+    else {
+        argumentsList = splitRoutineArguments(source, argumentRange);
+    }
+    const separatedArguments = splitRoutineArgumentsUsingParameterSeparators(source, argumentRange, candidate.parameters, candidate.routine);
+    if (separatedArguments) {
+        argumentsList = separatedArguments;
+    }
+    if (argumentsList.length < candidate.parameters.length &&
+        localVariablesByArgument.size === 0) {
+        argumentsList = splitScalarRoutineArguments(source, argumentsList, candidate.parameters, caller, globalVariables, symbols, routines);
+    }
+    argumentsList = trimScalarRoutineArgumentPrefixes(source, argumentsList, candidate.parameters, symbols);
+    return { argumentEnd, argumentsList };
+}
+function areRoutineArgumentRangesEqual(first, second) {
+    return first.length === second.length &&
+        first.every((range, index) => range.start === second[index].start &&
+            range.end === second[index].end);
+}
+function getKnownRoutineArgumentType(source, argument, caller, globalVariables, symbols, routines, implicitDefiniteArticle) {
     if (isSimpleDefiniteArticleRoutineVariableArgument(source, argument, caller, globalVariables)) {
         const article = readWord(source, argument.start, argument.end);
         if (article) {
             const variableName = normalizeTypeName(source.slice(article.end, argument.end));
-            return resolveVariableType(caller, globalVariables, variableName);
+            const variableType = resolveVariableType(caller, globalVariables, variableName);
+            if (variableType) {
+                return { type: variableType };
+            }
         }
     }
     const scalarType = resolveScalarLiteralType(source, argument, symbols);
     if (scalarType) {
-        return scalarType;
+        return { type: scalarType };
     }
     const literal = parseGlobalVariableLiteral(source, argument);
     const literalTypeName = literal
         ? inferGlobalVariableTypeName(literal)
         : undefined;
-    return literalTypeName
-        ? createSyntheticTypeReference(literalTypeName, argument)
-        : undefined;
+    if (literalTypeName) {
+        return {
+            type: createSyntheticTypeReference(literalTypeName, argument)
+        };
+    }
+    const parsedExpression = parseRoutineExpression(source, argument, []);
+    if (parsedExpression && parsedExpression.kind !== 'operand') {
+        return undefined;
+    }
+    const directType = resolveIndefiniteTypeArgument(source, argument, symbols);
+    if (directType) {
+        return { type: directType };
+    }
+    const directVariableName = normalizeTypeName(source.slice(argument.start, argument.end));
+    if (findRoutineVariable(caller, directVariableName) ||
+        globalVariables.lookup(directVariableName)) {
+        const variableType = resolveVariableType(caller, globalVariables, directVariableName);
+        if (variableType) {
+            return { type: variableType };
+        }
+    }
+    if (findStructureAccessMarkers(source, argument).length === 0) {
+        return undefined;
+    }
+    const argumentType = resolveRoutineArgumentType(source, argument, caller, globalVariables, symbols, [], routines, [], [], implicitDefiniteArticle);
+    return argumentType ? { type: argumentType } : undefined;
 }
 function isKnownRoutineArgumentCompatible(source, argument, actualType, expectedTypeName, symbols) {
-    return getRoutineArgumentTypeDistance(actualType, expectedTypeName, symbols) !== undefined ||
+    return getRoutineArgumentTypeDistance(actualType.type, expectedTypeName, symbols) !== undefined ||
         getLiteralRoutineArgumentTypeDistance(source, argument, expectedTypeName, symbols) !== undefined;
 }
 function isSimpleDefiniteArticleRoutineVariableArgument(source, argument, caller, globalVariables) {
