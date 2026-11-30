@@ -1850,7 +1850,12 @@ documents.onDidOpen(({ document }) => {
             sourceBytes: Buffer.byteLength(source, 'utf8')
         });
     }
-    void updateDocumentSymbols();
+    const documentPath = (0, node_url_1.fileURLToPath)(document.uri);
+    const documentDirectory = (0, node_path_1.dirname)(documentPath);
+    const directoryAlreadyIndexed = [...workspaceDirectorySnapshots.keys()]
+        .some(directory => getWorkspacePathKey(directory) === getWorkspacePathKey(documentDirectory));
+    void updateDocumentSymbols((0, node_path_1.extname)(documentPath).toLocaleLowerCase() === '.pop' &&
+        !directoryAlreadyIndexed);
 });
 documents.onDidChangeContent(({ document }) => {
     if (profileEnabled) {

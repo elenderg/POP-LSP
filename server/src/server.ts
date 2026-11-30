@@ -2455,7 +2455,16 @@ documents.onDidOpen(({ document }) => {
       sourceBytes: Buffer.byteLength(source, 'utf8')
     });
   }
-  void updateDocumentSymbols();
+  const documentPath = fileURLToPath(document.uri);
+  const documentDirectory = dirname(documentPath);
+  const directoryAlreadyIndexed = [...workspaceDirectorySnapshots.keys()]
+    .some(directory =>
+      getWorkspacePathKey(directory) === getWorkspacePathKey(documentDirectory)
+    );
+  void updateDocumentSymbols(
+    extname(documentPath).toLocaleLowerCase() === '.pop' &&
+      !directoryAlreadyIndexed
+  );
 });
 
 documents.onDidChangeContent(({ document }) => {

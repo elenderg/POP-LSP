@@ -171,6 +171,145 @@ test('indexes root POP files at startup when the client reports no workspace fol
   }
 });
 
+test('indexes sibling POP files when opening a file outside the workspace folder', async () => {
+  const temporaryDirectory = fs.mkdtempSync(
+    path.join(os.tmpdir(), 'pop-lsp-sibling-catalog-')
+  );
+  const workspace = path.join(temporaryDirectory, 'workspace');
+  const sourceDirectory = path.join(temporaryDirectory, 'sources');
+  const nestedDirectory = path.join(sourceDirectory, 'nested');
+  fs.mkdirSync(workspace);
+  fs.mkdirSync(nestedDirectory, { recursive: true });
+
+  const openedPath = path.join(sourceDirectory, 'consumer.pop');
+  const siblingPath = path.join(sourceDirectory, 'types.pop');
+  const nestedPath = path.join(nestedDirectory, 'nested.pop');
+  const openedUri = pathToFileURL(openedPath).toString();
+  const siblingUri = pathToFileURL(siblingPath).toString();
+  const workspaceFolder = {
+    uri: pathToFileURL(workspace).toString(),
+    name: 'sibling-catalog-test'
+  };
+  const openedSource = [
+    'Um cliente é uma localização.',
+    'Rotina para que se teste:',
+    '  Execute algo.',
+    '  Empilhe a configuração.',
+    '  Retorne.'
+  ].join('\n');
+  writeWindows1252(openedPath, openedSource);
+  writeWindows1252(siblingPath, [
+    'Uma localização é uma estrutura.',
+    'A configuração é um byte.',
+    'Rotina para que se execute algo:',
+    '  Retorne.'
+  ].join('\n'));
+  writeWindows1252(nestedPath, 'Um tipo aninhado é um byte.');
+
+  const child = spawn(
+    process.execPath,
+    [path.resolve(__dirname, '../out/server.js'), '--stdio'],
+    {
+      env: { ...process.env, POP_LSP_PROFILE: '1' },
+      stdio: ['pipe', 'pipe', 'pipe']
+    }
+  );
+  const client = createLspClient(child, workspaceFolder);
+  let stderr = '';
+  child.stderr.on('data', data => {
+    stderr += data.toString();
+  });
+
+  try {
+    const initialize = await client.request('initialize', {
+      processId: process.pid,
+      rootUri: workspaceFolder.uri,
+      workspaceFolders: [workspaceFolder],
+      capabilities: {
+        workspace: { workspaceFolders: { supported: true } }
+      }
+    });
+    assert.ok(initialize.result);
+    client.send({ jsonrpc: '2.0', method: 'initialized', params: {} });
+
+    await waitForEvent(
+      client.events,
+      event => event.event === 'workspace-refresh' &&
+        event.documents === 0,
+      'the empty workspace catalog'
+    );
+    const refreshStartIndex = client.events.length;
+    client.send({
+      jsonrpc: '2.0',
+      method: 'textDocument/didOpen',
+      params: {
+        textDocument: {
+          uri: openedUri,
+          languageId: 'portugues-puro',
+          version: 1,
+          text: openedSource
+        }
+      }
+    });
+
+    const refresh = await waitForEvent(
+      client.events,
+      event => event.event === 'workspace-refresh' &&
+        event.requestId === 0 &&
+        event.documents === 2,
+      'the opened file and its same-directory sibling catalog',
+      refreshStartIndex
+    );
+    assert.equal(refresh.documents, 2);
+
+    for (const needle of ['localização', 'Execute algo', 'configuração']) {
+      const referenceOffset = openedSource.indexOf(needle);
+      const definition = await client.request('textDocument/definition', {
+        textDocument: { uri: openedUri },
+        position: {
+          line: openedSource.slice(0, referenceOffset).split('\n').length - 1,
+          character: referenceOffset -
+            openedSource.lastIndexOf('\n', referenceOffset) - 1
+        }
+      });
+      const definitionLocations = Array.isArray(definition.result)
+        ? definition.result
+        : definition.result
+          ? [definition.result]
+          : [];
+      assert.ok(
+        definitionLocations.some(location => location.uri === siblingUri),
+        `Expected "${needle}" to resolve in ${siblingUri}, got ${JSON.stringify(definitionLocations)}`
+      );
+    }
+
+    const nestedSymbols = await client.request('workspace/symbol', {
+      query: 'aninhado'
+    });
+    assert.equal(
+      nestedSymbols.result.some(symbol =>
+        symbol.location.uri === pathToFileURL(nestedPath).toString()
+      ),
+      false
+    );
+
+    await client.request('shutdown', null);
+    client.send({ jsonrpc: '2.0', method: 'exit', params: null });
+    await once(child, 'close');
+  } catch (error) {
+    child.stdin.end();
+    if (child.exitCode === null) {
+      child.kill();
+      await once(child, 'close');
+    }
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)}\n${stderr}`
+    );
+  } finally {
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+  }
+});
+
 test('reuses dependency-independent documents despite unrelated diagnostics', async () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'pop-lsp-context-'));
   const alphaPath = path.join(workspace, 'alpha.pop');
