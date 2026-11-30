@@ -1,80 +1,76 @@
-# 10 slowest distinct statements in `cores.pop`
+# 10 slowest distinct multi-candidate statements
 
-Perfil executado sobre os 22 arquivos reais em `/home/admin/teste/`, decodificados
-como Windows-1252. Foram considerados os 3.031 statements de `cores.pop`, usando
-o catálogo contextual sem duplicar as rotinas locais do próprio arquivo. A lista
-foi ordenada pelo tempo de resolução, removendo repetições de statements. Para
-cada statement, os candidatos abaixo são os cinco primeiros na ordem de avaliação.
+Benchmark do catálogo contextual dos 21 arquivos `.pop` em `server/testes/`,
+decodificados como Windows-1252. Foram perfiladas 9.498 chamadas; os statements
+abaixo estão ordenados pelo tempo de resolução, sem repetir statements. Para
+cada um, são listados os cinco primeiros candidatos avaliados.
 
-`Pinte 1 quadrado` agora avalia um candidato; por isso não aparece entre os
-statements com múltiplos candidatos abaixo.
+1. `Mova a localização usando o par de números`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-1. `Pinte o tamanho do quadrado vezes os quadrados vezes a raiz de dois dividido por 1 quadrado` (111 candidatos)
-   - `pinte` — parâmetros: `byte`
-   - `pinte` — parâmetros: `linha reta`, `caixa`
-   - `pinte` — parâmetros: `linha reta`, `caixa`
-   - `pinte` — parâmetros: `quadrados`
-   - `pinte` — sufixo `na diagonal`; parâmetros: `quadrados`
+2. `Mova a caixa usando o par de números`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-2. `Pinte o tamanho do quadrado vezes os quadrados dividido por 1 quadrado` (111 candidatos)
-   - `pinte` — parâmetros: `byte`
-   - `pinte` — parâmetros: `linha reta`, `caixa`
-   - `pinte` — parâmetros: `linha reta`, `caixa`
-   - `pinte` — parâmetros: `quadrados`
-   - `pinte` — sufixo `na diagonal`; parâmetros: `quadrados`
+3. `Mova o subtexto usando 1`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-3. `Ande 3 quadrados menos 5/8 quadrados` (8 candidatos)
-   - `ande` — parâmetros: `twips`
-   - `ande` — sufixo `para baixo`; parâmetros: `twips`
-   - `ande` — sufixo `para a esquerda`; parâmetros: `twips`
-   - `ande` — sufixo `para a direita`; parâmetros: `twips`
-   - `ande` — sufixo `para cima`; parâmetros: `twips`
+4. `Mova a origem desta caixa de texto usando o valor da diferença`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-4. `Pinte 1 quadrado menos 1/2 quadrado` (111 candidatos)
-   - `pinte` — parâmetros: `byte`
-   - `pinte` — parâmetros: `linha reta`, `caixa`
-   - `pinte` — parâmetros: `linha reta`, `caixa`
-   - `pinte` — parâmetros: `quadrados`
-   - `pinte` — sufixo `na diagonal`; parâmetros: `quadrados`
+5. `Mova a localização usando o canto superior esquerdo desta caixa de texto`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-5. `Atribua o número vezes 10 à luminosidade` (86 candidatos)
-   - `atribua` — parâmetros: `matiz`, `saturação`, `luminosidade`, `cor`
-   - `atribua` — parâmetros: `cor`, `cor`
-   - `atribua` — parâmetros: `nome`, `altura`, `fonte`
-   - `atribua` — parâmetros: `nome`, `fonte`
-   - `atribua` — parâmetros: `fonte`, `fonte`
+6. `Mova a caixa de texto usando o valor da diferença`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-6. `Escolha aleatoriamente a saturação desta cor entre a saturação desta segunda cor e a saturação desta terceira cor` (51 candidatos)
-   - `escolha aleatoriamente` — parâmetros: `cor bem escura`
-   - `escolha aleatoriamente` — parâmetros: `cor muito escura`
-   - `escolha aleatoriamente` — parâmetros: `cor bem clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muito clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muitísssimo escura`
+7. `Mova o subtexto usando a delimitação de corte textual`
+   - `mova` — parâmetros: `vértice`, `twips`
+   - `mova` — parâmetros: `vértice`, `twips`
+   - `mova` — parâmetros: `vértice`, `twips`
+   - `mova` — parâmetros: `vértice`, `twips`
+   - `mova` — parâmetros: `vértice`, `localização`
 
-7. `Atribua o tamanho da letra deste contexto dividido por 4 para um tamanho` (86 candidatos)
-   - `atribua` — parâmetros: `matiz`, `saturação`, `luminosidade`, `cor`
-   - `atribua` — parâmetros: `cor`, `cor`
-   - `atribua` — parâmetros: `nome`, `altura`, `fonte`
-   - `atribua` — parâmetros: `nome`, `fonte`
-   - `atribua` — parâmetros: `fonte`, `fonte`
+8. `Mova a imagem usando o valor da diferença`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-8. `Escolha aleatoriamente a matiz desta cor entre a matiz desta segunda cor e a matiz desta terceira cor` (51 candidatos)
-   - `escolha aleatoriamente` — parâmetros: `cor bem escura`
-   - `escolha aleatoriamente` — parâmetros: `cor muito escura`
-   - `escolha aleatoriamente` — parâmetros: `cor bem clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muito clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muitísssimo escura`
+9. `Mova a caixa usando o valor da diferença`
+   - `mova` — parâmetros: `índice`, `número`
+   - `mova` — parâmetros: `imagem`, `twips`
+   - `mova` — parâmetros: `imagem`, `par de números`
+   - `mova` — parâmetros: `imagem`, `números`, `números`
+   - `mova` — parâmetros: `imagem`, `twips`
 
-9. `Escolha aleatoriamente a matiz desta cor vibrante entre 0 e 3600` (51 candidatos)
-   - `escolha aleatoriamente` — parâmetros: `cor bem escura`
-   - `escolha aleatoriamente` — parâmetros: `cor muito escura`
-   - `escolha aleatoriamente` — parâmetros: `cor bem clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muito clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muitísssimo escura`
-
-10. `Escolha aleatoriamente a luminosidade desta cor entre a luminosidade desta segunda cor e a luminosidade desta terceira cor` (51 candidatos)
-    - `escolha aleatoriamente` — parâmetros: `cor bem escura`
-    - `escolha aleatoriamente` — parâmetros: `cor muito escura`
-    - `escolha aleatoriamente` — parâmetros: `cor bem clara`
-    - `escolha aleatoriamente` — parâmetros: `cor muito clara`
-    - `escolha aleatoriamente` — parâmetros: `cor muitísssimo escura`
+10. `Mova a caixa intacta desta imagem usando o par de números`
+    - `mova` — parâmetros: `índice`, `número`
+    - `mova` — parâmetros: `imagem`, `twips`
+    - `mova` — parâmetros: `imagem`, `par de números`
+    - `mova` — parâmetros: `imagem`, `números`, `números`
+    - `mova` — parâmetros: `imagem`, `twips`

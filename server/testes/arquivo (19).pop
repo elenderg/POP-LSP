@@ -31,7 +31,7 @@ Rotina para que se crie um objeto pdf usando um categoria:
   Aloque memória para o objeto pdf.
   Atribua a categoria à categoria deste objeto pdf.
 
-Rotina para que se crie um marcador pdf usando um título de índice remissivo e uma altura da página e um número denominado destinação numérica:
+Rotina para que se crie um marcador pdf usando um título de índice remissivo e uma altura denominada altura da página e um número denominado destinação numérica:
   Aloque memória para o marcador pdf.
   Atribua o título de índice remissivo ao título de índice remissivo deste marcador pdf.
   Atribua a altura da página à altura da página deste marcador pdf.
