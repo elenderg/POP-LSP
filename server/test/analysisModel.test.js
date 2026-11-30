@@ -1227,6 +1227,78 @@ test('filters routine candidates by argument types and parameter separators', ()
   assert.ok(callProfile?.candidatesRejectedByTypeCompatibility);
 });
 
+test('uses plain numeric literals to filter multi-parameter overloads', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Um twip é um número.',
+    'Uma string é uma estrutura.',
+    'Um subtexto é uma string.',
+    'Um par de números é uma estrutura.',
+    'Uma imagem é uma estrutura.',
+    'Rotina para que se mova uma imagem usando um par de números: Retorne.',
+    'Rotina para que se mova um subtexto usando um par de números: Retorne.',
+    'Rotina para que se mova um subtexto usando um número: Retorne.',
+    'Rotina para que se mova um subtexto usando uns twips: Retorne.',
+    'Rotina para que se teste com um subtexto denominado subtexto:',
+    '  Mova o subtexto usando 1.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const caller = optimized.routines.find(routine =>
+    routine.name.normalizedName === 'teste com'
+  );
+  const call = caller?.calls[0];
+  const findCallProfile = metrics =>
+    metrics.routineResolutionProfile.slowestCalls.find(profile =>
+      source.slice(profile.rangeStart, profile.rangeEnd)
+        .trim()
+        .replace(/\.$/u, '') === 'Mova o subtexto usando 1'
+    );
+  const optimizedProfile = findCallProfile(optimizedMetrics);
+  const completeProfile = findCallProfile(completeMetrics);
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.deepEqual(
+    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    ['subtexto', 'twips']
+  );
+  assert.equal(optimizedProfile?.candidatesExamined, 2);
+  assert.ok(optimizedProfile?.candidatesRejectedByTypeCompatibility >= 2);
+  assert.equal(completeProfile?.candidatesExamined, 4);
+});
+
+test('does not resolve a plain integer literal to a structure parameter', () => {
+  const source = [
+    'Um par de números é uma estrutura.',
+    'Rotina para que se receba um par de números: Retorne.',
+    'Rotina para que se teste:',
+    '  Receba 1.',
+    '  Retorne.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste'
+  );
+
+  assert.equal(caller?.calls[0].target, undefined);
+  assert.ok(parsed.diagnostics.some(diagnostic =>
+    diagnostic.message.startsWith('No compatible routine found')
+  ));
+});
+
 test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
   const source = [
     'Um número é uma estrutura.',

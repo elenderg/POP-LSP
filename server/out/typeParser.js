@@ -5333,8 +5333,7 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
         if (!actualTypes.every((type) => type !== null)) {
             continue;
         }
-        if (actualTypes.some((type, index) => getRoutineArgumentTypeDistance(type, candidate.parameters[index].type.name, symbols) ===
-            undefined)) {
+        if (actualTypes.some((type, index) => !isKnownRoutineArgumentCompatible(source, argumentsList[index], type, candidate.parameters[index].type.name, symbols))) {
             continue;
         }
         knownCompatibleArguments.push({
@@ -5374,7 +5373,7 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
                 argumentCountMismatches.add(candidate);
                 continue;
             }
-            if (knownArguments.actualTypes.some((type, index) => getRoutineArgumentTypeDistance(type, candidate.parameters[index].type.name, symbols) === undefined)) {
+            if (knownArguments.actualTypes.some((type, index) => !isKnownRoutineArgumentCompatible(source, knownArguments.argumentsList[index], type, candidate.parameters[index].type.name, symbols))) {
                 incompatibleCandidates.add(candidate);
             }
             else {
@@ -5406,7 +5405,21 @@ function getKnownRoutineArgumentType(source, argument, caller, globalVariables, 
             return resolveVariableType(caller, globalVariables, variableName);
         }
     }
-    return resolveScalarLiteralType(source, argument, symbols);
+    const scalarType = resolveScalarLiteralType(source, argument, symbols);
+    if (scalarType) {
+        return scalarType;
+    }
+    const literal = parseGlobalVariableLiteral(source, argument);
+    const literalTypeName = literal
+        ? inferGlobalVariableTypeName(literal)
+        : undefined;
+    return literalTypeName
+        ? createSyntheticTypeReference(literalTypeName, argument)
+        : undefined;
+}
+function isKnownRoutineArgumentCompatible(source, argument, actualType, expectedTypeName, symbols) {
+    return getRoutineArgumentTypeDistance(actualType, expectedTypeName, symbols) !== undefined ||
+        getLiteralRoutineArgumentTypeDistance(source, argument, expectedTypeName, symbols) !== undefined;
 }
 function isSimpleDefiniteArticleRoutineVariableArgument(source, argument, caller, globalVariables) {
     const article = readWord(source, argument.start, argument.end);

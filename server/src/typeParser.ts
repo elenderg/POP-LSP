@@ -8885,8 +8885,13 @@ function filterRoutineNameMatchesByKnownArguments(
       continue;
     }
     if (actualTypes.some((type, index) =>
-      getRoutineArgumentTypeDistance(type, candidate.parameters[index].type.name, symbols) ===
-        undefined
+      !isKnownRoutineArgumentCompatible(
+        source,
+        argumentsList[index],
+        type,
+        candidate.parameters[index].type.name,
+        symbols
+      )
     )) {
       continue;
     }
@@ -8946,11 +8951,13 @@ function filterRoutineNameMatchesByKnownArguments(
         continue;
       }
       if (knownArguments.actualTypes.some((type, index) =>
-        getRoutineArgumentTypeDistance(
+        !isKnownRoutineArgumentCompatible(
+          source,
+          knownArguments.argumentsList[index],
           type,
           candidate.parameters[index].type.name,
           symbols
-        ) === undefined
+        )
       )) {
         incompatibleCandidates.add(candidate);
       } else {
@@ -9005,7 +9012,37 @@ function getKnownRoutineArgumentType(
       return resolveVariableType(caller, globalVariables, variableName);
     }
   }
-  return resolveScalarLiteralType(source, argument, symbols);
+  const scalarType = resolveScalarLiteralType(source, argument, symbols);
+  if (scalarType) {
+    return scalarType;
+  }
+  const literal = parseGlobalVariableLiteral(source, argument);
+  const literalTypeName = literal
+    ? inferGlobalVariableTypeName(literal)
+    : undefined;
+  return literalTypeName
+    ? createSyntheticTypeReference(literalTypeName, argument)
+    : undefined;
+}
+
+function isKnownRoutineArgumentCompatible(
+  source: string,
+  argument: SourceRange,
+  actualType: TypeReference,
+  expectedTypeName: string,
+  symbols: TypeSymbolTable
+): boolean {
+  return getRoutineArgumentTypeDistance(
+    actualType,
+    expectedTypeName,
+    symbols
+  ) !== undefined ||
+    getLiteralRoutineArgumentTypeDistance(
+      source,
+      argument,
+      expectedTypeName,
+      symbols
+    ) !== undefined;
 }
 
 function isSimpleDefiniteArticleRoutineVariableArgument(
