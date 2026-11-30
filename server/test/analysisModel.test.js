@@ -1175,6 +1175,98 @@ test('splits cross-file calls using alternate routine parameter separators', () 
   );
 });
 
+test('filters routine candidates by argument types and parameter separators', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Uma localização é uma estrutura.',
+    'Um par de números é uma estrutura.',
+    'Uma imagem é uma estrutura.',
+    'Uma caixa é uma estrutura.',
+    'Um índice é um número.',
+    'Um twip é um número.',
+    'Rotina para que se mova um índice sobre um número: Retorne.',
+    'Rotina para que se mova uma imagem usando uns twips: Retorne.',
+    'Rotina para que se mova uma imagem usando um par de números: Retorne.',
+    'Rotina para que se mova uma localização para um par de números: Retorne.',
+    'Rotina para que se mova uma caixa usando um par de números: Retorne.',
+    'Rotina para que se mova uma localização usando uns números denominados x e uns números denominados y: Retorne.',
+    'Rotina para que se mova uma localização usando um par de números: Retorne.',
+    'Rotina para que se teste com uma localização denominada localização e um par de números denominado par de números:',
+    '  Mova a localização usando o par de números.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    undefined,
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const caller = optimized.routines.find(routine =>
+    routine.name.normalizedName === 'teste com'
+  );
+  const call = caller?.calls[0];
+  const callProfile = optimizedMetrics.routineResolutionProfile.slowestCalls.find(
+    profile =>
+      source.slice(profile.rangeStart, profile.rangeEnd)
+        .trim()
+        .replace(/\.$/u, '') === 'Mova a localização usando o par de números'
+  );
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(call?.target?.parameters[0].type.normalizedName, 'localização');
+  assert.equal(call?.target?.parameters[1].type.normalizedName, 'par de números');
+  assert.equal(callProfile?.candidatesExamined, 1);
+  assert.ok(callProfile?.candidatesRejectedBySeparatorMismatch);
+  assert.ok(callProfile?.candidatesRejectedByTypeCompatibility);
+});
+
+test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Uma caixa é uma estrutura.',
+    'Um twip é um número.',
+    'Rotina para que se mova uns twips: Retorne.',
+    'Rotina para que se mova uma caixa para baixo uns twips: Retorne.',
+    'Rotina para que se teste com uma caixa denominada caixa:',
+    '  Mova a caixa para baixo 24 twips.',
+    '  Retorne.'
+  ].join('\n');
+  let metrics;
+  const parsed = parseTypeDeclarations(
+    source,
+    undefined,
+    value => { metrics = value; }
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste com'
+  );
+  const call = caller?.calls[0];
+  const callProfile = metrics.routineResolutionProfile.slowestCalls.find(
+    profile =>
+      source.slice(profile.rangeStart, profile.rangeEnd)
+        .trim()
+        .replace(/\.$/u, '') === 'Mova a caixa para baixo 24 twips'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    ['caixa', 'twips']
+  );
+  assert.deepEqual(
+    call?.arguments.map(argument => argument.name),
+    ['a caixa', '24 twips']
+  );
+  assert.equal(callProfile?.candidatesExamined, 1);
+});
+
 test('resolves range conditions with numeric arguments from cross-file boolean overloads', () => {
   const { documents } = createWorkspace([
     {
@@ -2360,7 +2452,7 @@ test('rejects overloads with a different parameter order before resolving them',
     [['byte', 'estrutura'], ['estrutura', 'byte'], undefined]
   );
   assert.equal(profileFor('faça algo com o x e o y').candidatesExamined, 1);
-  assert.equal(profileFor('faça algo com o y e o x').candidatesExamined, 2);
+  assert.equal(profileFor('faça algo com o y e o x').candidatesExamined, 1);
   assert.equal(profileFor('faça algo com o x e y e o y').resolved, false);
 });
 
