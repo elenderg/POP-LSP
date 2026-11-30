@@ -1570,6 +1570,54 @@ test('splits routine arguments at a typed parameter with no separator word', () 
   ]);
 });
 
+test('resolves scalar units passed to numeric structure parameters across files', () => {
+  const typeSource = [
+    'Um número é uma estrutura.',
+    'Um twip é um número.',
+    'Um pixel são 15 twips.'
+  ].join('\n');
+  const routineSource = [
+    'Uma caixa é uma estrutura.',
+    'Rotina para que se encolha uma caixa uns números denominados twips:',
+    '  Retorne.'
+  ].join('\n');
+  const callerSource = [
+    'Rotina para que se teste com uma caixa denominada caixa:',
+    '  Encolha a caixa 1 pixel.',
+    '  Retorne.'
+  ].join('\n');
+  const baseParseOptions = {
+    resolveRoutineCalls: false,
+    resolveRoutineParameterTypes: false
+  };
+  const base = [
+    parseTypeDeclarations(typeSource, undefined, undefined, baseParseOptions),
+    parseTypeDeclarations(routineSource, undefined, undefined, baseParseOptions)
+  ];
+  const catalog = {
+    declarations: base.flatMap(parsed => parsed.declarations),
+    globalVariables: base.flatMap(parsed => parsed.globalVariables),
+    routines: base.flatMap(parsed => parsed.routines)
+  };
+  const optimized = parseTypeDeclarations(callerSource, catalog);
+  const complete = parseTypeDeclarations(
+    callerSource,
+    catalog,
+    undefined,
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const call = optimized.routines[0].calls[0];
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, []);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(call.target?.name.normalizedName, 'encolha');
+  assert.deepEqual(call.arguments.map(argument => argument.name), [
+    'a caixa',
+    '1 pixel'
+  ]);
+});
+
 test('resolves preserved original parameter names with the original parameter type', () => {
   const source = [
     'Um número é uma estrutura.',

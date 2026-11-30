@@ -9546,7 +9546,10 @@ function resolveScalarRoutineArgumentType(
   symbols: TypeSymbolTable
 ): TypeReference | undefined {
   const expectedSymbol = symbols.lookup(expectedType.name);
-  if (!expectedSymbol?.isScalar) {
+  if (
+    !expectedSymbol?.isScalar &&
+    !isNumericRoutineParameterType(expectedType.name, symbols)
+  ) {
     return undefined;
   }
 
@@ -9555,6 +9558,15 @@ function resolveScalarRoutineArgumentType(
     getRoutineArgumentTypeDistance(actualType, expectedType.name, symbols) !== undefined
     ? actualType
     : undefined;
+}
+
+function isNumericRoutineParameterType(
+  typeName: string,
+  symbols: TypeSymbolTable
+): boolean {
+  return ['byte', 'número', 'fração'].some(numericType =>
+    symbols.getBaseTypeDistance(typeName, numericType) !== undefined
+  );
 }
 
 function resolveScalarLiteralType(

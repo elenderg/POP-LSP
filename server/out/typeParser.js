@@ -5771,7 +5771,8 @@ function resolveTypeOperatorArgument(source, argument, symbols) {
 }
 function resolveScalarRoutineArgumentType(source, argument, expectedType, symbols) {
     const expectedSymbol = symbols.lookup(expectedType.name);
-    if (!expectedSymbol?.isScalar) {
+    if (!expectedSymbol?.isScalar &&
+        !isNumericRoutineParameterType(expectedType.name, symbols)) {
         return undefined;
     }
     const actualType = resolveScalarLiteralType(source, argument, symbols);
@@ -5779,6 +5780,9 @@ function resolveScalarRoutineArgumentType(source, argument, expectedType, symbol
         getRoutineArgumentTypeDistance(actualType, expectedType.name, symbols) !== undefined
         ? actualType
         : undefined;
+}
+function isNumericRoutineParameterType(typeName, symbols) {
+    return ['byte', 'número', 'fração'].some(numericType => symbols.getBaseTypeDistance(typeName, numericType) !== undefined);
 }
 function resolveScalarLiteralType(source, argument, symbols) {
     const text = source.slice(argument.start, argument.end);
