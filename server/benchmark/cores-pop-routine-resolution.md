@@ -132,3 +132,18 @@ continua associado a 94 candidatos, contra 36 na variante sem sinal. Portanto,
 a pré-filtragem ainda não é equivalente entre essas duas formas. Os tempos
 anteriores eram medições pontuais; não são diretamente comparáveis à mediana
 de 7 execuções desta rodada.
+
+## Filtragem pelo tipo do primeiro argumento
+
+Nova medição do statement `Pinte a string sob o canto superior esquerdo desta
+caixa mais o deslocamento de coordenadas com a cor e a fonte`, no catálogo
+contextual dos mesmos 21 arquivos `.pop` (Windows-1252). Após uma execução de
+aquecimento, foram realizadas 7 execuções; a contagem permaneceu estável.
+
+| Candidatos antes | Candidatos após | Mediana | Intervalo |
+|---:|---:|---:|---:|
+| 57 | 16 | 15,64 ms | 12,31–22,05 ms |
+
+O statement foi resolvido em todas as execuções. A contagem caiu em 41
+candidatos (71,9%). A medição anterior de 25,81 ms era pontual, portanto a
+comparação de tempo é apenas indicativa; a nova mediana foi de 15,64 ms.

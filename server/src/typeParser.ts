@@ -8859,6 +8859,11 @@ function filterRoutineNameMatchesByKnownArguments(
     argumentsList: SourceRange[];
     actualTypes: KnownRoutineArgumentType[];
   }[] = [];
+  const incompatibleCandidatesByFirstArgument = new Set<RoutineNameMatch>();
+  const knownFirstArgumentAnchors = new Map<number, {
+    range: SourceRange;
+    type: KnownRoutineArgumentType;
+  } | null>();
   const actualTypesByRange = new Map<
     string,
     KnownRoutineArgumentType | null
@@ -8912,6 +8917,31 @@ function filterRoutineNameMatchesByKnownArguments(
       }
       return actualTypesByRange.get(key) ?? null;
     });
+    const firstArgumentType = actualTypes[0];
+    if (firstArgumentType) {
+      const firstArgument = argumentData.argumentsList[0];
+      if (!isKnownRoutineArgumentCompatible(
+        source,
+        firstArgument,
+        firstArgumentType,
+        candidate.parameters[0].type.name,
+        symbols
+      )) {
+        incompatibleCandidatesByFirstArgument.add(candidate);
+        continue;
+      }
+      if (!knownFirstArgumentAnchors.has(candidate.nameEnd)) {
+        knownFirstArgumentAnchors.set(candidate.nameEnd, {
+          range: firstArgument,
+          type: firstArgumentType
+        });
+      } else if (
+        knownFirstArgumentAnchors.get(candidate.nameEnd)?.type.type.normalizedName !==
+        firstArgumentType.type.normalizedName
+      ) {
+        knownFirstArgumentAnchors.set(candidate.nameEnd, null);
+      }
+    }
     if (!actualTypes.every(
       (type): type is KnownRoutineArgumentType => type !== null
     )) {
@@ -8936,17 +8966,50 @@ function filterRoutineNameMatchesByKnownArguments(
     });
   }
 
+  for (const [nameEnd, anchor] of knownFirstArgumentAnchors) {
+    if (!anchor) {
+      continue;
+    }
+    for (const candidate of countCompatibleCandidates) {
+      if (
+        incompatibleCandidatesByFirstArgument.has(candidate) ||
+        candidate.parameters.length === 0 ||
+        candidate.routine.returnParameter ||
+        candidate.nameEnd !== nameEnd
+      ) {
+        continue;
+      }
+      if (!isKnownRoutineArgumentCompatible(
+        source,
+        anchor.range,
+        anchor.type,
+        candidate.parameters[0].type.name,
+        symbols
+      )) {
+        incompatibleCandidatesByFirstArgument.add(candidate);
+      }
+    }
+  }
+
   if (knownCompatibleArguments.length === 0) {
     if (activeRoutineResolutionProfileCounters?.currentCall) {
       activeRoutineResolutionProfileCounters.currentCall
         .candidatesRejectedByArgumentCount += argumentCountMismatches.size;
+      activeRoutineResolutionProfileCounters.currentCall
+        .candidatesRejectedByTypeCompatibility +=
+          incompatibleCandidatesByFirstArgument.size;
     }
-    return countCompatibleCandidates;
+    return countCompatibleCandidates.filter(candidate =>
+      !incompatibleCandidatesByFirstArgument.has(candidate)
+    );
   }
 
   if (activeRoutineResolutionProfileCounters?.currentCall) {
     activeRoutineResolutionProfileCounters.currentCall
       .candidatesRejectedByArgumentCount += argumentCountMismatches.size;
+    activeRoutineResolutionProfileCounters.currentCall
+      .candidatesRejectedByTypeCompatibility +=
+        incompatibleCandidatesByFirstArgument.size;
   }
 
   const separatorMismatches = new Set<RoutineNameMatch>();
@@ -8955,6 +9018,7 @@ function filterRoutineNameMatchesByKnownArguments(
   for (const knownArguments of knownCompatibleArguments) {
     for (const candidate of countCompatibleCandidates) {
       if (
+        incompatibleCandidatesByFirstArgument.has(candidate) ||
         candidate.nameEnd !== knownArguments.nameMatch.nameEnd ||
         candidate.routine.returnParameter
       ) {
@@ -9023,9 +9087,12 @@ function filterRoutineNameMatchesByKnownArguments(
       ).length;
   }
   return countCompatibleCandidates.filter(candidate =>
-    compatibleCandidates.has(candidate) ||
-    !separatorMismatches.has(candidate) &&
-      !incompatibleCandidates.has(candidate)
+    !incompatibleCandidatesByFirstArgument.has(candidate) &&
+      (
+        compatibleCandidates.has(candidate) ||
+        !separatorMismatches.has(candidate) &&
+          !incompatibleCandidates.has(candidate)
+      )
   );
 }
 

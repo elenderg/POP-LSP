@@ -5325,6 +5325,8 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
     }
     const countCompatibleCandidates = candidates.filter(candidate => !argumentCountMismatches.has(candidate));
     const knownCompatibleArguments = [];
+    const incompatibleCandidatesByFirstArgument = new Set();
+    const knownFirstArgumentAnchors = new Map();
     const actualTypesByRange = new Map();
     for (const candidate of countCompatibleCandidates) {
         if (candidate.parameters.length < 2 ||
@@ -5351,6 +5353,24 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
             }
             return actualTypesByRange.get(key) ?? null;
         });
+        const firstArgumentType = actualTypes[0];
+        if (firstArgumentType) {
+            const firstArgument = argumentData.argumentsList[0];
+            if (!isKnownRoutineArgumentCompatible(source, firstArgument, firstArgumentType, candidate.parameters[0].type.name, symbols)) {
+                incompatibleCandidatesByFirstArgument.add(candidate);
+                continue;
+            }
+            if (!knownFirstArgumentAnchors.has(candidate.nameEnd)) {
+                knownFirstArgumentAnchors.set(candidate.nameEnd, {
+                    range: firstArgument,
+                    type: firstArgumentType
+                });
+            }
+            else if (knownFirstArgumentAnchors.get(candidate.nameEnd)?.type.type.normalizedName !==
+                firstArgumentType.type.normalizedName) {
+                knownFirstArgumentAnchors.set(candidate.nameEnd, null);
+            }
+        }
         if (!actualTypes.every((type) => type !== null)) {
             continue;
         }
@@ -5364,23 +5384,46 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
             actualTypes
         });
     }
+    for (const [nameEnd, anchor] of knownFirstArgumentAnchors) {
+        if (!anchor) {
+            continue;
+        }
+        for (const candidate of countCompatibleCandidates) {
+            if (incompatibleCandidatesByFirstArgument.has(candidate) ||
+                candidate.parameters.length === 0 ||
+                candidate.routine.returnParameter ||
+                candidate.nameEnd !== nameEnd) {
+                continue;
+            }
+            if (!isKnownRoutineArgumentCompatible(source, anchor.range, anchor.type, candidate.parameters[0].type.name, symbols)) {
+                incompatibleCandidatesByFirstArgument.add(candidate);
+            }
+        }
+    }
     if (knownCompatibleArguments.length === 0) {
         if (activeRoutineResolutionProfileCounters?.currentCall) {
             activeRoutineResolutionProfileCounters.currentCall
                 .candidatesRejectedByArgumentCount += argumentCountMismatches.size;
+            activeRoutineResolutionProfileCounters.currentCall
+                .candidatesRejectedByTypeCompatibility +=
+                incompatibleCandidatesByFirstArgument.size;
         }
-        return countCompatibleCandidates;
+        return countCompatibleCandidates.filter(candidate => !incompatibleCandidatesByFirstArgument.has(candidate));
     }
     if (activeRoutineResolutionProfileCounters?.currentCall) {
         activeRoutineResolutionProfileCounters.currentCall
             .candidatesRejectedByArgumentCount += argumentCountMismatches.size;
+        activeRoutineResolutionProfileCounters.currentCall
+            .candidatesRejectedByTypeCompatibility +=
+            incompatibleCandidatesByFirstArgument.size;
     }
     const separatorMismatches = new Set();
     const incompatibleCandidates = new Set();
     const compatibleCandidates = new Set();
     for (const knownArguments of knownCompatibleArguments) {
         for (const candidate of countCompatibleCandidates) {
-            if (candidate.nameEnd !== knownArguments.nameMatch.nameEnd ||
+            if (incompatibleCandidatesByFirstArgument.has(candidate) ||
+                candidate.nameEnd !== knownArguments.nameMatch.nameEnd ||
                 candidate.routine.returnParameter) {
                 continue;
             }
@@ -5416,9 +5459,10 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
             .candidatesRejectedByTypeCompatibility +=
             [...incompatibleCandidates].filter(candidate => !compatibleCandidates.has(candidate)).length;
     }
-    return countCompatibleCandidates.filter(candidate => compatibleCandidates.has(candidate) ||
-        !separatorMismatches.has(candidate) &&
-            !incompatibleCandidates.has(candidate));
+    return countCompatibleCandidates.filter(candidate => !incompatibleCandidatesByFirstArgument.has(candidate) &&
+        (compatibleCandidates.has(candidate) ||
+            !separatorMismatches.has(candidate) &&
+                !incompatibleCandidates.has(candidate)));
 }
 function getRoutineCandidateArgumentData(source, statementRange, candidate, caller, globalVariables, symbols, routines) {
     const qualifier = findTrailingParentheticalQualifier(source, candidate.nameEnd, statementRange.end);

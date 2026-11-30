@@ -1226,6 +1226,50 @@ test('filters routine candidates by argument types without changing separator fa
   assert.ok(callProfile?.candidatesRejectedByTypeCompatibility);
 });
 
+test('filters routine candidates by the first argument when later arguments are expressions', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Uma string é uma estrutura.',
+    'Uma figura é uma estrutura.',
+    'Uma cor é uma estrutura.',
+    'Rotina para que se pinte uma string usando um número e uma cor: Retorne.',
+    'Rotina para que se pinte uma figura usando um número e uma cor: Retorne.',
+    'Rotina para que se pinte uma figura: Retorne.',
+    'Rotina para que se teste com uma string denominada texto e um número denominado número e uma cor denominada cor:',
+    '  Pinte o texto usando o número mais 1 e a cor.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const caller = optimized.routines.find(routine =>
+    routine.name.normalizedName === 'teste com'
+  );
+  const profileFor = metrics =>
+    metrics.routineResolutionProfile.slowestCalls.find(profile =>
+      source.slice(profile.rangeStart, profile.rangeEnd)
+        .trim()
+        .replace(/\.$/u, '') ===
+        'Pinte o texto usando o número mais 1 e a cor'
+    );
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.equal(caller?.calls[0].target?.parameters[0].type.normalizedName, 'string');
+  assert.equal(profileFor(optimizedMetrics)?.candidatesExamined, 1);
+  assert.equal(profileFor(completeMetrics)?.candidatesExamined, 3);
+});
+
 test('filters routine candidates using types resolved from structure fields', () => {
   const source = [
     'Um número é uma estrutura.',
@@ -1386,7 +1430,7 @@ test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
     call?.arguments.map(argument => argument.name),
     ['a caixa', '24 twips']
   );
-  assert.equal(callProfile?.candidatesExamined, 2);
+  assert.equal(callProfile?.candidatesExamined, 1);
 });
 
 test('resolves range conditions with numeric arguments from cross-file boolean overloads', () => {
