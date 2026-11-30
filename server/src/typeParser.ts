@@ -9255,6 +9255,20 @@ function getKnownRoutineArgumentType(
       implicitDefiniteArticle
     );
   }
+  if (parsedExpression?.kind === 'binary') {
+    if (parsedExpression.left.kind === 'unary') {
+      return getKnownRoutineArgumentType(
+        source,
+        parsedExpression.left.operand.range,
+        caller,
+        globalVariables,
+        symbols,
+        routines,
+        implicitDefiniteArticle
+      );
+    }
+    return undefined;
+  }
   if (parsedExpression && parsedExpression.kind !== 'operand') {
     return undefined;
   }

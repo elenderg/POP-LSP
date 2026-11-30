@@ -55,12 +55,10 @@ candidatos mais custosos registrados pelo profiler.
    - `mova` — parâmetros: `caixa`, `localização`
 
 7. `Atribua - o número vezes a altura da linha desta caixa de texto à coordenada Y desta caixa de texto`
-   - Candidatos avaliados: **68** — 15,73 ms
-   - `atribua` — parâmetros: `arquivo`, `trecho`
-   - `atribua` — parâmetros: `grupo data-hora`, `grupo data-hora`
-   - `atribua` — parâmetros: `número`, `word big-endian unsigned`
+   - Candidatos avaliados: **3** — 3,06 ms
    - `atribua` — parâmetros: `número`
-   - `atribua` — parâmetros: `GpRect`, `GpRect`
+   - `atribua` — parâmetros: `número`, `número`
+   - `atribua` — parâmetros: `número`
 
 8. `Mova a caixa para baixo a coordenada Y2 desta segunda caixa menos a coordenada Y2 desta caixa`
    - Candidatos avaliados: **2** — 15,68 ms
