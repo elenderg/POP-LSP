@@ -1,25 +1,22 @@
-Nos últimos commits, tivemoso ganhos reais de desempenho.
-Mas eu notei algo curioso e que pode ser mais uma otimização que irá reduzir ainda mais o número de candidatos possíveis para a resolução de rotinas.
+No relatório gerado, ainda há espaço para otimização.
+Perceba que o segundo statement mais custoso
+`Obtenha uma segunda linha de texto usando o número de linhas do cursor desta seleção e a caixa de texto`
+possui 40 candidatos avaliados:
 
-No statement `Escolha aleatoriamente a saturação desta cor entre a saturação desta segunda cor e a saturação desta terceira cor`
-o relatório indicou como possíveis candidatos as rotinas a seguir
-  -  `escolha aleatoriamente` — parâmetros: `cor bem escura`
-   - `escolha aleatoriamente` — parâmetros: `cor muito escura`
-   - `escolha aleatoriamente` — parâmetros: `cor bem clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muito clara`
-   - `escolha aleatoriamente` — parâmetros: `cor muitísssimo escura`
-
-
-Rotina para que se escolha aleatoriamente um brilho entre um percentual e um segundo percentual;
-Rotina para que se varie uma luminosidade entre um percentual e um segundo percentual;
-Rotina para que se escolha aleatoriamente uma luminosidade entre um percentual e um segundo percentual:
-  Escolha aleatoriamente um número entre o percentual e o segundo percentual.
-  Atribua o número vezes 10 à luminosidade.
-  Atribua a luminosidade à luminosidade deste contexto.
-
-
-Rotina para que se escolha aleatoriamente uns twips entre uns segundo twips e uns terceiro twips; \ precisa de tudo isso? ***
-Rotina para que se escolha aleatoriamente um número entre uns twips e uns outros twips;
-Rotina para que se escolha aleatoriamente um número desde um segundo número para um terceiro número;
-Rotina para que se defina um número para algo entre um segundo número e um terceiro número;
-Rotina para que se escolha aleatoriamente um número entre um segundo número e um terceiro número:
+```markdown
+   - `obtenha` — parâmetros: `deslocamento vertical`, `deslocamento horizontal`, `orientação`
+   - `obtenha` — parâmetros: `largura`, `byte`, `canvas`
+   - `obtenha` — parâmetros: `largura`, `string`, `canvas`
+   - `obtenha` — parâmetros: `abcA`, `string`, `canvas`
+   - `obtenha` — parâmetros: `largura`, `byte`, `larguras de fonte`
+```
+Porém neste caso a otimização pode ser plena.
+Sempre que num statement o argumento vier antecedido de um artigo indefinido, isto indica a introdução de uma nova variável local, que se inicia pelo nome do tipo.
+Exemplo:
+```pop
+Limpe um nome do tipo denominado nome da variável. [aqui o nome da variável foi definido explicitamente]
+Limpe um nome do tipo. [aqui o nome da variável não foi definido, então ela recebe o mesmo nome do tipo]
+Limpe um segundo nome do tipo. [aqui o nome da variável também não foi definido, então ela recebe o mesmo nome do tipo]
+[Porém  nome do tipo precisa passar por uma "redução" primeiro, isto é, caso "segundo nome do tipo" não seja encontrado, o termo mais à esquerda é eliminado, virando "nome do tipo". O nome da variável, porém, continua como "segundo nome do tipo", para evitar conflitos de nomes]
+```
+Então, como o artigo indefinido já nos dá uma boa indicação de qual tipo está sendo utilizado como parâmetro, podemos utilizá-lo para descartar os demais candidatos que não correspondem ao tipo esperado.

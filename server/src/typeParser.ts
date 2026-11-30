@@ -10025,6 +10025,12 @@ function resolveIndefiniteTypeArgument(
   }
   let type = symbols.lookup(source.slice(typeRange.start, typeRange.end));
   if (!type) {
+    const suffixType = findTypeSuffix(source, typeRange, symbols);
+    if (suffixType) {
+      return suffixType;
+    }
+  }
+  if (!type) {
     const modifier = readWord(source, typeRange.start, typeRange.end);
     if (
       modifier &&

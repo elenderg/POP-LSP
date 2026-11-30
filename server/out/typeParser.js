@@ -5989,6 +5989,12 @@ function resolveIndefiniteTypeArgument(source, argument, symbols) {
     }
     let type = symbols.lookup(source.slice(typeRange.start, typeRange.end));
     if (!type) {
+        const suffixType = findTypeSuffix(source, typeRange, symbols);
+        if (suffixType) {
+            return suffixType;
+        }
+    }
+    if (!type) {
         const modifier = readWord(source, typeRange.start, typeRange.end);
         if (modifier &&
             ['outro', 'outra', 'outros', 'outras'].includes(modifier.value.toLocaleLowerCase('pt-BR'))) {
