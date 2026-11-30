@@ -1666,7 +1666,12 @@ const routineNameDelimiters = new Set([
   'após', 'através', 'até', 'cerca', 'com', 'começando', 'como', 'comprida', 'comprido',
   'dada', 'dado', 'dando', 'debaixo', 'dentre', 'dentro', 'depois', 'desde', 'durante'
   , 'em', 'enquanto', 'entre', 'então', 'menores', 'para', 'parecida', 'parecido',
-  'partindo', 'partir', 'perante', 'perto', 'por', 'próximo', 'qual', 'quanto', 'quão', 'regressivamente', 'relativa', 'resultando', 'sem', 'semelhante', 'similar', 'sob', 'sobre', 'somente', 'só', 'tal', 'tanto', 'tão', 'usando', 'versus', 'via', 'voltada', 'voltado', 'contendo', 'embaixo', 'por', 'retornando', 'é', 'está', 'estiver', 'for', 'forem', 'são', 'estão', 'estiverem', 'ser', 'serem', 'estar',
+  'partindo', 'partir', 'perante', 'perto', 'por', 'próximo', 'qual', 'quanto', 
+  'quão', 'regressivamente', 'relativa', 'resultando', 'sem', 'semelhante', 
+  'similar', 'sob', 'sobre', 'somente', 'só', 'tal', 'tanto', 'tão', 'usando', 
+  'versus', 'via', 'voltada', 'voltado', 'contendo', 'embaixo', 'por', 'retornando', 
+  'é', 'está', 'estiver', 'for', 'forem', 'são', 'estão', 'estiverem', 'ser', 'serem', 
+  'estar',
   'poder', 'puder', 'foi', 'estamos', 'há', 'pode', 'existe', 'existir', 'contém',
   'contiver', 'possui', 'possuir', 'dum', 'duma', 'duns', 'dumas',
   'limitando-o', 'igual', 'while', 'ultrapassou', 'usando',
