@@ -60,8 +60,8 @@ Rotina para que se remova uma lista desde umas listas:
   Esvazie a lista posterior desta lista.
   Esvazie a lista anterior desta lista.
 
-Rotina para que se remova os caracteres finais desde uma string usando uma contagem;
-Rotina para que se remova os bytes finais desde uma string usando uma contagem:
+Rotina para que se remova os caracteres finais desde uma string usando um número denominado contagem;
+Rotina para que se remova os bytes finais desde uma string usando um número denominado contagem:
   Preserve a contagem.
   Se a contagem for maior do que a quantidade de caracteres desta string,
     Limpe a string;

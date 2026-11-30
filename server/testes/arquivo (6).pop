@@ -623,7 +623,7 @@ Rotina para que se cubra a parte de fora de uma caixa:
   Cubra externamente a caixa.
   Atribua a caixa original à caixa deste contexto. \ *** original caixa ? ou indented one?
 
-Rotina para que se pinte uma imagem sobre um gpGraphic sob uma coordenada X e uma coordenada Y:
+Rotina para que se pinte uma imagem sobre um gpGraphic sob uma coordenada denominada coordenada X e uma coordenada denominada coordenada Y:
   Se a imagem for inexistente, retorne.
   Se o sinalizador de escala de cinza desta imagem estiver ativo, 
     Crie um GpImageAttributes (escala de cinza).

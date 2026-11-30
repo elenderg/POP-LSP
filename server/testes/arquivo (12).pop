@@ -18,10 +18,10 @@ Rotina para que se mostre um terminal:
   Atualize a tela usando a caixa deste terminal.
   Restaure o contexto do dispositivo atual.
 
-Rotina para que se encolha uma caixa por uns twips; \indent
-Rotina para que se encolha uma caixa uns twips;
-Rotina para que se encolha uma caixa uns twips sobre cada lado;
-Rotina para que se encolha uma caixa usando uns twips:
+Rotina para que se encolha uma caixa por uns números denominados twips; \indent
+Rotina para que se encolha uma caixa uns números denominados twips;
+Rotina para que se encolha uma caixa uns números denominados twips sobre cada lado;
+Rotina para que se encolha uma caixa usando uns números denominados twips:
   Adicione os twips para a coordenada X1 desta caixa.
   Adicione os twips para a coordenada Y1 desta caixa.
   Subtraia os twips desde a coordenada X2 desta caixa.

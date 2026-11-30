@@ -66,9 +66,9 @@ Rotina para que se leia um trecho desde a STDIN:
   \Converta o lpNumberOfBytesRead para uma string.
   \Escreva "Bytes lidos: " junto com a string junto com o texto CRLF para Stdout.
 
-\Rotina para que se recue uma caixa uns twips; \ 
-Rotina para que se recue uma caixa uns twips; \DESLOCA PRA DIREITA e PRA BAIXO
-Rotina para que se recue uma caixa usando uns twips: \ outdent
+\Rotina para que se recue uma caixa uns números denominados twips; \ 
+Rotina para que se recue uma caixa uns números denominados twips; \DESLOCA PRA DIREITA e PRA BAIXO
+Rotina para que se recue uma caixa usando uns números denominados twips: \ outdent
   Subtraia os twips desde a coordenada X1 desta caixa.
   Subtraia os twips desde a coordenada Y1 desta caixa.
   Adicione os twips para a coordenada X2 desta caixa.

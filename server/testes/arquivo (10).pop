@@ -724,7 +724,7 @@ Função para que se atribua a contagem de intervalos deste sistema para uns inter
 Rotina para que se atribua um terminal no meio de uma caixa;
 Rotina para que se centralize um terminal em uma caixa:
   Preserve a caixa.
-  Encolha a caixa 24 px. \ Sugestão: Mova a caixa 24 px para a direita.
+  Encolha a caixa 24 pixels. \ Sugestão: Mova a caixa 24 px para a direita.
   Atribua a caixa à caixa deste terminal.
 
 Rotina para que se atribua uma caixa de texto no meio de uma caixa;

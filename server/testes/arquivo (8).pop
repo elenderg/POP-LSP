@@ -436,17 +436,17 @@ Rotina para que se obtenha uma largura usando uma string e uma fonte:
   \ assumes contexto de dispositivo de memória
   Obtenha a largura usando a string e o contexto de dispositivo de memória e a fonte.
 
-Rotina para que se obtenha uma coordenada X usando uma string e uma caixa (rápido - centralizado):
+Rotina para que se obtenha um número denominado coordenada X usando uma string e uma caixa (rápido - centralizado):
   Obtenha uma largura usando a string e o contexto de dispositivo de memória.
   Obtenha um abcA e um abcC usando a string e o contexto de dispositivo de memória.
   Atribua a largura menos o abcA menos o abcC ao largura.
   Atribua a largura desta caixa menos a largura dividido por 2 menos o abcA à coordenada X.
 
-Rotina para que se obtenha uma coordenada X usando uma string e uma caixa (rápido - esquerda):
+Rotina para que se obtenha um número denominado coordenada X usando uma string e uma caixa (rápido - esquerda):
   Obtenha um abcA usando a string e o contexto de dispositivo de memória.
   Atribua - o abcA à coordenada X.
 
-Rotina para que se obtenha uma coordenada X usando uma string e uma caixa (rápido - direita):
+Rotina para que se obtenha um número denominado coordenada X usando uma string e uma caixa (rápido - direita):
   Obtenha um abcA e um abcC usando a string e o contexto de dispositivo de memória.
   Obtenha uma largura usando a string e o contexto de dispositivo de memória.
   Atribua a largura menos o abcA menos o abcC ao largura.

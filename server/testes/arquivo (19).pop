@@ -31,7 +31,7 @@ Rotina para que se crie um objeto pdf usando um categoria:
   Aloque memória para o objeto pdf.
   Atribua a categoria à categoria deste objeto pdf.
 
-Rotina para que se crie um marcador pdf usando um título de índice remissivo e uma altura da página e uma destinação numérica:
+Rotina para que se crie um marcador pdf usando um título de índice remissivo e uma altura da página e um número denominado destinação numérica:
   Aloque memória para o marcador pdf.
   Atribua o título de índice remissivo ao título de índice remissivo deste marcador pdf.
   Atribua a altura da página à altura da página deste marcador pdf.
@@ -82,7 +82,7 @@ Rotina para que se converta uma string e um actual definição da fonte e um origi
   Converta o subtexto para uma segunda string formatada.
   Acrescente a segunda string formatada para o trecho.
 
-Rotina para que se converta um número para pdf em units usando um tamanho UPM e uma fonte:
+Rotina para que se converta um número para pdf em units usando um número denominado tamanho UPM e uma fonte:
   Multiplique o número pelo tamanho UPM / a adjusted altura desta fonte.
   Multiplique o número por 1000 / o tamanho UPM.
 
@@ -162,7 +162,7 @@ Rotina para que se inicie uma folha usando uma caixa e um título de índice remis
   Atribua a cor preta à cor de preenchimento atual deste pdf state.
   Inicie a folha usando a caixa e o título de índice remissivo (pdf style - comece o página atual).
   Se o título de índice remissivo estiver em branco, retorne.
-  Crie um marcador pdf usando o título de índice remissivo e o altura atual deste pdf state e o número desta página atual deste pdf state.
+  Crie um marcador pdf usando o título de índice remissivo e a altura atual deste pdf state e o número desta página atual deste pdf state.
   Acrescente o marcador pdf para o marcadores deste pdf state.
 
 Rotina para que se inicie uma folha usando uma caixa (modo pdf):

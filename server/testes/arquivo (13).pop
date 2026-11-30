@@ -512,7 +512,7 @@ Rotina para que se zero uma caixa: \ pra que se limpe as propriedades de uma cai
   Atribua 0 à coordenada X2 desta caixa.
   Atribua 0 à coordenada Y2 desta caixa.
 
-Rotina para que se zero preencha um número usando uma contagem e acrescente o mesmo para uma string:
+Rotina para que se zero preencha um número usando um número denominado contagem e acrescente o mesmo para uma string:
   Converta o número para uma segunda string.
   Zero preencha a segunda string usando a contagem.
   Acrescente a segunda string para a string.
@@ -937,7 +937,7 @@ Rotina para que se pinte uma string com uma cor uns twips para baixo desde o top
   Vire para cima.
   Pinte a string com a cor.
 
-Rotina para que se zero preencha uma string usando uma contagem:
+Rotina para que se zero preencha uma string usando um número denominado contagem:
   Se a quantidade de caracteres desta string for maior do que ou igual à contagem, retorne.
   Anteponha o número zero para a string.
   Reitere.

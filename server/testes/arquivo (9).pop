@@ -591,10 +591,10 @@ Rotina para que se insira uma localização Para um polígono após um vértice:
   Crie um segundo vértice usando a localização.
   Insira o segundo vértice aos vértices deste polígono após o vértice.
 
-Rotina para que se adicione uma string em uma segunda string antes de um byte#;
-Rotina para que se acrecente uma string em uma segunda string antes de um byte#;
-Rotina para que se coloque uma string em uma segunda string antes de um byte#;
-Rotina para que se insira uma string Para uma segunda string antes de um byte#: \ verificar esse "para" aqui. tentar trocar para a presosição "em"
+Rotina para que se adicione uma string em uma segunda string antes de um número denominado byte#;
+Rotina para que se acrecente uma string em uma segunda string antes de um número denominado byte#;
+Rotina para que se coloque uma string em uma segunda string antes de um número denominado byte#;
+Rotina para que se insira uma string Para uma segunda string antes de um número denominado byte#: \ verificar esse "para" aqui. tentar trocar para a presosição "em"
   Se a quantidade de caracteres desta string for 0, retorne.
   Preserve o byte#.
   Delimite o byte# para 1 e a quantidade de caracteres desta segunda string mais 1.
@@ -621,7 +621,7 @@ Rotina para que se insira uma string Para uma caixa de texto:
   Obtenha uma linha de texto usando o número de linhas do cursor desta seleção desta caixa de texto e a caixa de texto.
   Atribua a quantidade de caracteres desta string desta linha de texto menos o cursor da coluna desta seleção desta caixa de texto para um número.
   Atribua a string desta linha de texto para uma segunda string.
-  Insira a string à segunda string antes desse cursor da coluna desta seleção desta caixa de texto.
+  Insira a string para a segunda string antes desse cursor da coluna desta seleção desta caixa de texto.
   Converta a segunda string para umas linhas de texto.
   Atribua a última linha de texto destas linhas de texto para uma segunda linha de texto.
   Insira as linhas de texto PARA as linhas de texto desta caixa de texto antes dessa linha de texto. \ PARA \ A
