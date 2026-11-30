@@ -8152,6 +8152,10 @@ function splitScalarRoutineArgumentsCore(
 
 const scalarRoutineNumberPrefix = /([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
 const scalarRoutineTypePatterns = new WeakMap<TypeSymbolTable, readonly RegExp[]>();
+const nestedStructureFieldsCache = new WeakMap<
+  TypeSymbolTable,
+  Map<string, NamedTypeField[]>
+>();
 
 function findScalarRoutineLiteral(
   source: string,
@@ -10952,15 +10956,34 @@ function findNestedStructureFields(
   symbols: TypeSymbolTable,
   ancestors = new Set<string>()
 ): NamedTypeField[] {
+  const normalizedTypeName = normalizeTypeName(typeName);
+  const normalizedFieldName = normalizeTypeName(fieldName);
+  const ancestorKey = [...ancestors]
+    .map(normalizeTypeName)
+    .sort()
+    .join(',');
+  const cacheKey =
+    `${normalizedTypeName}:${normalizedFieldName}:${ancestorKey}`;
+  let symbolCache = nestedStructureFieldsCache.get(symbols);
+  if (!symbolCache) {
+    symbolCache = new Map();
+    nestedStructureFieldsCache.set(symbols, symbolCache);
+  }
+  const cachedFields = symbolCache.get(cacheKey);
+  if (cachedFields) {
+    return cachedFields;
+  }
   if (!activeRoutineResolutionProfileCounters) {
-    return findNestedStructureFieldsCore(
+    const fields = findNestedStructureFieldsCore(
       typeName,
       fieldName,
       symbols,
       ancestors
     );
+    symbolCache.set(cacheKey, fields);
+    return fields;
   }
-  return profileRoutineResolutionHelper(
+  const fields = profileRoutineResolutionHelper(
     'findNestedStructureFields',
     undefined,
     () => findNestedStructureFieldsCore(
@@ -10970,6 +10993,8 @@ function findNestedStructureFields(
       ancestors
     )
   );
+  symbolCache.set(cacheKey, fields);
+  return fields;
 }
 
 function findNestedStructureFieldsCore(

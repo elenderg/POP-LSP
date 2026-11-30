@@ -4899,6 +4899,7 @@ function splitScalarRoutineArgumentsCore(source, argumentsList, parameters, call
 }
 const scalarRoutineNumberPrefix = /([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)/uy;
 const scalarRoutineTypePatterns = new WeakMap();
+const nestedStructureFieldsCache = new WeakMap();
 function findScalarRoutineLiteral(source, start, end, expectedType, symbols) {
     if (!expectedType) {
         return undefined;
@@ -6602,10 +6603,30 @@ function findNestedGlobalVariableFields(variable, fieldName, symbols) {
     return nestedFields;
 }
 function findNestedStructureFields(typeName, fieldName, symbols, ancestors = new Set()) {
-    if (!activeRoutineResolutionProfileCounters) {
-        return findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors);
+    const normalizedTypeName = normalizeTypeName(typeName);
+    const normalizedFieldName = normalizeTypeName(fieldName);
+    const ancestorKey = [...ancestors]
+        .map(normalizeTypeName)
+        .sort()
+        .join(',');
+    const cacheKey = `${normalizedTypeName}:${normalizedFieldName}:${ancestorKey}`;
+    let symbolCache = nestedStructureFieldsCache.get(symbols);
+    if (!symbolCache) {
+        symbolCache = new Map();
+        nestedStructureFieldsCache.set(symbols, symbolCache);
     }
-    return profileRoutineResolutionHelper('findNestedStructureFields', undefined, () => findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors));
+    const cachedFields = symbolCache.get(cacheKey);
+    if (cachedFields) {
+        return cachedFields;
+    }
+    if (!activeRoutineResolutionProfileCounters) {
+        const fields = findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors);
+        symbolCache.set(cacheKey, fields);
+        return fields;
+    }
+    const fields = profileRoutineResolutionHelper('findNestedStructureFields', undefined, () => findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors));
+    symbolCache.set(cacheKey, fields);
+    return fields;
 }
 function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors = new Set()) {
     const symbol = symbols.lookup(typeName);
