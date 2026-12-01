@@ -1189,6 +1189,8 @@ test('excludes the current document base routines from contextual candidates', a
       const source = [
         'Um número é uma estrutura.',
         'Um segundo número é um número.',
+        'Uma base estruturada é uma estrutura com um byte denominado campo base.',
+        'Um tipo derivado é uma base estruturada com um byte denominado campo próprio.',
         'Um ponteiro é uma estrutura com 4 bytes.',
         'Uma coisa é uma estrutura com um número denominado valor.',
         'Uma lista estruturada é uma estrutura.',
@@ -1200,6 +1202,7 @@ test('excludes the current document base routines from contextual candidates', a
         'Função para que se atribua o valor duma coisa para um número: Retorne.',
         'Rotina para que se faça algo: Retorne.',
         'Rotina para que se use um ponteiro: Retorne.',
+        'Rotina para que se use um tipo derivado:',
         'Rotina para que se teste um número:',
         '  Se o número for um segundo número, retorne.',
         '  Preserve o número.',
@@ -1291,6 +1294,31 @@ test('excludes the current document base routines from contextual candidates', a
             position
           });
           assert.match(hover.result?.contents?.value ?? '', new RegExp(expected));
+        }
+
+        const derivedTypeOffset = source.indexOf(
+          'tipo derivado',
+          source.indexOf('Rotina para que se use um tipo derivado')
+        );
+        const derivedTypePosition = {
+          line: source.slice(0, derivedTypeOffset).split('\n').length - 1,
+          character: derivedTypeOffset - source.lastIndexOf('\n', derivedTypeOffset) - 1
+        };
+        const derivedTypeHover = await client.request('textDocument/hover', {
+          textDocument: { uri },
+          position: derivedTypePosition
+        });
+        const derivedTypeContents = derivedTypeHover.result?.contents?.value ?? '';
+        for (const expected of [
+          'Tipo base: `base estruturada`.',
+          '**Campos**',
+          '- `byte` campo próprio',
+          '- `byte` campo base'
+        ]) {
+          assert.ok(
+            derivedTypeContents.includes(expected),
+            `Expected derived type hover to include "${expected}", received: ${derivedTypeContents}`
+          );
         }
 
         const parameterOffset = source.indexOf(

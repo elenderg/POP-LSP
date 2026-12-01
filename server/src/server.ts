@@ -1941,7 +1941,10 @@ function getLanguageKeywordHover(
   return value ? { value, start, end } : undefined;
 }
 
-function getDerivedTypeHoverDetails(type: TypeSymbol): string[] {
+function getDerivedTypeHoverDetails(
+  type: TypeSymbol,
+  symbols: ParsedDocument['symbols']
+): string[] {
   const details = [
     type.kind === 'scalar' ? 'Tipo escalar derivado.' : 'Tipo derivado.',
     type.baseType ? `Tipo base: \`${type.baseType.name}\`.` : undefined,
@@ -1952,14 +1955,21 @@ function getDerivedTypeHoverDetails(type: TypeSymbol): string[] {
       ? `Fator escalar: \`${type.scalarFactor}\`.`
       : undefined
   ].filter((line): line is string => Boolean(line));
-  const fields = (type.fields ?? []).map(field =>
-  field.kind === 'named'
-    ? `- \`${field.type.name}\`${field.name.name !== field.type.name ? ` ${field.name.name}` : ''}`
-    : `- \`${field.elementType.name}\` ${field.count}${field.name ? ` ${field.name.name}` : ''}`);
-      /*
-      `um(a) ${parameter.type.name}${parameter.name.name !== parameter.type.name ? ` denominado(a) ${parameter.name.name}` : ''}`
-      */
-  
+  const fields: string[] = [];
+  const visited = new Set<TypeSymbol>();
+  let current: TypeSymbol | undefined = type;
+  while (current && !visited.has(current)) {
+    visited.add(current);
+    fields.push(...(current.fields ?? []).map(field =>
+      field.kind === 'named'
+        ? `- \`${field.type.name}\`${field.name.name !== field.type.name ? ` ${field.name.name}` : ''}`
+        : `- \`${field.elementType.name}\` ${field.count}${field.name ? ` ${field.name.name}` : ''}`
+    ));
+    current = current.baseType
+      ? symbols.lookup(current.baseType.name)
+      : undefined;
+  }
+
   if (fields.length > 0) {
     details.push('', '**Campos**', ...fields);
   }
@@ -2081,7 +2091,7 @@ connection.onHover(params => profileRequest('hover', async requestId => {
         contents = [
           `**${type.name}**`,
           '',
-          ...getDerivedTypeHoverDetails(type)
+          ...getDerivedTypeHoverDetails(type, parsedDocument.symbols)
         ].join('\n');
       }
     }
@@ -2103,7 +2113,7 @@ connection.onHover(params => profileRequest('hover', async requestId => {
       const parameter = declarationNode.parameterDeclaration;
       const type = parsedDocument.symbols.lookup(parameter.type.name);
       const typeDetails = type && type.kind !== 'primitive'
-        ? getDerivedTypeHoverDetails(type)
+        ? getDerivedTypeHoverDetails(type, parsedDocument.symbols)
         : [];
       contents = [
         `**${parameter.name.name}**`,
