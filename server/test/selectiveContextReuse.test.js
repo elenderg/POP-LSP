@@ -1189,6 +1189,9 @@ test('excludes the current document base routines from contextual candidates', a
       const source = [
         'Um número é uma estrutura.',
         'Um segundo número é um número.',
+        'Um número base é uma estrutura com um byte denominado primeiro byte.',
+        'Um número identificador é um número base.',
+        'Um módulo é uma estrutura com um número identificador denominado número identificador.',
         'Uma base estruturada é uma estrutura com um byte denominado campo base.',
         'Um tipo derivado é uma base estruturada com um byte denominado campo próprio.',
         'Um ponteiro é uma estrutura com 4 bytes.',
@@ -1197,12 +1200,15 @@ test('excludes the current document base routines from contextual candidates', a
         'Uma lista é um ponteiro para uma lista estruturada.',
         'Uma linha de texto é uma estrutura.',
         'O resultado é uma linha de texto.',
+        'O valor global é um tipo derivado com um byte denominado campo global.',
         'A lista atual é uma lista.',
         'Função para que se determine se um número é um segundo número: Diga sim.',
         'Função para que se atribua o valor duma coisa para um número: Retorne.',
         'Rotina para que se faça algo: Retorne.',
         'Rotina para que se use um ponteiro: Retorne.',
         'Rotina para que se use um tipo derivado:',
+        '  Atribua 0 para um tipo derivado denominado contagem.',
+        '  Atribua 1 para o número identificador deste módulo.',
         'Rotina para que se teste um número:',
         '  Se o número for um segundo número, retorne.',
         '  Preserve o número.',
@@ -1312,12 +1318,66 @@ test('excludes the current document base routines from contextual candidates', a
         for (const expected of [
           'Tipo base: `base estruturada`.',
           '**Campos**',
+          '- `byte` campo global',
           '- `byte` campo próprio',
           '- `byte` campo base'
         ]) {
           assert.ok(
             derivedTypeContents.includes(expected),
             `Expected derived type hover to include "${expected}", received: ${derivedTypeContents}`
+          );
+        }
+
+        for (const [needle, expectedContext] of [
+          ['valor global', 'Variável global'],
+          ['contagem', 'Variável local']
+        ]) {
+          const variableOffset = source.indexOf(needle);
+          const variablePosition = {
+            line: source.slice(0, variableOffset).split('\n').length - 1,
+            character: variableOffset - source.lastIndexOf('\n', variableOffset) - 1
+          };
+          const variableHover = await client.request('textDocument/hover', {
+            textDocument: { uri },
+            position: variablePosition
+          });
+          const variableContents = variableHover.result?.contents?.value ?? '';
+          for (const expected of [
+            expectedContext,
+            'Tipo: `tipo derivado`',
+            '**Campos**',
+            '- `byte` campo próprio',
+            '- `byte` campo base'
+          ]) {
+            assert.ok(
+              variableContents.includes(expected),
+              `Expected ${expectedContext.toLowerCase()} hover to include "${expected}", received: ${variableContents}`
+            );
+          }
+        }
+
+        const fieldAccessOffset = source.indexOf(
+          'número identificador deste módulo',
+          source.indexOf('Atribua 1 para')
+        );
+        const fieldAccessPosition = {
+          line: source.slice(0, fieldAccessOffset).split('\n').length - 1,
+          character: fieldAccessOffset - source.lastIndexOf('\n', fieldAccessOffset) - 1
+        };
+        const fieldHover = await client.request('textDocument/hover', {
+          textDocument: { uri },
+          position: fieldAccessPosition
+        });
+        const fieldContents = fieldHover.result?.contents?.value ?? '';
+        for (const expected of [
+          'Campo',
+          'Tipo: `número identificador`',
+          '**Campos**',
+          '- `byte` primeiro byte'
+        ]) {
+          assert.ok(
+            fieldContents.includes(expected),
+            `Expected field hover to include "${expected}", received: ${fieldContents}`
           );
         }
 

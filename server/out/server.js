@@ -1441,22 +1441,37 @@ function getDerivedTypeHoverDetails(type, symbols) {
             ? `Fator escalar: \`${type.scalarFactor}\`.`
             : undefined
     ].filter((line) => Boolean(line));
+    const fields = getTypeHoverFields(type, symbols);
+    if (fields.length > 0) {
+        details.push('', '**Campos**', ...fields);
+    }
+    return details;
+}
+function formatTypeHoverFields(fields) {
+    return fields.map(field => field.kind === 'named'
+        ? `- \`${field.type.name}\`${field.name.name !== field.type.name ? ` ${field.name.name}` : ''}`
+        : `- \`${field.elementType.name}\` ${field.count}${field.name ? ` ${field.name.name}` : ''}`);
+}
+function getTypeHoverFields(type, symbols) {
     const fields = [];
     const visited = new Set();
     let current = type;
     while (current && !visited.has(current)) {
         visited.add(current);
-        fields.push(...(current.fields ?? []).map(field => field.kind === 'named'
-            ? `- \`${field.type.name}\`${field.name.name !== field.type.name ? ` ${field.name.name}` : ''}`
-            : `- \`${field.elementType.name}\` ${field.count}${field.name ? ` ${field.name.name}` : ''}`));
+        fields.push(...formatTypeHoverFields(current.fields ?? []));
         current = current.baseType
             ? symbols.lookup(current.baseType.name)
             : undefined;
     }
-    if (fields.length > 0) {
-        details.push('', '**Campos**', ...fields);
+    return fields;
+}
+function getVariableHoverFieldDetails(typeName, symbols, ownFields) {
+    const fields = ownFields ? formatTypeHoverFields(ownFields) : [];
+    const type = symbols.lookup(typeName);
+    if (type) {
+        fields.push(...getTypeHoverFields(type, symbols));
     }
-    return details;
+    return fields.length > 0 ? ['', '**Campos**', ...fields] : [];
 }
 connection.onHover(params => profileRequest('hover', async (requestId) => {
     const document = documents.get(params.textDocument.uri);
@@ -1561,7 +1576,14 @@ connection.onHover(params => profileRequest('hover', async (requestId) => {
             const typeName = variable.type?.name ??
                 variable.inferredTypeName ??
                 'desconhecido';
-            contents = `**${variable.name.name}**\n\nVariável global\n\nTipo: \`${typeName}\``;
+            contents = [
+                `**${variable.name.name}**`,
+                '',
+                'Variável global',
+                '',
+                `Tipo: \`${typeName}\``,
+                ...getVariableHoverFieldDetails(typeName, parsedDocument.symbols, variable.fields)
+            ].join('\n');
         }
         else if (declarationNode?.parameterDeclaration) {
             const parameter = declarationNode.parameterDeclaration;
@@ -1580,14 +1602,37 @@ connection.onHover(params => profileRequest('hover', async (requestId) => {
         }
         else if (declarationNode?.localVariableDeclaration) {
             const variable = declarationNode.localVariableDeclaration;
-            contents = `**${variable.name.name}**\n\nVariável local\n\nTipo: \`${variable.type.name}\``;
+            contents = [
+                `**${variable.name.name}**`,
+                '',
+                'Variável local',
+                '',
+                `Tipo: \`${variable.type.name}\``,
+                ...getVariableHoverFieldDetails(variable.type.name, parsedDocument.symbols)
+            ].join('\n');
         }
         else if (declarationNode?.fieldDeclaration) {
             const field = declarationNode.fieldDeclaration;
             contents = field.kind === 'named'
-                ? `**${field.name.name}**\n\nCampo\n\nTipo: \`${field.type.name}\``
+                ? [
+                    `**${field.name.name}**`,
+                    '',
+                    'Campo',
+                    '',
+                    `Tipo: \`${field.type.name}\``,
+                    ...getVariableHoverFieldDetails(field.type.name, parsedDocument.symbols)
+                ].join('\n')
                 : field.name
-                    ? `**${field.name.name}**\n\nCampo de lista\n\nTipo dos elementos: \`${field.elementType.name}\`\n\nQuantidade: \`${field.count}\``
+                    ? [
+                        `**${field.name.name}**`,
+                        '',
+                        'Campo de lista',
+                        '',
+                        `Tipo dos elementos: \`${field.elementType.name}\``,
+                        '',
+                        `Quantidade: \`${field.count}\``,
+                        ...getVariableHoverFieldDetails(field.elementType.name, parsedDocument.symbols)
+                    ].join('\n')
                     : undefined;
         }
         else if (declarationNode?.computedFieldDeclaration) {
