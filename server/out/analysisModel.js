@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WorkspaceAnalysisIndex = exports.DeclarationDependencyGraph = void 0;
 exports.getWorkspaceDuplicateDeclarations = getWorkspaceDuplicateDeclarations;
+exports.invalidateDocumentAnalysis = invalidateDocumentAnalysis;
 exports.getDocumentAnalysis = getDocumentAnalysis;
 const node_perf_hooks_1 = require("node:perf_hooks");
 const typeParser_1 = require("./typeParser");
@@ -755,6 +756,9 @@ class WorkspaceAnalysisIndex {
 }
 exports.WorkspaceAnalysisIndex = WorkspaceAnalysisIndex;
 const documentAnalysisCache = new WeakMap();
+function invalidateDocumentAnalysis(parsed) {
+    documentAnalysisCache.delete(parsed);
+}
 function referenceKey(reference) {
     if (reference.symbolId) {
         return reference.symbolId;

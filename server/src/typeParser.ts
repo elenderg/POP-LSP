@@ -695,6 +695,7 @@ function isNumberTypeName(name: string): boolean {
 }
 
 export interface ParsedDocument {
+  parserSource: string;
   declarations: TypeDeclaration[];
   globalVariables: GlobalVariableDeclaration[];
   routines: RoutineDeclaration[];
@@ -715,6 +716,20 @@ export interface ParserRegion {
   fingerprint: string;
   syntacticallyComplete: boolean;
   complete: boolean;
+}
+
+export interface RoutineStatementWorkItem {
+  range: SourceRange;
+}
+
+export interface RoutineStatementResolutionState {
+  hasValidBooleanReturn: boolean;
+  hasDecodeInstruction: boolean;
+}
+
+export interface RoutineStatementResolutionResult {
+  diagnostics: ParserDiagnostic[];
+  state: RoutineStatementResolutionState;
 }
 
 export interface ParserSymbolCatalog {
@@ -2453,9 +2468,11 @@ function resolveTypeDeclarationSyntaxCore(
     !reusedRoutines.has(routine)
   );
   const routineSymbols = new RoutineSymbolTable(routines);
-  const workspaceRoutineCandidates = (workspaceSymbols?.routines ?? []).map(
-    routine => resolveRoutineCandidateTypes(routine, symbols)
-  );
+  const workspaceRoutineCandidates = options.resolveRoutineCalls === false
+    ? []
+    : (workspaceSymbols?.routines ?? []).map(
+      routine => resolveRoutineCandidateTypes(routine, symbols)
+    );
   const routineCandidates = [...routines, ...workspaceRoutineCandidates];
   const catalogFinishedAt = onProfile || options.onProgress
     ? performance.now()
@@ -2567,6 +2584,27 @@ function resolveTypeDeclarationSyntaxCore(
       options.cacheRoutineArgumentTypes !== false,
       options.preferMostSpecificRoutineCandidates !== false
     );
+  } else {
+    for (const routine of routinesToResolve) {
+      const body = parserSource.slice(
+        routine.bodyRange.start,
+        routine.bodyRange.end
+      );
+      if (body.trim().length > 0) {
+        continue;
+      }
+      diagnostics.push({
+        message: `Routine "${routine.name.name}" has no statements.`,
+        range: { start: routine.bodyRange.start, end: routine.bodyRange.start },
+        severity: 'hint'
+      });
+      if (routine.isBooleanFunction) {
+        diagnostics.push({
+          message: 'Boolean functions should contain a valid "Diga sim" or "Diga não" statement.',
+          range: routine.name.range
+        });
+      }
+    }
   }
   const routineCallResolutionFinishedAt = onProfile || options.onProgress
     ? performance.now()
@@ -2599,6 +2637,7 @@ function resolveTypeDeclarationSyntaxCore(
     ? performance.now()
     : 0;
   const parsedDocument: ParsedDocument = {
+    parserSource,
     declarations,
     globalVariables,
     routines,
@@ -3698,63 +3737,19 @@ function resolveRoutineCallsCore(
         if (activeRoutineResolutionProfileCounters) {
           activeRoutineResolutionProfileCounters.statementsVisited++;
         }
-        const conditional = parseConditionalBlock(
+        const result = processRoutineStatementWorkItem(
           source,
           statementRange,
           periodIndex,
-          routineCandidates,
           routine,
+          routineCandidates,
           globalVariableSymbols,
           symbols,
-          diagnostics
+          diagnostics,
+          cacheRoutineArgumentTypes
         );
-        if (conditional) {
-          routine.conditionals.push(conditional.block);
-          routine.statements.push(...conditional.block.statements);
-          if (conditional.nestedRange) {
-            diagnostics.push({
-              message: 'Conditional blocks cannot be nested.',
-              range: conditional.nestedRange
-            });
-          }
-          for (const conditionalStatement of conditional.block.statements) {
-            hasDecodeInstruction = isDecodeInstruction(
-              source,
-              conditionalStatement
-            ) || hasDecodeInstruction;
-            if (
-              !conditional.nestedRange ||
-              conditionalStatement.start < conditional.nestedRange.start
-            ) {
-              hasValidBooleanReturn = processRoutineStatement(
-                source,
-                conditionalStatement,
-                routine,
-                routineCandidates,
-                globalVariableSymbols,
-                symbols,
-                diagnostics,
-                cacheRoutineArgumentTypes
-              ) || hasValidBooleanReturn;
-            }
-          }
-        } else {
-          routine.statements.push(statementRange);
-          hasDecodeInstruction = isDecodeInstruction(
-            source,
-            statementRange
-          ) || hasDecodeInstruction;
-          hasValidBooleanReturn = processRoutineStatement(
-            source,
-            statementRange,
-            routine,
-            routineCandidates,
-            globalVariableSymbols,
-            symbols,
-            diagnostics,
-            cacheRoutineArgumentTypes
-          ) || hasValidBooleanReturn;
-        }
+        hasDecodeInstruction ||= result.hasDecodeInstruction;
+        hasValidBooleanReturn ||= result.hasValidBooleanReturn;
       }
       statementStart = periodIndex + 1;
       periodIndex = findDeclarationPeriod(source, statementStart);
@@ -3780,6 +3775,168 @@ function resolveRoutineCallsCore(
     }
     routine.loopBlocks = buildRoutineLoopBlocks(routine);
   }
+}
+
+export function getRoutineStatementWorkItems(
+  source: string,
+  routine: RoutineDeclaration
+): RoutineStatementWorkItem[] {
+  const workItems: RoutineStatementWorkItem[] = [];
+  let statementStart = routine.bodyRange.start;
+  let periodIndex = findDeclarationPeriod(source, statementStart);
+  while (periodIndex !== -1 && periodIndex < routine.bodyRange.end) {
+    const range = trimRange(source, statementStart, periodIndex);
+    if (range.start < range.end) {
+      workItems.push({ range });
+    }
+    statementStart = periodIndex + 1;
+    periodIndex = findDeclarationPeriod(source, statementStart);
+  }
+  return workItems;
+}
+
+export function resolveRoutineStatementWorkItem(
+  source: string,
+  routine: RoutineDeclaration,
+  workItem: RoutineStatementWorkItem,
+  routineCandidates: RoutineDeclaration[],
+  globalVariables: GlobalVariableDeclaration[],
+  symbols: TypeSymbolTable,
+  state: RoutineStatementResolutionState,
+  finalWorkItem: boolean,
+  cacheRoutineArgumentTypes = true,
+  globalVariableSymbols?: GlobalVariableSymbolTable
+): RoutineStatementResolutionResult {
+  const periodIndex = findDeclarationPeriod(source, workItem.range.start);
+  if (
+    periodIndex === -1 ||
+    periodIndex >= routine.bodyRange.end ||
+    periodIndex < workItem.range.end
+  ) {
+    throw new Error('Routine statement work item is outside its routine body.');
+  }
+  const diagnostics: ParserDiagnostic[] = [];
+  const result = processRoutineStatementWorkItem(
+    source,
+    workItem.range,
+    periodIndex,
+    routine,
+    routineCandidates,
+    globalVariableSymbols ?? new GlobalVariableSymbolTable(globalVariables),
+    symbols,
+    diagnostics,
+    cacheRoutineArgumentTypes
+  );
+  const nextState = {
+    hasValidBooleanReturn:
+      state.hasValidBooleanReturn || result.hasValidBooleanReturn,
+    hasDecodeInstruction:
+      state.hasDecodeInstruction || result.hasDecodeInstruction
+  };
+
+  const validationDiagnostics: ParserDiagnostic[] = [];
+  validateRoutineVariableNames([routine], validationDiagnostics);
+  diagnostics.push(...validationDiagnostics.filter(diagnostic =>
+    diagnostic.range.start >= workItem.range.start &&
+    diagnostic.range.end <= workItem.range.end
+  ));
+
+  if (finalWorkItem) {
+    if (
+      routine.isBooleanFunction &&
+      !nextState.hasValidBooleanReturn &&
+      !nextState.hasDecodeInstruction
+    ) {
+      diagnostics.push({
+        message: 'Boolean functions should contain a valid "Diga sim" or "Diga não" statement.',
+        range: routine.name.range
+      });
+    }
+    const seenLocalRanges = new Set<string>();
+    routine.localVariables = routine.localVariables.filter(variable => {
+      const key = `${variable.name.range.start}:${variable.name.range.end}`;
+      if (seenLocalRanges.has(key)) {
+        return false;
+      }
+      seenLocalRanges.add(key);
+      return true;
+    });
+  }
+  routine.loopBlocks = buildRoutineLoopBlocks(routine);
+  return { diagnostics, state: nextState };
+}
+
+function processRoutineStatementWorkItem(
+  source: string,
+  statementRange: SourceRange,
+  periodIndex: number,
+  routine: RoutineDeclaration,
+  routineCandidates: RoutineDeclaration[],
+  globalVariableSymbols: GlobalVariableSymbolTable,
+  symbols: TypeSymbolTable,
+  diagnostics: ParserDiagnostic[],
+  cacheRoutineArgumentTypes: boolean
+): RoutineStatementResolutionState {
+  const conditional = parseConditionalBlock(
+    source,
+    statementRange,
+    periodIndex,
+    routineCandidates,
+    routine,
+    globalVariableSymbols,
+    symbols,
+    diagnostics
+  );
+  let hasValidBooleanReturn = false;
+  let hasDecodeInstruction = false;
+  if (conditional) {
+    routine.conditionals.push(conditional.block);
+    routine.statements.push(...conditional.block.statements);
+    if (conditional.nestedRange) {
+      diagnostics.push({
+        message: 'Conditional blocks cannot be nested.',
+        range: conditional.nestedRange
+      });
+    }
+    for (const conditionalStatement of conditional.block.statements) {
+      hasDecodeInstruction = isDecodeInstruction(
+        source,
+        conditionalStatement
+      ) || hasDecodeInstruction;
+      if (
+        !conditional.nestedRange ||
+        conditionalStatement.start < conditional.nestedRange.start
+      ) {
+        hasValidBooleanReturn = processRoutineStatement(
+          source,
+          conditionalStatement,
+          routine,
+          routineCandidates,
+          globalVariableSymbols,
+          symbols,
+          diagnostics,
+          cacheRoutineArgumentTypes
+        ) || hasValidBooleanReturn;
+      }
+    }
+  } else {
+    routine.statements.push(statementRange);
+    hasDecodeInstruction = isDecodeInstruction(
+      source,
+      statementRange
+    );
+    hasValidBooleanReturn = processRoutineStatement(
+      source,
+      statementRange,
+      routine,
+      routineCandidates,
+      globalVariableSymbols,
+      symbols,
+      diagnostics,
+      cacheRoutineArgumentTypes
+    );
+  }
+  return { hasValidBooleanReturn, hasDecodeInstruction };
 }
 
 function buildRoutineLoopBlocks(
@@ -10683,7 +10840,7 @@ function createSyntheticTypeReference(name: string, range: SourceRange): TypeRef
   };
 }
 
-function resolveRoutineCandidateTypes(
+export function resolveRoutineCandidateTypes(
   routine: RoutineDeclaration,
   symbols: TypeSymbolTable
 ): RoutineDeclaration {
@@ -10708,6 +10865,23 @@ function resolveRoutineCandidateTypes(
       : undefined,
     computedField
   };
+}
+
+export function createWorkspaceRoutineCandidates(
+  routines: RoutineDeclaration[],
+  symbols: TypeSymbolTable,
+  globalVariables: GlobalVariableDeclaration[]
+): RoutineDeclaration[] {
+  const candidates = routines.map(routine =>
+    resolveRoutineCandidateTypes(routine, symbols)
+  );
+  resolveComputedFields(
+    candidates,
+    symbols,
+    new GlobalVariableSymbolTable(globalVariables),
+    []
+  );
+  return candidates;
 }
 
 function findComputedFieldRoutine(
@@ -13549,6 +13723,13 @@ const fieldOwnersByDocument = new WeakMap<
   ParsedDocument,
   WeakMap<TypeField, string>
 >();
+
+export function invalidateParsedDocumentReferences(
+  parsed: ParsedDocument
+): void {
+  parsedReferencesCache.delete(parsed);
+  fieldOwnersByDocument.delete(parsed);
+}
 
 export function getParsedReferences(
   parsed: ParsedDocument,

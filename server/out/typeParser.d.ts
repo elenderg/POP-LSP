@@ -302,6 +302,7 @@ export declare class TypeSymbolTable {
     private resolveScale;
 }
 export interface ParsedDocument {
+    parserSource: string;
     declarations: TypeDeclaration[];
     globalVariables: GlobalVariableDeclaration[];
     routines: RoutineDeclaration[];
@@ -321,6 +322,17 @@ export interface ParserRegion {
     fingerprint: string;
     syntacticallyComplete: boolean;
     complete: boolean;
+}
+export interface RoutineStatementWorkItem {
+    range: SourceRange;
+}
+export interface RoutineStatementResolutionState {
+    hasValidBooleanReturn: boolean;
+    hasDecodeInstruction: boolean;
+}
+export interface RoutineStatementResolutionResult {
+    diagnostics: ParserDiagnostic[];
+    state: RoutineStatementResolutionState;
 }
 export interface ParserSymbolCatalog {
     declarations: TypeDeclaration[];
@@ -571,10 +583,15 @@ export declare function parseTypeDeclarationRegion(source: string, region: Parse
 export declare function resolveRoutineSyntaxRegions(source: string, syntax: ParsedDocumentSyntax, regions: readonly ParserRegion[], workspaceSymbols?: ParserSymbolCatalog, onProfile?: (metrics: RoutineResolutionWorklistMetrics) => void): RoutineResolutionWorklistResult;
 export declare function parseTypeDeclarations(source: string, workspaceSymbols?: ParserSymbolCatalog, onProfile?: (metrics: ParsePerformanceMetrics) => void, options?: ParseOptions): ParsedDocument;
 export declare function resolveTypeDeclarationSyntax(source: string, syntax: ParsedDocumentSyntax, workspaceSymbols?: ParserSymbolCatalog, onProfile?: (metrics: ParsePerformanceMetrics) => void, options?: ParseOptions): ParsedDocument;
+export declare function getRoutineStatementWorkItems(source: string, routine: RoutineDeclaration): RoutineStatementWorkItem[];
+export declare function resolveRoutineStatementWorkItem(source: string, routine: RoutineDeclaration, workItem: RoutineStatementWorkItem, routineCandidates: RoutineDeclaration[], globalVariables: GlobalVariableDeclaration[], symbols: TypeSymbolTable, state: RoutineStatementResolutionState, finalWorkItem: boolean, cacheRoutineArgumentTypes?: boolean, globalVariableSymbols?: GlobalVariableSymbolTable): RoutineStatementResolutionResult;
+export declare function resolveRoutineCandidateTypes(routine: RoutineDeclaration, symbols: TypeSymbolTable): RoutineDeclaration;
+export declare function createWorkspaceRoutineCandidates(routines: RoutineDeclaration[], symbols: TypeSymbolTable, globalVariables: GlobalVariableDeclaration[]): RoutineDeclaration[];
 export declare function findRoutineDeclarationAtOffset(parsedDocument: ParsedDocument, offset: number): RoutineDeclaration | undefined;
 export declare function findRoutineFieldAtOffset(parsedDocument: ParsedDocument, offset: number): TypeField | undefined;
 export declare function findTypeDefinitionReferenceAtOffset(parsedDocument: ParsedDocument, offset: number): TypeReference | undefined;
 export declare function findTypeDeclarationBaseAtOffset(parsedDocument: ParsedDocument, offset: number): TypeReference | undefined;
 export declare function findTypeReferenceAtOffset(parsedDocument: ParsedDocument, offset: number): TypeReference | undefined;
+export declare function invalidateParsedDocumentReferences(parsed: ParsedDocument): void;
 export declare function getParsedReferences(parsed: ParsedDocument, onProfile?: (metrics: ParsedReferencesMetrics) => void): ParsedReference[];
 export {};

@@ -64,6 +64,12 @@ function waitForDiagnosticsUpdate(uri, predicate) {
 function waitForDiagnostic(uri, predicate) {
     return new Promise((resolve, reject) => {
         let settled = false;
+        const diagnosticsAreComplete = (diagnostics) => !diagnostics.some(diagnostic => diagnostic.message ===
+            'A análise semântica deste documento está incompleta; alguns diagnósticos podem ainda não estar disponíveis.');
+        let sawIncompleteDiagnostics = !diagnosticsAreComplete(vscode.languages.getDiagnostics(uri));
+        const isReady = (diagnostics) => sawIncompleteDiagnostics &&
+            diagnosticsAreComplete(diagnostics) &&
+            (!predicate || predicate(diagnostics));
         const timeout = setTimeout(() => {
             finish(new Error(`Timed out waiting for diagnostics for ${uri.toString()}.`));
         }, 15000);
@@ -85,11 +91,19 @@ function waitForDiagnostic(uri, predicate) {
             if (!event.uris.some(changedUri => changedUri.toString() === uri.toString())) {
                 return;
             }
-            if (!predicate || predicate(vscode.languages.getDiagnostics(uri))) {
+            const diagnostics = vscode.languages.getDiagnostics(uri);
+            if (!diagnosticsAreComplete(diagnostics)) {
+                sawIncompleteDiagnostics = true;
+            }
+            else if (isReady(diagnostics)) {
                 finish();
             }
         });
-        if (predicate && predicate(vscode.languages.getDiagnostics(uri))) {
+        const diagnostics = vscode.languages.getDiagnostics(uri);
+        if (!diagnosticsAreComplete(diagnostics)) {
+            sawIncompleteDiagnostics = true;
+        }
+        else if (isReady(diagnostics)) {
             finish();
         }
     });

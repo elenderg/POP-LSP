@@ -16,6 +16,44 @@ const vscode = require("vscode");
 let client;
 let encodingPromptQueue = Promise.resolve();
 const handledEncodingPrompts = new Set();
+const pendingSemanticViewports = new Map();
+let semanticViewportTimer;
+function queueSemanticViewport(editor) {
+    if (editor.document.languageId !== 'portugues-puro' ||
+        editor.document.uri.scheme !== 'file') {
+        return;
+    }
+    const uri = editor.document.uri.toString();
+    pendingSemanticViewports.set(uri, {
+        uri,
+        version: editor.document.version,
+        position: {
+            line: editor.selection.active.line,
+            character: editor.selection.active.character
+        },
+        visibleRanges: editor.visibleRanges.map(range => ({
+            start: {
+                line: range.start.line,
+                character: range.start.character
+            },
+            end: {
+                line: range.end.line,
+                character: range.end.character
+            }
+        }))
+    });
+    if (semanticViewportTimer) {
+        return;
+    }
+    semanticViewportTimer = setTimeout(() => {
+        semanticViewportTimer = undefined;
+        const updates = [...pendingSemanticViewports.values()];
+        pendingSemanticViewports.clear();
+        for (const update of updates) {
+            void client.sendNotification('pop/semanticViewport', update).catch(error => console.error(`Could not notify semantic viewport for ${update.uri}: ${error instanceof Error ? error.message : String(error)}`));
+        }
+    }, 80);
+}
 async function convertUtf8File(uriString) {
     const uri = vscode.Uri.parse(uriString);
     const openDocument = vscode_1.workspace.textDocuments.find(document => document.uri.toString() === uriString);
@@ -126,6 +164,7 @@ function activate(context) {
             void vscode.window.showErrorMessage(`Falha ao converter "${path.basename(vscode.Uri.parse(params.uri).fsPath)}": ${error instanceof Error ? error.message : String(error)}`);
         });
     }));
+    context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(event => queueSemanticViewport(event.textEditor)), vscode.window.onDidChangeTextEditorVisibleRanges(event => queueSemanticViewport(event.textEditor)));
     // Start the client. This will also launch the server
     client.start();
     context.subscriptions.push(stopProfileCommand);
@@ -138,6 +177,11 @@ const stopProfileCommand = vscode.commands.registerCommand('portugues-puro.stopC
     vscode.window.showInformationMessage('Captura de CPU encerrada. Verifique a saída do servidor de linguagem para localizar o arquivo.');
 });
 function deactivate() {
+    if (semanticViewportTimer) {
+        clearTimeout(semanticViewportTimer);
+        semanticViewportTimer = undefined;
+    }
+    pendingSemanticViewports.clear();
     if (!client) {
         return undefined;
     }

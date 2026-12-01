@@ -190,4 +190,5 @@ export declare class WorkspaceAnalysisIndex {
     getAffectedDocumentsForDeclarationChanges(uri: string, directory: string, changes: readonly WorkspaceDeclarationChange[]): ReadonlySet<string>;
     hasDependencyCycle(uri: string): boolean;
 }
+export declare function invalidateDocumentAnalysis(parsed: ParsedDocument): void;
 export declare function getDocumentAnalysis(parsed: ParsedDocument, sourceLength?: number, onProfile?: (metrics: DocumentAnalysisMetrics) => void): DocumentAnalysis;

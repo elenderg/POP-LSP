@@ -40,13 +40,20 @@ import {
   ParseOptions,
   ParsePerformanceMetrics,
   ParserSymbolCatalog,
+  GlobalVariableSymbolTable,
   RoutineParameter,
   RoutineDeclaration,
+  RoutineStatementResolutionState,
+  RoutineStatementWorkItem,
   TypeSymbol,
+  createWorkspaceRoutineCandidates,
   findTypeDeclarationBaseAtOffset,
+  getRoutineStatementWorkItems,
   getParserRegionKey,
+  invalidateParsedDocumentReferences,
   normalizeTypeName,
-  parseTypeDeclarations
+  parseTypeDeclarations,
+  resolveRoutineStatementWorkItem
 } from './typeParser';
 import {
   DeclarationRegionNode,
@@ -54,6 +61,7 @@ import {
   getWorkspaceDuplicateDeclarations,
   DocumentAnalysisMetrics,
   getDocumentAnalysis,
+  invalidateDocumentAnalysis,
   SyntaxNode,
   WorkspaceDuplicateDeclaration,
   WorkspaceDeclarationChange,
@@ -67,13 +75,8 @@ const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments(TextDocument);
 const parsedDocuments = new Map<string, ReturnType<typeof parseTypeDeclarations>>();
 const profileEnabled = process.env.POP_LSP_PROFILE === '1';
-const incrementalRoutineResolutionEnabled =
-  process.env.POP_LSP_INCREMENTAL_ROUTINES !== '0';
 const incrementalDeclarationResolutionEnabled =
   process.env.POP_LSP_INCREMENTAL_DECLARATIONS === '1';
-const verifyIncrementalRoutineResolution =
-  incrementalRoutineResolutionEnabled &&
-  process.env.POP_LSP_VERIFY_INCREMENTAL_ROUTINES === '1';
 const verifyIncrementalDeclarationResolution =
   incrementalDeclarationResolutionEnabled &&
   process.env.POP_LSP_VERIFY_INCREMENTAL_DECLARATIONS === '1';
@@ -89,6 +92,53 @@ const eventLoopDelay = profileEnabled
   : undefined;
 let nextProfileRequestId = 0;
 let pendingProfileRequests = 0;
+type SemanticPriority =
+  | 'request'
+  | 'cursor'
+  | 'nearby'
+  | 'visible'
+  | 'idle';
+type SemanticResolutionStatus =
+  | 'pending'
+  | 'queued'
+  | 'processing'
+  | 'resolved'
+  | 'invalid';
+
+interface LazySemanticStatement {
+  uri: string;
+  sourceAnalysis: SourceAnalysisCacheEntry;
+  routineState: LazySemanticRoutine;
+  workItem: RoutineStatementWorkItem;
+  index: number;
+  status: SemanticResolutionStatus;
+  priority: SemanticPriority;
+  diagnostics: ParsedDocument['diagnostics'];
+  stateAfter?: RoutineStatementResolutionState;
+  promise?: Promise<void>;
+  resolve?: () => void;
+  reject?: (error: unknown) => void;
+}
+
+interface LazySemanticRoutine {
+  declaration: RoutineDeclaration;
+  statements: LazySemanticStatement[];
+  state: RoutineStatementResolutionState;
+}
+
+interface LazyDocumentSemantics {
+  source: string;
+  version: number;
+  revision: number;
+  catalogKey: string;
+  routines: LazySemanticRoutine[];
+  routineCandidates?: RoutineDeclaration[];
+  createRoutineCandidates: () => RoutineDeclaration[];
+  globalVariables: ParsedDocument['globalVariables'];
+  globalVariableSymbols: GlobalVariableSymbolTable;
+  unresolvedStatements: number;
+}
+
 interface SourceAnalysisCacheEntry {
   source: string;
   version: number;
@@ -96,8 +146,43 @@ interface SourceAnalysisCacheEntry {
   baseParsed?: ParsedDocument;
   parsed?: ParsedDocument;
   catalogKey?: string;
+  semantics?: LazyDocumentSemantics;
+  previousSemantics?: LazyDocumentSemantics;
 }
+interface QueuedSemanticStatement {
+  statement: LazySemanticStatement;
+  priority: number;
+  sequence: number;
+}
+interface SemanticViewportParams {
+  uri: string;
+  version: number;
+  position: { line: number; character: number };
+  visibleRanges: {
+    start: { line: number; character: number };
+    end: { line: number; character: number };
+  }[];
+}
+const semanticPriorityValue: Record<SemanticPriority, number> = {
+  request: 0,
+  cursor: 1,
+  nearby: 2,
+  visible: 3,
+  idle: 4
+};
+const semanticIncompleteDiagnosticMessage =
+  'A análise semântica deste documento está incompleta; alguns diagnósticos podem ainda não estar disponíveis.';
+const semanticQueue: QueuedSemanticStatement[] = [];
+let semanticQueueSequence = 0;
+let semanticQueueRunning = false;
+let semanticQueueDirty = false;
+let semanticIdleTimer: ReturnType<typeof setTimeout> | undefined;
+const semanticIdleDirectories = new Set<string>();
 const sourceAnalysisCache = new Map<string, SourceAnalysisCacheEntry>();
+let workspaceDuplicateDeclarationsByUri = new Map<
+  string,
+  WorkspaceDuplicateDeclaration[]
+>();
 let nextSourceRevision = 0;
 let workspaceDocumentIndex: Map<
   string,
@@ -620,7 +705,7 @@ function getSelectiveContextReuseUris(
     metrics: Record<string, number | string | boolean>
   ): void => {
     logProfile({
-      event: 'workspace-context-reuse-selection',
+      event: 'workspace-context-dependency-analysis',
       requestId,
       requestDocumentUri,
       directory,
@@ -632,7 +717,7 @@ function getSelectiveContextReuseUris(
   };
   if (!previous) {
     logSelection({
-      reuse: false,
+      dependencyAnalysisComplete: false,
       reason: 'no-previous-snapshot',
       currentDocuments: current.length
     });
@@ -640,7 +725,7 @@ function getSelectiveContextReuseUris(
   }
   if (!previousSources) {
     logSelection({
-      reuse: false,
+      dependencyAnalysisComplete: false,
       reason: 'previous-source-snapshot-unavailable',
       currentDocuments: current.length
     });
@@ -668,7 +753,7 @@ function getSelectiveContextReuseUris(
   }
   if (changedUris.size === 0) {
     logSelection({
-      reuse: false,
+      dependencyAnalysisComplete: false,
       reason: 'no-source-changes',
       previousDocuments: oldEntries.size,
       currentDocuments: current.length
@@ -758,7 +843,7 @@ function getSelectiveContextReuseUris(
   );
   if (missingRegionCoverage.length > 0) {
     logSelection({
-      reuse: false,
+      dependencyAnalysisComplete: false,
       reason: 'region-graph-missed-document-dependency',
       previousDocuments: oldEntries.size,
       currentDocuments: current.length,
@@ -783,7 +868,7 @@ function getSelectiveContextReuseUris(
       .map(entry => entry.uri)
   );
   logSelection({
-    reuse: true,
+    dependencyAnalysisComplete: true,
     reason: 'dependency-closure',
     previousDocuments: oldEntries.size,
     currentDocuments: current.length,
@@ -792,178 +877,9 @@ function getSelectiveContextReuseUris(
     affectedDocuments: affected.size,
     affectedRegions: affectedRegionIds.size,
     regionAffectedDocuments: regionAffected.size,
-    reusableDocuments: reusableUris.size
+    candidateUnaffectedDocuments: reusableUris.size
   });
   return reusableUris;
-}
-
-function getReusableRoutineRegionSnapshots(
-  directory: string,
-  current: {
-    uri: string;
-    source: string;
-    parsed: ParsedDocument;
-  }[],
-  previous: Map<string, {
-    document: TextDocument;
-    parsed: ParsedDocument;
-  }> | undefined,
-  previousSources: Map<string, string> | undefined
-): Map<string, {
-  source: string;
-  routines: readonly RoutineDeclaration[];
-  allRoutines: readonly RoutineDeclaration[];
-}> {
-  const snapshots = new Map<
-    string,
-    {
-      source: string;
-      routines: readonly RoutineDeclaration[];
-      allRoutines: readonly RoutineDeclaration[];
-    }
-  >();
-  if (!previous || !previousSources) {
-    return snapshots;
-  }
-  const oldEntries = new Map(
-    [...previous].filter(([uri]) =>
-      dirname(fileURLToPath(uri)) === directory
-    )
-  );
-  const currentByUri = new Map(current.map(entry => [entry.uri, entry]));
-  if (
-    oldEntries.size !== currentByUri.size ||
-    [...oldEntries.keys()].some(uri => !currentByUri.has(uri))
-  ) {
-    return snapshots;
-  }
-  const changesByKey = new Map<string, WorkspaceDeclarationChange>();
-  const changedUris = new Set<string>();
-  for (const [uri, entry] of currentByUri) {
-    const previousEntry = oldEntries.get(uri);
-    const previousSource = previousSources.get(uri);
-    if (!previousEntry || previousSource === undefined) {
-      return new Map();
-    }
-    if (previousSource !== entry.source) {
-      changedUris.add(uri);
-    }
-    const previousSurface = getDeclarationSurface(
-      previousEntry.parsed,
-      previousSource
-    );
-    const currentSurface = getDeclarationSurface(entry.parsed, entry.source);
-    for (const key of new Set([
-      ...previousSurface.keys(),
-      ...currentSurface.keys()
-    ])) {
-      const oldDeclaration = previousSurface.get(key);
-      const newDeclaration = currentSurface.get(key);
-      if (
-        oldDeclaration &&
-        newDeclaration &&
-        JSON.stringify(oldDeclaration.fingerprints) ===
-        JSON.stringify(newDeclaration.fingerprints)
-      ) {
-        continue;
-      }
-      if (oldDeclaration) {
-        changesByKey.set(key, oldDeclaration.change);
-      }
-      if (newDeclaration) {
-        changesByKey.set(key, newDeclaration.change);
-      }
-    }
-  }
-
-  const graph = getWorkspaceDeclarationDependencyGraph(previous);
-  const previousRegionsByUri = new Map<
-    string,
-    Map<string, DeclarationRegionNode>
-  >();
-  for (const uri of oldEntries.keys()) {
-    const regions = graph.getRegions(uri);
-    const keys = getParserRegionKeys(regions.map(node => node.region));
-    previousRegionsByUri.set(
-      uri,
-      new Map(regions.map((node, index) => [keys[index], node]))
-    );
-  }
-
-  const changedRegionIds: string[] = [];
-  for (const uri of changedUris) {
-    const currentEntry = currentByUri.get(uri)!;
-    const remainingKeys = new Map<string, number>();
-    for (const key of getParserRegionKeys(currentEntry.parsed.regions)) {
-      remainingKeys.set(key, (remainingKeys.get(key) ?? 0) + 1);
-    }
-    const previousRegions = graph.getRegions(uri);
-    const previousKeys = getParserRegionKeys(
-      previousRegions.map(node => node.region)
-    );
-    for (let index = 0; index < previousRegions.length; index++) {
-      const key = previousKeys[index];
-      const remaining = remainingKeys.get(key) ?? 0;
-      if (remaining > 0) {
-        remainingKeys.set(key, remaining - 1);
-      } else {
-        changedRegionIds.push(previousRegions[index].id);
-      }
-    }
-  }
-  const affectedRegionIds = graph.getAffectedRegionsForDeclarationChanges(
-    directory,
-    [...changesByKey.values()],
-    changedRegionIds
-  );
-  for (const [uri, entry] of currentByUri) {
-    const oldEntry = oldEntries.get(uri)!;
-    const oldSource = previousSources.get(uri)!;
-    const oldRegionsByKey = previousRegionsByUri.get(uri)!;
-    const oldRoutinesByRange = new Map(
-      oldEntry.parsed.routines.map(routine => [
-        `${routine.range.start}:${routine.bodyRange.end}`,
-        routine
-      ])
-    );
-    const reusableRoutines: RoutineDeclaration[] = [];
-    const keys = getParserRegionKeys(entry.parsed.regions);
-    for (let index = 0; index < entry.parsed.regions.length; index++) {
-      const region = entry.parsed.regions[index];
-      if (region.kind !== 'routine' || !region.syntacticallyComplete) {
-        continue;
-      }
-      const previousNode = oldRegionsByKey.get(keys[index]);
-      if (!previousNode || affectedRegionIds.has(previousNode.id)) {
-        continue;
-      }
-      const previousRegion = previousNode.region;
-      if (
-        !previousRegion.complete ||
-        oldSource.slice(
-          previousRegion.range.start,
-          previousRegion.range.end
-        ).trimEnd() !==
-        entry.source.slice(region.range.start, region.range.end).trimEnd()
-      ) {
-        continue;
-      }
-      const routine = oldRoutinesByRange.get(
-        `${previousRegion.range.start}:${previousRegion.range.end}`
-      );
-      if (routine) {
-        reusableRoutines.push(routine);
-      }
-    }
-    if (reusableRoutines.length > 0) {
-      snapshots.set(uri, {
-        source: oldSource,
-        routines: reusableRoutines,
-        allRoutines: oldEntry.parsed.routines
-      });
-    }
-  }
-  return snapshots;
 }
 
 function getReusableSemanticRegionSnapshots(
@@ -1673,9 +1589,19 @@ connection.languages.semanticTokens.on(params =>
   )
 );
 
-connection.onDocumentFormatting(params => profileRequest('formatting', () => {
+connection.onDocumentFormatting(params => profileRequest('formatting', async requestId => {
   const document = documents.get(params.textDocument.uri);
   if (!document) {
+    return [];
+  }
+  await getWorkspaceDocuments(requestId, document.uri);
+  const analysisRevision = workspaceRevision;
+  await resolveAllSemanticInDocument(document.uri);
+  if (!isCurrentDocumentContent(document)) {
+    return [];
+  }
+  await getWorkspaceDocuments(requestId, document.uri);
+  if (workspaceRevision !== analysisRevision) {
     return [];
   }
   const original = document.getText();
@@ -2005,17 +1931,33 @@ function getVariableHoverFieldDetails(
 
 connection.onHover(params => profileRequest('hover', async requestId => {
   const document = documents.get(params.textDocument.uri);
-  const parsedDocument = document && parsedDocuments.get(document.uri);
-  if (!document || !parsedDocument) {
+  if (!document) {
     return undefined;
   }
-
+  const offset = document.offsetAt(params.position);
+  const workspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  if (!await ensureSemanticAtOffset(
+    document.uri,
+    offset,
+    'request',
+    document
+  )) {
+    return undefined;
+  }
+  const parsedDocument = workspaceDocumentIndex?.get(document.uri)?.parsed ??
+    workspaceDocuments.get(document.uri)?.parsed ??
+    parsedDocuments.get(document.uri);
+  if (!parsedDocument) {
+    return undefined;
+  }
   const analysis = getDocumentAnalysis(
     parsedDocument,
     document.getText().length,
     documentAnalysisProfiler(requestId, document.uri)
   );
-  const offset = document.offsetAt(params.position);
   const instructionHover = getReservedInstructionHover(
     analysis.getNodeAt(offset),
     document.getText(),
@@ -2054,18 +1996,18 @@ connection.onHover(params => profileRequest('hover', async requestId => {
 
   let declarationNodes = analysis.getDeclarationNodes(reference);
   if (declarationNodes.length === 0) {
-    const workspaceDocuments = await getWorkspaceDocuments(
+    const refreshedWorkspaceDocuments = await getWorkspaceDocuments(
       requestId,
       document.uri
     );
     const directory = dirname(fileURLToPath(document.uri));
     const declaration = getWorkspaceAnalysisIndex(
-      workspaceDocuments,
+      refreshedWorkspaceDocuments,
       requestId,
       document.uri
     ).getDeclaration(directory, reference, document.uri);
     const owner = declaration &&
-      workspaceDocuments.get(declaration.uri);
+      refreshedWorkspaceDocuments.get(declaration.uri);
     if (declaration && owner) {
       const ownerAnalysis = getDocumentAnalysis(
         owner.parsed,
@@ -2254,7 +2196,17 @@ connection.onCompletion((params: CompletionParams) =>
       requestId,
       document.uri
     );
-    const parsedDocument = workspaceDocuments.get(document.uri)?.parsed;
+    if (!await ensureSemanticAtOffset(
+      document.uri,
+      document.offsetAt(params.position),
+      'request',
+      document
+    )) {
+      return [];
+    }
+    const currentWorkspaceDocuments = workspaceDocumentIndex ??
+      workspaceDocuments;
+    const parsedDocument = currentWorkspaceDocuments.get(document.uri)?.parsed;
     if (!parsedDocument) {
       return [];
     }
@@ -2320,6 +2272,12 @@ function hasOpenDocumentSourceChanges(): boolean {
     }
   }
   return false;
+}
+
+function isCurrentDocumentContent(document: TextDocument): boolean {
+  const currentDocument = documents.get(document.uri);
+  return currentDocument?.version === document.version &&
+    currentDocument.getText() === document.getText();
 }
 
 function updateDocumentSymbols(forceWorkspaceRefresh = false): Promise<void> {
@@ -2443,6 +2401,7 @@ async function publishOpenDocumentDiagnostics(): Promise<void> {
       parsed
     }))
   );
+  workspaceDuplicateDeclarationsByUri = duplicateDeclarations;
   for (const document of openDocuments) {
     const currentDocument = documents.get(document.uri);
     const indexedDocument = workspaceDocuments.get(document.uri);
@@ -2474,7 +2433,9 @@ async function publishOpenDocumentDiagnostics(): Promise<void> {
     publishDiagnostics(
       currentDocument,
       parsedDocument,
-      duplicateDeclarations.get(currentDocument.uri) ?? []
+      duplicateDeclarations.get(currentDocument.uri) ?? [],
+      (sourceAnalysisCache.get(currentDocument.uri)?.semantics
+        ?.unresolvedStatements ?? 0) > 0
     );
   }
   if (profileEnabled) {
@@ -2500,7 +2461,8 @@ function invalidateWorkspaceDocuments(): void {
 function publishDiagnostics(
   document: TextDocument,
   parsedDocument: ParsedDocument,
-  duplicateDeclarations: WorkspaceDuplicateDeclaration[] = []
+  duplicateDeclarations: WorkspaceDuplicateDeclaration[] = [],
+  semanticIncomplete = false
 ): void {
   const diagnostics: Diagnostic[] = parsedDocument.diagnostics.map(diagnostic => ({
     severity: diagnostic.severity === 'hint'
@@ -2524,6 +2486,15 @@ function publishDiagnostics(
       source: 'portugues-puro'
     });
   }
+  if (semanticIncomplete) {
+    const position = document.positionAt(0);
+    diagnostics.push({
+      severity: DiagnosticSeverity.Hint,
+      range: { start: position, end: position },
+      message: semanticIncompleteDiagnosticMessage,
+      source: 'portugues-puro'
+    });
+  }
   connection.sendDiagnostics({
     uri: document.uri,
     version: document.version,
@@ -2531,8 +2502,25 @@ function publishDiagnostics(
   });
 }
 
+function publishSemanticIncompleteHint(document: TextDocument): void {
+  const position = document.positionAt(0);
+  connection.sendDiagnostics({
+    uri: document.uri,
+    version: document.version,
+    diagnostics: [{
+      severity: DiagnosticSeverity.Hint,
+      range: { start: position, end: position },
+      message: semanticIncompleteDiagnosticMessage,
+      source: 'portugues-puro'
+    }]
+  });
+}
+
 documents.onDidOpen(({ document }) => {
   parsedDocuments.delete(document.uri);
+  if (extname(fileURLToPath(document.uri)).toLocaleLowerCase() === '.pop') {
+    publishSemanticIncompleteHint(document);
+  }
   if (profileEnabled) {
     const source = document.getText();
     logProfile({
@@ -2553,10 +2541,17 @@ documents.onDidOpen(({ document }) => {
     extname(documentPath).toLocaleLowerCase() === '.pop' &&
       !directoryAlreadyIndexed
   );
+  if (extname(documentPath).toLocaleLowerCase() === '.pop') {
+    scheduleIdleSemanticSweep(documentDirectory);
+  }
 });
 
 documents.onDidChangeContent(({ document }) => {
   parsedDocuments.delete(document.uri);
+  if (extname(fileURLToPath(document.uri)).toLocaleLowerCase() === '.pop') {
+    publishSemanticIncompleteHint(document);
+    scheduleIdleSemanticSweep(dirname(fileURLToPath(document.uri)));
+  }
   if (profileEnabled) {
     const source = document.getText();
     logProfile({
@@ -2607,6 +2602,44 @@ documents.onDidClose(({ document }) => {
 connection.onDidChangeWatchedFiles(() => {
   void updateDocumentSymbols(true);
 });
+
+connection.onNotification(
+  'pop/semanticViewport',
+  async (params: SemanticViewportParams) => {
+    const document = documents.get(params.uri);
+    if (!document) {
+      return;
+    }
+    try {
+      await getWorkspaceDocuments(0, params.uri);
+      const currentDocument = documents.get(params.uri);
+      if (
+        !currentDocument ||
+        currentDocument.version !== params.version
+      ) {
+        return;
+      }
+      const cursorOffset = currentDocument.offsetAt(params.position);
+      enqueueSemanticNeighborhood(params.uri, cursorOffset, 2);
+      for (const range of params.visibleRanges) {
+        enqueueSemanticRange(
+          params.uri,
+          currentDocument.offsetAt(range.start),
+          currentDocument.offsetAt(range.end)
+        );
+      }
+      scheduleIdleSemanticSweep(
+        dirname(fileURLToPath(currentDocument.uri))
+      );
+    } catch (error) {
+      connection.console.error(
+        `Could not process semantic viewport for ${params.uri}: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
+    }
+  }
+);
 
 connection.onNotification(
   'pop/encodingConverted',
@@ -2660,7 +2693,21 @@ connection.onDefinition(params => profileRequest('definition', async requestId =
     return undefined;
   }
 
-  const workspaceDocuments = await getWorkspaceDocuments();
+  const initialWorkspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  const offset = document.offsetAt(params.position);
+  if (!await ensureSemanticAtOffset(
+    document.uri,
+    offset,
+    'request',
+    document
+  )) {
+    return undefined;
+  }
+  const workspaceDocuments = workspaceDocumentIndex ??
+    initialWorkspaceDocuments;
   const parsedDocument = workspaceDocuments.get(document.uri)?.parsed ??
     parsedDocuments.get(document.uri);
   if (!parsedDocument) {
@@ -2672,7 +2719,6 @@ connection.onDefinition(params => profileRequest('definition', async requestId =
     requestId,
     document.uri
   );
-  const offset = document.offsetAt(params.position);
   const analysis = getDocumentAnalysis(
     parsedDocument,
     document.getText().length,
@@ -2837,7 +2883,20 @@ connection.onTypeDefinition(params => profileRequest('type-definition', async re
     return undefined;
   }
 
-  const workspaceDocuments = await getWorkspaceDocuments();
+  const initialWorkspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  if (!await ensureSemanticAtOffset(
+    document.uri,
+    document.offsetAt(params.position),
+    'request',
+    document
+  )) {
+    return undefined;
+  }
+  const workspaceDocuments = workspaceDocumentIndex ??
+    initialWorkspaceDocuments;
   const parsedDocument = workspaceDocuments.get(document.uri)?.parsed ??
     parsedDocuments.get(document.uri);
   if (!parsedDocument) {
@@ -2892,7 +2951,17 @@ connection.onImplementation((params: ImplementationParams) =>
       requestId,
       document.uri
     );
-    const parsedDocument = workspaceDocuments.get(document.uri)?.parsed;
+    if (!await ensureSemanticAtOffset(
+      document.uri,
+      document.offsetAt(params.position),
+      'request',
+      document
+    )) {
+      return undefined;
+    }
+    const currentWorkspaceDocuments = workspaceDocumentIndex ??
+      workspaceDocuments;
+    const parsedDocument = currentWorkspaceDocuments.get(document.uri)?.parsed;
     if (!parsedDocument) {
       return undefined;
     }
@@ -2910,12 +2979,12 @@ connection.onImplementation((params: ImplementationParams) =>
 
     const directory = dirname(fileURLToPath(document.uri));
     const declarations = getWorkspaceAnalysisIndex(
-      workspaceDocuments,
+      currentWorkspaceDocuments,
       requestId,
       document.uri
     ).getRoutineDeclarations(directory, reference);
     const locations = declarations.flatMap(({ uri, declaration }) => {
-      const owner = workspaceDocuments.get(uri);
+      const owner = currentWorkspaceDocuments.get(uri);
       if (!owner || declaration.bodyRange.end < declaration.bodyRange.start) {
         return [];
       }
@@ -3104,15 +3173,32 @@ connection.onWorkspaceSymbol(params => profileRequest('workspace-symbol', async 
 
 connection.onReferences(params => profileRequest('references', async requestId => {
   const document = documents.get(params.textDocument.uri);
-  const workspaceDocuments = await getWorkspaceDocuments();
+  if (!document) {
+    return undefined;
+  }
+  const initialWorkspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  const offset = document.offsetAt(params.position);
+  if (!await ensureSemanticAtOffset(
+    document.uri,
+    offset,
+    'request',
+    document
+  )) {
+    return undefined;
+  }
+  let workspaceDocuments = workspaceDocumentIndex ??
+    initialWorkspaceDocuments;
   const parsedDocument = document &&
     (workspaceDocuments.get(document.uri)?.parsed ?? parsedDocuments.get(document.uri));
-  if (!document || !parsedDocument) {
+  if (!parsedDocument) {
     return undefined;
   }
   const target = findDocumentReference(
     parsedDocument,
-    document.offsetAt(params.position),
+    offset,
     requestId,
     document.uri,
     document.getText().length,
@@ -3122,9 +3208,28 @@ connection.onReferences(params => profileRequest('references', async requestId =
     return undefined;
   }
 
+  const directory = dirname(fileURLToPath(document.uri));
+  const analysisRevision = workspaceRevision;
+  if (target.scope !== undefined) {
+    await resolveAllSemanticForRoutine(
+      document.uri,
+      target.scope
+    );
+  } else {
+    await resolveAllSemanticInDirectory(directory);
+  }
+  if (!isCurrentDocumentContent(document)) {
+    return undefined;
+  }
+  workspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  if (workspaceRevision !== analysisRevision) {
+    return undefined;
+  }
   const results: ReturnType<typeof Location.create>[] = [];
   const seen = new Set<string>();
-  const directory = dirname(fileURLToPath(document.uri));
   for (const { uri, reference } of getWorkspaceAnalysisIndex(
     workspaceDocuments,
     requestId,
@@ -3150,15 +3255,34 @@ connection.onReferences(params => profileRequest('references', async requestId =
   return results;
 }));
 
-connection.onPrepareRename(params => profileRequest('prepare-rename', requestId => {
+connection.onPrepareRename(params => profileRequest('prepare-rename', async requestId => {
   const document = documents.get(params.textDocument.uri);
-  const parsed = document && parsedDocuments.get(document.uri);
-  if (!document || !parsed) {
+  if (!document) {
+    return undefined;
+  }
+  const initialWorkspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  const offset = document.offsetAt(params.position);
+  if (!await ensureSemanticAtOffset(
+    document.uri,
+    offset,
+    'request',
+    document
+  )) {
+    return undefined;
+  }
+  const workspaceDocuments = workspaceDocumentIndex ??
+    initialWorkspaceDocuments;
+  const parsed = workspaceDocuments.get(document.uri)?.parsed ??
+    parsedDocuments.get(document.uri);
+  if (!parsed) {
     return undefined;
   }
   const reference = findDocumentReference(
     parsed,
-    document.offsetAt(params.position),
+    offset,
     requestId,
     document.uri,
     document.getText().length,
@@ -3178,16 +3302,33 @@ connection.onPrepareRename(params => profileRequest('prepare-rename', requestId 
 
 connection.onRenameRequest(params => profileRequest('rename', async (requestId): Promise<WorkspaceEdit | undefined> => {
   const document = documents.get(params.textDocument.uri);
-  const workspaceDocuments = await getWorkspaceDocuments();
-  const parsed = document &&
-    (workspaceDocuments.get(document.uri)?.parsed ?? parsedDocuments.get(document.uri));
+  if (!document) {
+    return undefined;
+  }
+  const initialWorkspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  const offset = document.offsetAt(params.position);
+  if (!await ensureSemanticAtOffset(
+    document.uri,
+    offset,
+    'request',
+    document
+  )) {
+    return undefined;
+  }
+  let workspaceDocuments = workspaceDocumentIndex ??
+    initialWorkspaceDocuments;
+  const parsed = workspaceDocuments.get(document.uri)?.parsed ??
+    parsedDocuments.get(document.uri);
   const newName = params.newName.trim();
-  if (!document || !parsed || !newName) {
+  if (!parsed || !newName) {
     return undefined;
   }
   const target = findDocumentReference(
     parsed,
-    document.offsetAt(params.position),
+    offset,
     requestId,
     document.uri,
     document.getText().length,
@@ -3197,9 +3338,28 @@ connection.onRenameRequest(params => profileRequest('rename', async (requestId):
     return undefined;
   }
 
+  const directory = dirname(fileURLToPath(document.uri));
+  const analysisRevision = workspaceRevision;
+  if (target.scope !== undefined) {
+    await resolveAllSemanticForRoutine(
+      document.uri,
+      target.scope
+    );
+  } else {
+    await resolveAllSemanticInDirectory(directory);
+  }
+  if (!isCurrentDocumentContent(document)) {
+    return undefined;
+  }
+  workspaceDocuments = await getWorkspaceDocuments(
+    requestId,
+    document.uri
+  );
+  if (workspaceRevision !== analysisRevision) {
+    return undefined;
+  }
   const changes: NonNullable<WorkspaceEdit['changes']> = {};
   const seen = new Set<string>();
-  const directory = dirname(fileURLToPath(document.uri));
   for (const { uri, reference } of getWorkspaceAnalysisIndex(
     workspaceDocuments,
     requestId,
@@ -3271,12 +3431,19 @@ async function getWorkspaceDocuments(
   if (cachedIndex) {
     const snapshot = workspaceDirectorySnapshots;
     const directories = [...snapshot.entries()];
-    const changedDirectory = await Promise.all(directories.map(async ([directory, stamp]) => {
+    const [changedDirectory, changedOpenSource] = await Promise.all([
+      Promise.all(directories.map(async ([directory, stamp]) => {
       const current = await stat(directory);
       return current.mtimeMs !== stamp.modificationTime ||
         current.ctimeMs !== stamp.changeTime;
-    })).then(changes => changes.some(Boolean));
-    if (!changedDirectory && workspaceDocumentIndex === cachedIndex) {
+      })).then(changes => changes.some(Boolean)),
+      Promise.resolve(hasOpenDocumentSourceChanges())
+    ]);
+    if (
+      !changedDirectory &&
+      !changedOpenSource &&
+      workspaceDocumentIndex === cachedIndex
+    ) {
       logDocumentSymbolStage(
         requestId,
         requestDocumentUri,
@@ -3285,6 +3452,7 @@ async function getWorkspaceDocuments(
         {
           cacheHit: true,
           directoriesChecked: directories.length,
+          openDocumentSourceChanged: changedOpenSource,
           indexedDocuments: cachedIndex.size
         }
       );
@@ -3344,6 +3512,42 @@ function getWorkspacePathKey(filePath: string): string {
   return process.platform === 'win32'
     ? absolutePath.toLowerCase()
     : absolutePath;
+}
+
+function getWorkspaceCatalogKey(
+  entries: {
+    entry: { uri: string; source: string };
+    parsed: ParsedDocument;
+  }[]
+): string {
+  let hash = 2166136261;
+  const updateHash = (value: string): void => {
+    for (let index = 0; index < value.length; index++) {
+      hash ^= value.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+  };
+  for (const { entry, parsed } of entries) {
+    updateHash(entry.uri);
+    for (const region of parsed.regions) {
+      if (region.kind === 'routine') {
+        continue;
+      }
+      updateHash(
+        `${region.kind}:${region.name}:${region.range.start}:${region.range.end}:${region.fingerprint}`
+      );
+    }
+    for (const routine of parsed.routines) {
+      updateHash(
+        `${routine.name.normalizedName}:${routine.range.start}:${routine.bodyRange.start}:`
+      );
+      updateHash(entry.source.slice(
+        routine.range.start,
+        routine.bodyRange.start
+      ));
+    }
+  }
+  return `catalog:${(hash >>> 0).toString(16)}`;
 }
 
 async function buildWorkspaceDocumentIndex(
@@ -3562,15 +3766,20 @@ async function buildWorkspaceDocumentIndex(
       const source = document.getText();
       activeUris.add(uri);
       let analysis = sourceAnalysisCache.get(uri);
+      const previousAnalysis = analysis;
       if (analysis && analysis.source === source) {
         analysis.version = document.version;
+        if (analysis.semantics) {
+          analysis.semantics.version = document.version;
+        }
         sourceCacheHits++;
       } else {
         sourceChanges++;
         analysis = {
           source,
           version: document.version,
-          revision: ++nextSourceRevision
+          revision: ++nextSourceRevision,
+          previousSemantics: previousAnalysis?.semantics
         };
         sourceAnalysisCache.set(uri, analysis);
       }
@@ -3592,29 +3801,9 @@ async function buildWorkspaceDocumentIndex(
     let baseParseCacheHits = 0;
     let contextualParseCount = 0;
     let contextualCacheHits = 0;
-    let selectiveContextCacheHits = 0;
+    const selectiveContextCacheHits = 0;
     let catalogAssemblyMs = 0;
     for (const group of groups.values()) {
-      const catalogKey = group
-        .map(entry => `${entry.uri}:${entry.analysis.revision}`)
-        .join('|');
-      if (group.every(entry =>
-        entry.analysis.catalogKey === catalogKey && entry.analysis.parsed
-      )) {
-        contextualCacheHits += group.length;
-        for (const entry of group) {
-          const parsed = entry.analysis.parsed;
-          if (!parsed) {
-            throw new Error('A reusable workspace catalog entry is missing its parsed document.');
-          }
-          result.set(entry.uri, {
-            document: entry.document,
-            parsed
-          });
-        }
-        continue;
-      }
-
       const baseParses = group.map(entry => {
         let parsed = entry.analysis.baseParsed;
         if (parsed) {
@@ -3653,6 +3842,24 @@ async function buildWorkspaceDocumentIndex(
         }
         return { entry, parsed };
       });
+      const catalogKey = getWorkspaceCatalogKey(baseParses);
+      if (group.every(entry =>
+        entry.analysis.catalogKey === catalogKey && entry.analysis.parsed
+      )) {
+        contextualCacheHits += group.length;
+        for (const entry of group) {
+          const parsed = entry.analysis.parsed;
+          if (!parsed) {
+            throw new Error('A reusable workspace catalog entry is missing its parsed document.');
+          }
+          result.set(entry.uri, {
+            document: entry.document,
+            parsed
+          });
+        }
+        continue;
+      }
+
       // Local declarations are prepended by the parser, so their precedence is unchanged.
       const catalogStartedAt = profileEnabled ? performance.now() : 0;
       const catalog: ParserSymbolCatalog = {
@@ -3664,27 +3871,24 @@ async function buildWorkspaceDocumentIndex(
         catalogAssemblyMs += performance.now() - catalogStartedAt;
       }
       const directory = dirname(fileURLToPath(group[0].uri));
-      const reusableRoutineSnapshots = incrementalRoutineResolutionEnabled
-        ? getReusableRoutineRegionSnapshots(
+      if (profileEnabled) {
+        getSelectiveContextReuseUris(
           directory,
           baseParses.map(({ entry, parsed }) => ({
             uri: entry.uri,
+            document: entry.document,
             source: entry.source,
+            analysis: entry.analysis,
             parsed
           })),
           previousWorkspaceDocumentIndex,
           previousWorkspaceDocumentIndex
             ? workspaceDocumentSources.get(previousWorkspaceDocumentIndex)
-            : undefined
-        )
-        : new Map<
-          string,
-          {
-            source: string;
-            routines: readonly RoutineDeclaration[];
-            allRoutines: readonly RoutineDeclaration[];
-          }
-        >();
+            : undefined,
+          requestId,
+          requestDocumentUri
+        );
+      }
       const reusableSemanticSnapshots =
         incrementalDeclarationResolutionEnabled
           ? getReusableSemanticRegionSnapshots(
@@ -3704,49 +3908,16 @@ async function buildWorkspaceDocumentIndex(
             parsed: ParsedDocument;
             regionKeys: ReadonlySet<string>;
           }>();
-      if (profileEnabled) {
-        logProfile({
-          event: 'workspace-region-checkpoints',
-          requestId,
-          requestDocumentUri,
-          directory,
-          incrementalRoutineResolutionEnabled,
-          incrementalDeclarationResolutionEnabled,
-          eligibleDocuments: reusableRoutineSnapshots.size,
-          eligibleRoutines: [...reusableRoutineSnapshots.values()].reduce(
-            (total, snapshot) => total + snapshot.routines.length,
-            0
-          ),
-          eligibleSemanticRegions: [...reusableSemanticSnapshots.values()]
-            .reduce((total, snapshot) =>
-              total + snapshot.regionKeys.size, 0)
-        });
-      }
-      const selectiveReusableUris = getSelectiveContextReuseUris(
-        directory,
-        baseParses.map(({ entry, parsed }) => ({
-          ...entry,
-          parsed
-        })),
-        previousWorkspaceDocumentIndex,
-        previousWorkspaceDocumentIndex
-          ? workspaceDocumentSources.get(previousWorkspaceDocumentIndex)
-          : undefined,
-        requestId,
-        requestDocumentUri
-      );
       for (const { entry } of baseParses) {
         if (
-          selectiveReusableUris?.has(entry.uri) &&
+          entry.analysis.catalogKey === catalogKey &&
           entry.analysis.parsed
         ) {
-          entry.analysis.catalogKey = catalogKey;
+          contextualCacheHits++;
           result.set(entry.uri, {
             document: entry.document,
             parsed: entry.analysis.parsed
           });
-          contextualCacheHits++;
-          selectiveContextCacheHits++;
           continue;
         }
         contextualParseCount++;
@@ -3767,35 +3938,83 @@ async function buildWorkspaceDocumentIndex(
             reusableSemanticRegions: incrementalDeclarationResolutionEnabled
               ? reusableSemanticSnapshots.get(entry.uri)
               : undefined,
-            reusableRoutineRegions: incrementalRoutineResolutionEnabled
-              ? reusableRoutineSnapshots.get(entry.uri)
-              : undefined,
-            incrementalRoutineResolution:
-              incrementalRoutineResolutionEnabled,
             verifyIncrementalRoutineResolution:
-              verifyIncrementalRoutineResolution ||
               verifyIncrementalDeclarationResolution,
+            onIncrementalVerification: verifyIncrementalDeclarationResolution
+              ? matched => {
+                if (!matched) {
+                  connection.console.warn(
+                    `Incremental declaration verification failed for ${entry.uri}.`
+                  );
+                }
+              }
+              : undefined,
             onProgress: documentParseProgress(
               requestId,
               requestDocumentUri,
               entry.uri,
               'contextual'
             ),
-            onIncrementalVerification:
-              verifyIncrementalRoutineResolution ||
-                verifyIncrementalDeclarationResolution
-                ? matched => {
-                  if (!matched) {
-                    connection.console.warn(
-                      `Incremental semantic verification failed for ${entry.uri}; using complete parse.`
-                    );
-                  }
-                }
-                : undefined
+            resolveRoutineCalls: false
           }
         );
         entry.analysis.parsed = parsed;
+        entry.analysis.semantics = undefined;
         entry.analysis.catalogKey = catalogKey;
+        result.set(entry.uri, { document: entry.document, parsed });
+      }
+      const groupParsed = baseParses.map(({ entry }) => {
+        const parsed = entry.analysis.parsed;
+        if (!parsed) {
+          throw new Error(
+            `Contextual parse is missing for ${entry.uri}.`
+          );
+        }
+        return parsed;
+      });
+      const globalVariables = groupParsed.flatMap(
+        parsed => parsed.globalVariables
+      );
+      const globalVariableSymbols = new GlobalVariableSymbolTable(
+        globalVariables
+      );
+      for (const { entry } of baseParses) {
+        const parsed = entry.analysis.parsed;
+        if (!parsed) {
+          throw new Error(
+            `Contextual parse is missing for ${entry.uri}.`
+          );
+        }
+        if (!entry.analysis.semantics) {
+          const localRoutineDeclarations = new Set(
+            entry.analysis.baseParsed?.routines ?? []
+          );
+          const semantics = createLazyDocumentSemantics(
+            entry.uri,
+            entry.analysis,
+            () => [
+              ...parsed.routines,
+              ...createWorkspaceRoutineCandidates(
+                catalog.routines.filter(routine =>
+                  !localRoutineDeclarations.has(routine)
+                ),
+                parsed.symbols,
+                globalVariables
+              )
+            ],
+            globalVariables,
+            globalVariableSymbols
+          );
+          if (entry.analysis.previousSemantics) {
+            reuseResolvedSemanticPrefix(
+              entry.analysis,
+              semantics,
+              entry.analysis.previousSemantics
+            );
+          }
+          entry.analysis.semantics = semantics;
+          entry.analysis.previousSemantics = undefined;
+        }
         result.set(entry.uri, { document: entry.document, parsed });
       }
     }
@@ -3871,6 +4090,628 @@ async function buildWorkspaceDocumentIndex(
     previousWorkspaceDocumentIndex = undefined;
     workspaceDirectorySnapshots = directorySnapshots;
     return result;
+  }
+}
+
+function findSemanticStatementIndex(
+  routine: LazySemanticRoutine,
+  offset: number
+): number {
+  const containing = routine.statements.findIndex(statement =>
+    offset >= statement.workItem.range.start &&
+    offset <= statement.workItem.range.end
+  );
+  if (containing !== -1) {
+    return containing;
+  }
+  let preceding = -1;
+  for (let index = 0; index < routine.statements.length; index++) {
+    if (routine.statements[index].workItem.range.end > offset) {
+      return preceding === -1 ? index : preceding;
+    }
+    preceding = index;
+  }
+  return preceding;
+}
+
+function isSemanticStatementCurrent(
+  statement: LazySemanticStatement
+): boolean {
+  const analysis = sourceAnalysisCache.get(statement.uri);
+  const document = documents.get(statement.uri);
+  return analysis === statement.sourceAnalysis &&
+    analysis.semantics?.revision === analysis.revision &&
+    analysis.semantics.routines.includes(statement.routineState) &&
+    (!document || document.getText() === analysis.source);
+}
+
+function enqueueSemanticStatement(
+  statement: LazySemanticStatement,
+  priority: SemanticPriority
+): Promise<void> {
+  if (statement.status === 'resolved') {
+    return Promise.resolve();
+  }
+  if (statement.status === 'invalid') {
+    return Promise.reject(
+      new Error(`Semantic work is stale for ${statement.uri}.`)
+    );
+  }
+  const priorityValue = semanticPriorityValue[priority];
+  if (statement.status === 'queued') {
+    statement.priority = priorityValue < semanticPriorityValue[statement.priority]
+      ? priority
+      : statement.priority;
+    const queued = semanticQueue.find(entry =>
+      entry.statement === statement
+    );
+    if (queued) {
+      queued.priority = Math.min(queued.priority, priorityValue);
+      semanticQueueDirty = true;
+    }
+    return statement.promise!;
+  }
+  if (statement.status === 'processing') {
+    return statement.promise!;
+  }
+
+  statement.status = 'queued';
+  statement.priority = priority;
+  statement.promise = new Promise<void>((resolve, reject) => {
+    statement.resolve = resolve;
+    statement.reject = reject;
+  });
+  semanticQueue.push({
+    statement,
+    priority: priorityValue,
+    sequence: semanticQueueSequence++
+  });
+  semanticQueueDirty = true;
+  pumpSemanticQueue();
+  return statement.promise;
+}
+
+function pumpSemanticQueue(): void {
+  if (semanticQueueRunning) {
+    return;
+  }
+  semanticQueueRunning = true;
+  void (async () => {
+    let processedSinceYield = 0;
+    let firstItem = true;
+    while (semanticQueue.length > 0) {
+      if (firstItem || processedSinceYield >= 16) {
+        await new Promise<void>(resolveNext => setImmediate(resolveNext));
+        firstItem = false;
+        processedSinceYield = 0;
+      }
+      if (semanticQueueDirty) {
+        semanticQueue.sort((first, second) =>
+          second.priority - first.priority ||
+          second.sequence - first.sequence
+        );
+        semanticQueueDirty = false;
+      }
+      const queued = semanticQueue.pop();
+      if (!queued) {
+        continue;
+      }
+      processedSinceYield++;
+      const statement = queued.statement;
+      if (statement.status !== 'queued') {
+        continue;
+      }
+      const previousStatement =
+        statement.routineState.statements[statement.index - 1];
+      if (previousStatement && previousStatement.status !== 'resolved') {
+        if (previousStatement.status === 'invalid') {
+          statement.status = 'invalid';
+          statement.reject?.(
+            new Error(`A semantic dependency is stale for ${statement.uri}.`)
+          );
+          continue;
+        }
+        void enqueueSemanticStatement(
+          previousStatement,
+          statement.priority
+        ).catch(error => connection.console.error(
+          `Could not schedule a semantic dependency for ${statement.uri}: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        ));
+        semanticQueue.push({
+          statement,
+          priority: semanticPriorityValue[statement.priority],
+          sequence: semanticQueueSequence++
+        });
+        semanticQueueDirty = true;
+        continue;
+      }
+      if (!isSemanticStatementCurrent(statement)) {
+        statement.status = 'invalid';
+        statement.resolve?.();
+        continue;
+      }
+
+      statement.status = 'processing';
+      const startedAt = profileEnabled ? performance.now() : 0;
+      try {
+        const analysis = statement.sourceAnalysis;
+        const parsed = analysis.parsed;
+        const semantics = analysis.semantics;
+        if (!parsed || !semantics) {
+          throw new Error(
+            `Semantic work state is missing for ${statement.uri}.`
+          );
+        }
+        const result = resolveRoutineStatementWorkItem(
+          parsed.parserSource,
+          statement.routineState.declaration,
+          statement.workItem,
+          semantics.routineCandidates ??=
+            semantics.createRoutineCandidates(),
+          semantics.globalVariables,
+          parsed.symbols,
+          statement.routineState.state,
+          statement.index === statement.routineState.statements.length - 1,
+          true,
+          semantics.globalVariableSymbols
+        );
+        statement.routineState.state = result.state;
+        statement.stateAfter = result.state;
+        statement.diagnostics = result.diagnostics;
+        parsed.diagnostics.push(...result.diagnostics);
+        statement.status = 'resolved';
+        semantics.unresolvedStatements--;
+        invalidateParsedDocumentReferences(parsed);
+        invalidateDocumentAnalysis(parsed);
+        documentSymbolsCache.delete(parsed);
+        if (parsedDocuments.has(statement.uri)) {
+          parsedDocuments.set(statement.uri, parsed);
+        }
+        if (workspaceDocumentIndex) {
+          const previousIndex = workspaceDocumentIndex;
+          const nextIndex = new Map(previousIndex);
+          workspaceDocumentIndex = nextIndex;
+          const sourceSnapshot = workspaceDocumentSources.get(previousIndex);
+          workspaceDocumentSources.set(nextIndex, sourceSnapshot ?? new Map(
+            [...nextIndex].map(([uri, entry]) => [
+              uri,
+              entry.document.getText()
+            ])
+          ));
+        }
+        if (
+          result.diagnostics.length > 0 ||
+          semantics.unresolvedStatements === 0
+        ) {
+          publishLazyDiagnostics(statement.uri);
+        }
+        if (profileEnabled) {
+          logProfile({
+            event: 'semantic-statement-resolution',
+            documentUri: statement.uri,
+            routineStart: statement.routineState.declaration.range.start,
+            statementStart: statement.workItem.range.start,
+            statementEnd: statement.workItem.range.end,
+            priority: semanticPriorityValue[statement.priority],
+            elapsedMs: performance.now() - startedAt,
+            diagnostics: result.diagnostics.length,
+            pendingStatements: semantics.unresolvedStatements
+          });
+        }
+        statement.resolve?.();
+      } catch (error) {
+        statement.status = 'invalid';
+        statement.reject?.(error);
+        throw error;
+      }
+    }
+  })().catch(error => {
+    connection.console.error(
+      `Semantic queue failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }).finally(() => {
+    semanticQueueRunning = false;
+    if (semanticQueue.length > 0) {
+      pumpSemanticQueue();
+    }
+  });
+}
+
+async function ensureSemanticAtOffset(
+  uri: string,
+  offset: number,
+  priority: SemanticPriority = 'request',
+  requestedDocument = documents.get(uri)
+): Promise<boolean> {
+  const requestedVersion = requestedDocument?.version;
+  const requestedSource = requestedDocument?.getText();
+  const isCurrentRequest = (): boolean => {
+    if (!requestedDocument) {
+      return true;
+    }
+    const currentDocument = documents.get(uri);
+    return currentDocument !== undefined &&
+      currentDocument.version === requestedVersion &&
+      currentDocument.getText() === requestedSource;
+  };
+  const entry = sourceAnalysisCache.get(uri);
+  const semantics = entry?.semantics;
+  const requestedWorkspaceRevision = workspaceRevision;
+  if (!entry || !semantics) {
+    return isCurrentRequest();
+  }
+  const routine = semantics.routines.find(candidate =>
+    offset >= candidate.declaration.bodyRange.start &&
+    offset <= candidate.declaration.bodyRange.end
+  );
+  if (!routine || routine.statements.length === 0) {
+    return isCurrentRequest() && sourceAnalysisCache.get(uri) === entry;
+  }
+  const targetIndex = findSemanticStatementIndex(routine, offset);
+  if (targetIndex < 0) {
+    return isCurrentRequest() && sourceAnalysisCache.get(uri) === entry;
+  }
+  await Promise.all(routine.statements
+    .slice(0, targetIndex + 1)
+    .map(statement => enqueueSemanticStatement(statement, priority)));
+  await getWorkspaceDocuments(0, uri);
+  return isCurrentRequest() &&
+    sourceAnalysisCache.get(uri) === entry &&
+    workspaceRevision === requestedWorkspaceRevision;
+}
+
+function enqueueSemanticAtOffset(
+  uri: string,
+  offset: number,
+  priority: SemanticPriority
+): void {
+  const semantics = sourceAnalysisCache.get(uri)?.semantics;
+  const routine = semantics?.routines.find(candidate =>
+    offset >= candidate.declaration.bodyRange.start &&
+    offset <= candidate.declaration.bodyRange.end
+  );
+  if (!routine || routine.statements.length === 0) {
+    return;
+  }
+  const index = findSemanticStatementIndex(routine, offset);
+  if (index >= 0) {
+    void enqueueSemanticStatement(
+      routine.statements[index],
+      priority
+    ).catch(error => connection.console.error(
+      `Could not resolve a queued statement in ${uri}: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    ));
+  }
+}
+
+function enqueueSemanticNeighborhood(
+  uri: string,
+  offset: number,
+  radius: number
+): void {
+  const semantics = sourceAnalysisCache.get(uri)?.semantics;
+  const routine = semantics?.routines.find(candidate =>
+    offset >= candidate.declaration.bodyRange.start &&
+    offset <= candidate.declaration.bodyRange.end
+  );
+  if (!routine || routine.statements.length === 0) {
+    return;
+  }
+  const index = findSemanticStatementIndex(routine, offset);
+  if (index < 0) {
+    return;
+  }
+  for (
+    let target = Math.max(0, index - radius);
+    target <= Math.min(routine.statements.length - 1, index + radius);
+    target++
+  ) {
+    enqueueSemanticAtOffset(
+      uri,
+      routine.statements[target].workItem.range.start,
+      target === index ? 'cursor' : 'nearby'
+    );
+  }
+}
+
+function enqueueSemanticRange(
+  uri: string,
+  start: number,
+  end: number
+): void {
+  const semantics = sourceAnalysisCache.get(uri)?.semantics;
+  for (const routine of semantics?.routines ?? []) {
+    for (const statement of routine.statements) {
+      if (
+        statement.workItem.range.end >= start &&
+        statement.workItem.range.start <= end
+      ) {
+        enqueueSemanticAtOffset(
+          uri,
+          statement.workItem.range.start,
+          'visible'
+        );
+      }
+    }
+  }
+}
+
+async function resolveAllSemanticForRoutine(
+  uri: string,
+  routineStart: number,
+  priority: SemanticPriority = 'request'
+): Promise<void> {
+  const routine = sourceAnalysisCache.get(uri)?.semantics?.routines.find(
+    candidate => candidate.declaration.range.start === routineStart
+  );
+  if (routine) {
+    await Promise.all(routine.statements.map(statement =>
+      enqueueSemanticStatement(statement, priority)
+    ));
+  }
+}
+
+async function resolveAllSemanticInDocument(
+  uri: string,
+  priority: SemanticPriority = 'request'
+): Promise<void> {
+  const statements = sourceAnalysisCache.get(uri)?.semantics?.routines
+    .flatMap(routine => routine.statements) ?? [];
+  await Promise.all(statements.map(statement =>
+    enqueueSemanticStatement(statement, priority)
+  ));
+}
+
+async function resolveAllSemanticInDirectory(
+  directory: string,
+  priority: SemanticPriority = 'request'
+): Promise<void> {
+  const statements: LazySemanticStatement[] = [];
+  for (const [uri, analysis] of sourceAnalysisCache) {
+    if (dirname(fileURLToPath(uri)) !== directory) {
+      continue;
+    }
+    for (const routine of analysis.semantics?.routines ?? []) {
+      statements.push(...routine.statements);
+    }
+  }
+  await Promise.all(statements.map(statement =>
+    enqueueSemanticStatement(statement, priority)
+  ));
+}
+
+function scheduleIdleSemanticSweep(directory: string): void {
+  semanticIdleDirectories.add(directory);
+  if (semanticIdleTimer) {
+    return;
+  }
+  semanticIdleTimer = setTimeout(() => {
+    semanticIdleTimer = undefined;
+    queueNextIdleSemanticStatement();
+  }, 1200);
+  semanticIdleTimer.unref();
+}
+
+function queueNextIdleSemanticStatement(): void {
+  if (semanticQueue.length > 0 || semanticQueueRunning) {
+    semanticIdleTimer = setTimeout(queueNextIdleSemanticStatement, 100);
+    semanticIdleTimer.unref();
+    return;
+  }
+  for (const directory of semanticIdleDirectories) {
+    let nextStatement: LazySemanticStatement | undefined;
+    for (const [uri, analysis] of sourceAnalysisCache) {
+      if (dirname(fileURLToPath(uri)) !== directory) {
+        continue;
+      }
+      nextStatement = analysis.semantics?.routines
+        .flatMap(routine => routine.statements)
+        .find(statement => statement.status === 'pending');
+      if (nextStatement) {
+        break;
+      }
+    }
+    if (!nextStatement) {
+      semanticIdleDirectories.delete(directory);
+      continue;
+    }
+    void enqueueSemanticStatement(nextStatement, 'idle')
+      .then(() => {
+        semanticIdleTimer = setTimeout(queueNextIdleSemanticStatement, 40);
+        semanticIdleTimer.unref();
+      })
+      .catch(error => connection.console.error(
+        `Idle semantic resolution failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      ));
+    return;
+  }
+}
+
+function publishLazyDiagnostics(uri: string): void {
+  const document = documents.get(uri);
+  const analysis = sourceAnalysisCache.get(uri);
+  if (!document || !analysis?.parsed || analysis.source !== document.getText()) {
+    return;
+  }
+  const incomplete = (analysis.semantics?.unresolvedStatements ?? 0) > 0;
+  publishDiagnostics(
+    document,
+    analysis.parsed,
+    workspaceDuplicateDeclarationsByUri.get(uri) ?? [],
+    incomplete
+  );
+}
+
+function createLazyDocumentSemantics(
+  uri: string,
+  sourceAnalysis: SourceAnalysisCacheEntry,
+  createRoutineCandidates: () => RoutineDeclaration[],
+  globalVariables: ParsedDocument['globalVariables'],
+  globalVariableSymbols: GlobalVariableSymbolTable
+): LazyDocumentSemantics {
+  const parsed = sourceAnalysis.parsed;
+  if (!parsed) {
+    throw new Error(`Cannot initialize semantic work for unparsed document ${uri}.`);
+  }
+  const routines = parsed.routines.map(declaration => {
+    const routineState: LazySemanticRoutine = {
+      declaration,
+      statements: [],
+      state: {
+        hasValidBooleanReturn: false,
+        hasDecodeInstruction: false
+      }
+    };
+    routineState.statements = getRoutineStatementWorkItems(
+      parsed.parserSource,
+      declaration
+    ).map((workItem, index) => ({
+      uri,
+      sourceAnalysis,
+      routineState,
+      workItem,
+      index,
+      status: 'pending',
+      priority: 'idle',
+      diagnostics: []
+    }));
+    return routineState;
+  });
+  return {
+    source: sourceAnalysis.source,
+    version: sourceAnalysis.version,
+    revision: sourceAnalysis.revision,
+    catalogKey: sourceAnalysis.catalogKey ?? '',
+    routines,
+    createRoutineCandidates,
+    globalVariables,
+    globalVariableSymbols,
+    unresolvedStatements: routines.reduce(
+      (total, routine) => total + routine.statements.length,
+      0
+    )
+  };
+}
+
+function reuseResolvedSemanticPrefix(
+  sourceAnalysis: SourceAnalysisCacheEntry,
+  semantics: LazyDocumentSemantics,
+  previous: LazyDocumentSemantics
+): void {
+  const parsed = sourceAnalysis.parsed;
+  if (
+    !parsed ||
+    semantics.catalogKey !== previous.catalogKey ||
+    semantics.source === previous.source
+  ) {
+    return;
+  }
+  for (const routine of semantics.routines) {
+    const oldRoutine = previous.routines.find(candidate =>
+      candidate.declaration.range.start === routine.declaration.range.start &&
+      candidate.declaration.bodyRange.start ===
+        routine.declaration.bodyRange.start &&
+      candidate.declaration.name.normalizedName ===
+        routine.declaration.name.normalizedName &&
+      candidate.declaration.qualifier === routine.declaration.qualifier
+    );
+    if (!oldRoutine) {
+      continue;
+    }
+    let prefixLength = 0;
+    while (prefixLength < routine.statements.length) {
+      const current = routine.statements[prefixLength];
+      const prior = oldRoutine.statements[prefixLength];
+      if (
+        !prior ||
+        prior.status !== 'resolved' ||
+        prior.workItem.range.start !== current.workItem.range.start ||
+        prior.workItem.range.end !== current.workItem.range.end ||
+        previous.source.slice(
+          prior.workItem.range.start,
+          prior.workItem.range.end
+        ) !== semantics.source.slice(
+          current.workItem.range.start,
+          current.workItem.range.end
+        )
+      ) {
+        break;
+      }
+      current.status = 'resolved';
+      current.diagnostics = [...prior.diagnostics];
+      current.stateAfter = prior.stateAfter;
+      prefixLength++;
+    }
+    if (prefixLength === 0) {
+      continue;
+    }
+    const prefixEnd = routine.statements[prefixLength - 1]
+      .workItem.range.end;
+    const oldDeclaration = oldRoutine.declaration;
+    const currentDeclaration = routine.declaration;
+    const beforeEnd = <T extends { range: { end: number } }>(
+      values: T[]
+    ): T[] => values.filter(value => value.range.end <= prefixEnd);
+    currentDeclaration.assignments = beforeEnd(oldDeclaration.assignments);
+    currentDeclaration.outputs = beforeEnd(oldDeclaration.outputs);
+    currentDeclaration.returnStatements = beforeEnd(
+      oldDeclaration.returnStatements
+    );
+    currentDeclaration.simpleInstructions = beforeEnd(
+      oldDeclaration.simpleInstructions
+    );
+    currentDeclaration.localVariables = beforeEnd(
+      oldDeclaration.localVariables
+    );
+    currentDeclaration.memoryAllocations = beforeEnd(
+      oldDeclaration.memoryAllocations
+    );
+    currentDeclaration.memoryDeallocations = beforeEnd(
+      oldDeclaration.memoryDeallocations
+    );
+    currentDeclaration.conditionals = beforeEnd(
+      oldDeclaration.conditionals
+    );
+    currentDeclaration.statements = oldDeclaration.statements.filter(
+      range => range.end <= prefixEnd
+    );
+    currentDeclaration.processes = beforeEnd(oldDeclaration.processes);
+    currentDeclaration.loopInstructions = beforeEnd(
+      oldDeclaration.loopInstructions
+    );
+    currentDeclaration.computedFieldAccesses =
+      oldDeclaration.computedFieldAccesses.filter(
+        access => access.reference.range.end <= prefixEnd
+      );
+    currentDeclaration.listSpecialFieldAccesses =
+      oldDeclaration.listSpecialFieldAccesses.filter(
+        access => access.reference.range.end <= prefixEnd
+      );
+    currentDeclaration.calls = oldDeclaration.calls.filter(
+      call => call.name.range.end <= prefixEnd
+    );
+    currentDeclaration.preservedParameters =
+      oldDeclaration.preservedParameters.filter(
+        parameter => parameter.range.end <= prefixEnd
+      );
+    currentDeclaration.loopBlocks = oldDeclaration.loopBlocks.filter(
+      block => block.range.end <= prefixEnd
+    );
+    routine.state =
+      routine.statements[prefixLength - 1].stateAfter ?? {
+        hasValidBooleanReturn: false,
+        hasDecodeInstruction: false
+      };
+    for (const statement of routine.statements.slice(0, prefixLength)) {
+      parsed.diagnostics.push(...statement.diagnostics);
+    }
+    semantics.unresolvedStatements -= prefixLength;
   }
 }
 

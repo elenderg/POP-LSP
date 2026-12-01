@@ -33,6 +33,65 @@ interface EncodingConvertedParams {
   uri: string;
 }
 
+interface SemanticViewportParams {
+  uri: string;
+  version: number;
+  position: { line: number; character: number };
+  visibleRanges: {
+    start: { line: number; character: number };
+    end: { line: number; character: number };
+  }[];
+}
+
+const pendingSemanticViewports = new Map<string, SemanticViewportParams>();
+let semanticViewportTimer: ReturnType<typeof setTimeout> | undefined;
+
+function queueSemanticViewport(editor: vscode.TextEditor): void {
+  if (
+    editor.document.languageId !== 'portugues-puro' ||
+    editor.document.uri.scheme !== 'file'
+  ) {
+    return;
+  }
+  const uri = editor.document.uri.toString();
+  pendingSemanticViewports.set(uri, {
+    uri,
+    version: editor.document.version,
+    position: {
+      line: editor.selection.active.line,
+      character: editor.selection.active.character
+    },
+    visibleRanges: editor.visibleRanges.map(range => ({
+      start: {
+        line: range.start.line,
+        character: range.start.character
+      },
+      end: {
+        line: range.end.line,
+        character: range.end.character
+      }
+    }))
+  });
+  if (semanticViewportTimer) {
+    return;
+  }
+  semanticViewportTimer = setTimeout(() => {
+    semanticViewportTimer = undefined;
+    const updates = [...pendingSemanticViewports.values()];
+    pendingSemanticViewports.clear();
+    for (const update of updates) {
+      void client.sendNotification(
+        'pop/semanticViewport',
+        update
+      ).catch(error => console.error(
+        `Could not notify semantic viewport for ${update.uri}: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      ));
+    }
+  }, 80);
+}
+
 async function convertUtf8File(uriString: string): Promise<boolean> {
   const uri = vscode.Uri.parse(uriString);
   const openDocument = workspace.textDocuments.find(
@@ -192,6 +251,14 @@ export function activate(context: ExtensionContext) {
       }
     )
   );
+  context.subscriptions.push(
+    vscode.window.onDidChangeTextEditorSelection(event =>
+      queueSemanticViewport(event.textEditor)
+    ),
+    vscode.window.onDidChangeTextEditorVisibleRanges(event =>
+      queueSemanticViewport(event.textEditor)
+    )
+  );
 
   // Start the client. This will also launch the server
   client.start();
@@ -215,6 +282,11 @@ const stopProfileCommand = vscode.commands.registerCommand(
 
 
 export function deactivate(): Thenable<void> | undefined {
+  if (semanticViewportTimer) {
+    clearTimeout(semanticViewportTimer);
+    semanticViewportTimer = undefined;
+  }
+  pendingSemanticViewports.clear();
   if (!client) {
     return undefined;
   }

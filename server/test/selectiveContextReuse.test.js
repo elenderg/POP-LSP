@@ -171,6 +171,345 @@ test('indexes root POP files at startup when the client reports no workspace fol
   }
 });
 
+test('resolves only the requested statement and reuses its semantic result', async () => {
+  const workspace = fs.mkdtempSync(
+    path.join(os.tmpdir(), 'pop-lsp-lazy-semantic-')
+  );
+  const filePath = path.join(workspace, 'consumer.pop');
+  const uri = pathToFileURL(filePath).toString();
+  const workspaceFolder = {
+    uri: pathToFileURL(workspace).toString(),
+    name: 'lazy-semantic-test'
+  };
+  const source = [
+    'Um byte é um byte.',
+    'Rotina para que se some um byte denominado valor:',
+    '  Retorne.',
+    'Rotina para que se bar:',
+    '  Retorne.',
+    'Rotina para que se teste:',
+    '  Some 1.',
+    '  Bar.',
+    '  Retorne.'
+  ].join('\n');
+  writeWindows1252(filePath, source);
+
+  const child = spawn(
+    process.execPath,
+    [path.resolve(__dirname, '../out/server.js'), '--stdio'],
+    {
+      env: { ...process.env, POP_LSP_PROFILE: '1' },
+      stdio: ['pipe', 'pipe', 'pipe']
+    }
+  );
+  const client = createLspClient(child, workspaceFolder);
+  let stderr = '';
+  child.stderr.on('data', data => {
+    stderr += data.toString();
+  });
+  try {
+    const initialize = await client.request('initialize', {
+      processId: process.pid,
+      rootUri: workspaceFolder.uri,
+      workspaceFolders: [workspaceFolder],
+      capabilities: {
+        workspace: { workspaceFolders: { supported: true } }
+      }
+    });
+    assert.ok(initialize.result);
+    client.send({ jsonrpc: '2.0', method: 'initialized', params: {} });
+    await waitForEvent(
+      client.events,
+      event => event.event === 'workspace-refresh' &&
+        event.documents === 1,
+      'the lazy semantic catalog'
+    );
+    const contextualParse = await waitForEvent(
+      client.events,
+      event => event.event === 'document-parse' &&
+        event.pass === 'contextual' &&
+        event.documentUri === uri,
+      'the structural contextual parse'
+    );
+    assert.ok(contextualParse.routineCallResolutionMs < 1);
+    assert.equal(contextualParse.routineStatementsVisited, 0);
+
+    client.send({
+      jsonrpc: '2.0',
+      method: 'textDocument/didOpen',
+      params: {
+        textDocument: {
+          uri,
+          languageId: 'portugues-puro',
+          version: 1,
+          text: source
+        }
+      }
+    });
+    const callOffset = source.indexOf('Some 1.');
+    const callPosition = {
+      line: source.slice(0, callOffset).split('\n').length - 1,
+      character: callOffset - source.lastIndexOf('\n', callOffset) - 1
+    };
+    const [first, concurrent] = await Promise.all([
+      client.request('textDocument/definition', {
+        textDocument: { uri },
+        position: callPosition
+      }),
+      client.request('textDocument/definition', {
+        textDocument: { uri },
+        position: callPosition
+      })
+    ]);
+    assert.equal(first.result?.uri, uri);
+    assert.equal(first.result?.range?.start?.line, 1);
+    assert.deepEqual(concurrent.result, first.result);
+    const statementResolutions = client.events.filter(event =>
+      event.event === 'semantic-statement-resolution' &&
+      event.documentUri === uri &&
+      event.statementStart === callOffset
+    );
+    assert.equal(statementResolutions.length, 1);
+    assert.ok(statementResolutions[0].pendingStatements > 0);
+
+    await client.request('textDocument/definition', {
+      textDocument: { uri },
+      position: callPosition
+    });
+    assert.equal(
+      client.events.filter(event =>
+        event.event === 'semantic-statement-resolution' &&
+        event.documentUri === uri &&
+        event.statementStart === callOffset
+      ).length,
+      1
+    );
+
+    const changedSource = source.replace('  Bar.', '  Baz.');
+    const editStartIndex = client.events.length;
+    client.send({
+      jsonrpc: '2.0',
+      method: 'textDocument/didChange',
+      params: {
+        textDocument: { uri, version: 2 },
+        contentChanges: [{ text: changedSource }]
+      }
+    });
+    await waitForEvent(
+      client.events,
+      event => event.event === 'workspace-refresh' &&
+        event.sourceChanges === 1,
+      'the changed routine statement refresh',
+      editStartIndex
+    );
+    const changedCallOffset = changedSource.indexOf('Baz.');
+    const changedCallPosition = {
+      line: changedSource.slice(0, changedCallOffset).split('\n').length - 1,
+      character: changedCallOffset -
+        changedSource.lastIndexOf('\n', changedCallOffset) - 1
+    };
+    const changedDefinition = await client.request(
+      'textDocument/definition',
+      {
+        textDocument: { uri },
+        position: changedCallPosition
+      }
+    );
+    assert.ok(
+      !changedDefinition.result ||
+        (Array.isArray(changedDefinition.result) &&
+          changedDefinition.result.length === 0)
+    );
+    assert.equal(
+      client.events.slice(editStartIndex).filter(event =>
+        event.event === 'semantic-statement-resolution' &&
+        event.documentUri === uri &&
+        event.statementStart === changedCallOffset
+      ).length,
+      1
+    );
+
+    await client.request('shutdown', null);
+    client.send({ jsonrpc: '2.0', method: 'exit', params: null });
+    await once(child, 'close');
+  } catch (error) {
+    child.stdin.end();
+    if (child.exitCode === null) {
+      child.kill();
+      await once(child, 'close');
+    }
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)}\n${stderr}`
+    );
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('discards queued viewport analysis after the document changes', async () => {
+  const workspace = fs.mkdtempSync(
+    path.join(os.tmpdir(), 'pop-lsp-stale-semantic-')
+  );
+  const filePath = path.join(workspace, 'consumer.pop');
+  const uri = pathToFileURL(filePath).toString();
+  const workspaceFolder = {
+    uri: pathToFileURL(workspace).toString(),
+    name: 'stale-semantic-test'
+  };
+  const source = [
+    'Rotina para que se bar:',
+    '  Retorne.',
+    'Rotina para que se teste:',
+    ...Array.from({ length: 1000 }, () => '  Bar.'),
+    '  Retorne.'
+  ].join('\n');
+  const changedSource = source.replaceAll('  Bar.', '  Baz.');
+  writeWindows1252(filePath, source);
+
+  const child = spawn(
+    process.execPath,
+    [path.resolve(__dirname, '../out/server.js'), '--stdio'],
+    {
+      env: { ...process.env, POP_LSP_PROFILE: '1' },
+      stdio: ['pipe', 'pipe', 'pipe']
+    }
+  );
+  const client = createLspClient(child, workspaceFolder);
+  let stderr = '';
+  child.stderr.on('data', data => {
+    stderr += data.toString();
+  });
+  const positionAt = (text, offset) => {
+    const before = text.slice(0, offset);
+    return {
+      line: before.split('\n').length - 1,
+      character: offset - before.lastIndexOf('\n') - 1
+    };
+  };
+
+  try {
+    const initialize = await client.request('initialize', {
+      processId: process.pid,
+      rootUri: workspaceFolder.uri,
+      workspaceFolders: [workspaceFolder],
+      capabilities: {
+        workspace: { workspaceFolders: { supported: true } }
+      }
+    });
+    assert.ok(initialize.result);
+    client.send({ jsonrpc: '2.0', method: 'initialized', params: {} });
+    await waitForEvent(
+      client.events,
+      event => event.event === 'workspace-refresh' &&
+        event.documents === 1,
+      'the stale-work catalog'
+    );
+    client.send({
+      jsonrpc: '2.0',
+      method: 'textDocument/didOpen',
+      params: {
+        textDocument: {
+          uri,
+          languageId: 'portugues-puro',
+          version: 1,
+          text: source
+        }
+      }
+    });
+    await waitForEvent(
+      client.events,
+      event => event.event === 'document-update' &&
+        event.openDocuments === 1,
+      'the stale-work document open'
+    );
+
+    const firstCallOffset = source.indexOf('Bar.');
+    const lastCallOffset = source.lastIndexOf('Bar.') + 'Bar.'.length;
+    const firstCallPosition = positionAt(source, firstCallOffset);
+    const firstResolution = await (async () => {
+      client.send({
+        jsonrpc: '2.0',
+        method: 'pop/semanticViewport',
+        params: {
+          uri,
+          version: 1,
+          position: firstCallPosition,
+          visibleRanges: [{
+            start: firstCallPosition,
+            end: positionAt(source, lastCallOffset)
+          }]
+        }
+      });
+      return waitForEvent(
+        client.events,
+        event => event.event === 'semantic-statement-resolution' &&
+          event.documentUri === uri &&
+          event.statementStart <= firstCallOffset &&
+          event.statementEnd >= firstCallOffset,
+        'the first viewport statement'
+      );
+    })();
+    assert.equal(firstResolution.priority, 1);
+    const editStartIndex = client.events.length;
+    client.send({
+      jsonrpc: '2.0',
+      method: 'textDocument/didChange',
+      params: {
+        textDocument: { uri, version: 2 },
+        contentChanges: [{ text: changedSource }]
+      }
+    });
+    await waitForEvent(
+      client.events,
+      event => event.event === 'workspace-refresh' &&
+        event.sourceChanges === 1,
+      'the changed document refresh',
+      editStartIndex
+    );
+    const resolutionCountAtRefresh = client.events.filter(event =>
+      event.event === 'semantic-statement-resolution' &&
+      event.documentUri === uri
+    ).length;
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const resolutionCountAfterEdit = client.events.filter(event =>
+      event.event === 'semantic-statement-resolution' &&
+      event.documentUri === uri
+    ).length;
+    assert.ok(resolutionCountAfterEdit < 1000);
+    assert.equal(resolutionCountAfterEdit, resolutionCountAtRefresh);
+
+    const changedCallOffset = changedSource.indexOf('Baz.');
+    const definition = await client.request('textDocument/definition', {
+      textDocument: { uri },
+      position: positionAt(changedSource, changedCallOffset)
+    });
+    assert.equal(definition.result, null);
+    assert.equal(
+      client.events.slice(editStartIndex).filter(event =>
+        event.event === 'semantic-statement-resolution' &&
+        event.documentUri === uri &&
+        event.statementStart === changedCallOffset
+      ).length,
+      1
+    );
+
+    await client.request('shutdown', null);
+    client.send({ jsonrpc: '2.0', method: 'exit', params: null });
+    await once(child, 'close');
+  } catch (error) {
+    child.stdin.end();
+    if (child.exitCode === null) {
+      child.kill();
+      await once(child, 'close');
+    }
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)}\n${stderr}`
+    );
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
 test('indexes sibling POP files when opening a file outside the workspace folder', async () => {
   const temporaryDirectory = fs.mkdtempSync(
     path.join(os.tmpdir(), 'pop-lsp-sibling-catalog-')
@@ -310,7 +649,7 @@ test('indexes sibling POP files when opening a file outside the workspace folder
   }
 });
 
-test('reuses dependency-independent documents despite unrelated diagnostics', async () => {
+test('rebuilds contextual catalogs without eagerly resolving statements', async () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'pop-lsp-context-'));
   const alphaPath = path.join(workspace, 'alpha.pop');
   const betaPath = path.join(workspace, 'beta.pop');
@@ -408,16 +747,8 @@ test('reuses dependency-independent documents despite unrelated diagnostics', as
         event.sourceChanges === 1,
       'the diagnostic-bearing declaration refresh'
     );
-    assert.equal(diagnosticRefresh.contextualParseCount, 2);
-    assert.equal(diagnosticRefresh.selectiveContextCacheHits, 1);
-    const diagnosticSelection = client.events.find(event =>
-      event.event === 'workspace-context-reuse-selection' &&
-      event.requestId === diagnosticRefresh.requestId &&
-      event.reason === 'dependency-closure'
-    );
-    assert.ok(diagnosticSelection);
-    assert.equal(diagnosticSelection.affectedDocuments, 2);
-    assert.equal(diagnosticSelection.reusableDocuments, 1);
+    assert.equal(diagnosticRefresh.contextualParseCount, 3);
+    assert.equal(diagnosticRefresh.selectiveContextCacheHits, 0);
 
     client.send({
       jsonrpc: '2.0',
@@ -431,22 +762,19 @@ test('reuses dependency-independent documents despite unrelated diagnostics', as
     const selectiveRefresh = await waitForEvent(
       client.events,
       event => event.event === 'workspace-refresh' &&
-        event.sourceChanges === 1 &&
-        event.selectiveContextCacheHits > 0,
-      'selective reuse for an unaffected document',
+        event.sourceChanges === 1,
+      'the second contextual catalog refresh',
       selectiveStartIndex
     );
     assert.equal(selectiveRefresh.documents, 3);
-    assert.equal(selectiveRefresh.contextualParseCount, 2);
-    assert.equal(selectiveRefresh.selectiveContextCacheHits, 1);
-    const dependencySelection = client.events.slice(selectiveStartIndex).find(
-      event => event.event === 'workspace-context-reuse-selection'
+    assert.equal(selectiveRefresh.contextualParseCount, 3);
+    assert.equal(selectiveRefresh.selectiveContextCacheHits, 0);
+    const refreshedParses = client.events.slice(selectiveStartIndex).filter(
+      event => event.event === 'document-parse' &&
+        event.pass === 'contextual'
     );
-    assert.equal(dependencySelection.reason, 'dependency-closure');
-    assert.equal(dependencySelection.affectedDocuments, 2);
-    assert.equal(dependencySelection.regionAffectedDocuments, 2);
-    assert.equal(dependencySelection.reusableDocuments, 1);
-    assert.ok(dependencySelection.durationMs >= 0);
+    assert.equal(refreshedParses.length, 3);
+    assert.ok(refreshedParses.every(event => event.routineStatementsVisited === 0));
     const regionGraphProfile = client.events.slice(selectiveStartIndex).find(
       event => event.event === 'declaration-region-graph'
     );
@@ -626,7 +954,7 @@ test('provides cached semantic tokens only for simple type declarations', async 
   }
 });
 
-test('reuses unchanged documents with unrelated diagnostics after body-only edits', async () => {
+test('keeps body-only edits out of unchanged contextual documents', async () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'pop-lsp-body-edit-'));
   const invalidPath = path.join(workspace, 'invalid.pop');
   const routinePath = path.join(workspace, 'routine.pop');
@@ -727,7 +1055,7 @@ test('reuses unchanged documents with unrelated diagnostics after body-only edit
     );
     assert.equal(refresh.documents, 2);
     assert.equal(refresh.contextualParseCount, 1);
-    assert.equal(refresh.selectiveContextCacheHits, 1);
+    assert.equal(refresh.selectiveContextCacheHits, 0);
 
     await client.request('shutdown', null);
     client.send({ jsonrpc: '2.0', method: 'exit', params: null });
@@ -746,7 +1074,7 @@ test('reuses unchanged documents with unrelated diagnostics after body-only edit
   }
 });
 
-test('reuses unchanged routine checkpoints after a clean body-only edit', async () => {
+test('keeps routine bodies unresolved across edits until requested', async () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'pop-lsp-routine-checkpoint-'));
   const routinePath = path.join(workspace, 'routine.pop');
   const routineUri = pathToFileURL(routinePath).toString();
@@ -843,11 +1171,11 @@ test('reuses unchanged routine checkpoints after a clean body-only edit', async 
       'the edited document contextual parse',
       startIndex
     );
-    assert.equal(contextualParse.reusedRoutineCount, 2);
+    assert.equal(contextualParse.reusedRoutineCount, 0);
     assert.equal(contextualParse.reusedSemanticRegionCount, 2);
-    assert.equal(contextualParse.routineResolutionStrategy, 'worklist');
+    assert.equal(contextualParse.routineStatementsVisited, 0);
     assert.equal(contextualParse.declarationResolutionStrategy, 'worklist');
-    assert.equal(contextualParse.routineVerificationStatus, 'matched');
+    assert.equal(contextualParse.routineVerificationStatus, 'not-requested');
     assert.equal(contextualParse.incrementalVerificationStatus, 'matched');
     const baseParse = await waitForEvent(
       client.events,
@@ -917,7 +1245,8 @@ test('reuses unchanged routine checkpoints after a clean body-only edit', async 
       'the routine-header edit parse',
       headerEditStart
     );
-    assert.equal(headerParse.reusedRoutineCount, 2);
+    assert.equal(headerParse.reusedRoutineCount, 0);
+    assert.equal(headerParse.routineStatementsVisited, 0);
 
     const shiftedSource = `\n${changedHeaderSource}`;
     const shiftEditStart = client.events.length;
@@ -938,7 +1267,8 @@ test('reuses unchanged routine checkpoints after a clean body-only edit', async 
       'the offset-shifted routine parse',
       shiftEditStart
     );
-    assert.equal(shiftedParse.reusedRoutineCount, 3);
+    assert.equal(shiftedParse.reusedRoutineCount, 0);
+    assert.equal(shiftedParse.routineStatementsVisited, 0);
 
     await client.request('shutdown', null);
     client.send({ jsonrpc: '2.0', method: 'exit', params: null });
@@ -1068,29 +1398,17 @@ test('treats declaration whitespace as non-semantic but preserves literal spaces
       'the declaration-whitespace refresh',
       whitespaceStart
     );
-    assert.equal(
-      whitespaceRefresh.contextualParseCount,
-      1,
-      JSON.stringify({
-        refresh: whitespaceRefresh,
-        selection: client.events.slice(whitespaceStart).filter(event =>
-          event.event === 'workspace-context-reuse-selection'
-        )
-      })
-    );
-    assert.equal(
-      whitespaceRefresh.selectiveContextCacheHits,
-      1,
-      JSON.stringify(whitespaceRefresh)
-    );
+    assert.equal(whitespaceRefresh.contextualParseCount, 2);
+    assert.equal(whitespaceRefresh.selectiveContextCacheHits, 0);
     const whitespaceParse = client.events.find(event =>
       event.event === 'document-parse' &&
       event.pass === 'contextual' &&
       event.documentUri === declarationsUri &&
       event.sourceCodeUnits === whitespaceChangedDeclarations.length
     );
-    assert.equal(whitespaceParse.reusedRoutineCount, 1);
-    assert.equal(whitespaceParse.routineVerificationStatus, 'matched');
+    assert.equal(whitespaceParse.reusedRoutineCount, 0);
+    assert.equal(whitespaceParse.routineStatementsVisited, 0);
+    assert.equal(whitespaceParse.routineVerificationStatus, 'not-requested');
 
     const literalStart = client.events.length;
     client.send({
@@ -1318,7 +1636,6 @@ test('excludes the current document base routines from contextual candidates', a
         for (const expected of [
           'Tipo base: `base estruturada`.',
           '**Campos**',
-          '- `byte` campo global',
           '- `byte` campo próprio',
           '- `byte` campo base'
         ]) {
@@ -1705,31 +2022,9 @@ test('excludes the current document base routines from contextual candidates', a
         event.documentUri === uri,
       'the contextual routine parse'
     );
-    assert.equal(contextualParse.routineNameCandidateChecks, 1);
-    assert.equal(contextualParse.routineResolutionStrategy, 'complete');
+    assert.equal(contextualParse.routineNameCandidateChecks, 0);
+    assert.equal(contextualParse.routineStatementsVisited, 0);
     assert.equal(contextualParse.routineVerificationStatus, 'not-requested');
-    const routineResolutionProfile =
-      contextualParse.routineResolutionProfile;
-    assert.ok(routineResolutionProfile);
-    assert.ok(routineResolutionProfile.callAttempts > 0);
-    assert.ok(
-      routineResolutionProfile.callAttempts >=
-        routineResolutionProfile.callsResolved +
-          routineResolutionProfile.callsUnresolved
-    );
-    assert.ok(
-      routineResolutionProfile.helpers.resolveRoutineCall.calls > 0
-    );
-    assert.ok(
-      routineResolutionProfile.helpers.resolveRoutineCall.maxMs > 0
-    );
-    assert.ok(
-      routineResolutionProfile.helpers.hasArticleBeforeScalarLiteral.calls > 0
-    );
-    assert.ok(routineResolutionProfile.nameIndexLookups > 0);
-    assert.ok(
-      routineResolutionProfile.helpers.resolveRoutineArgumentType.calls > 0
-    );
     const baseParse = client.events.find(event =>
       event.event === 'document-parse' &&
       event.pass === 'base' &&

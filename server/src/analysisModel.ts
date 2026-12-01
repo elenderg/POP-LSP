@@ -1447,6 +1447,10 @@ const documentAnalysisCache = new WeakMap<
   Map<number, DocumentAnalysis>
 >();
 
+export function invalidateDocumentAnalysis(parsed: ParsedDocument): void {
+  documentAnalysisCache.delete(parsed);
+}
+
 function referenceKey(reference: ParsedReference): string {
   if (reference.symbolId) {
     return reference.symbolId;

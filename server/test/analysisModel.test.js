@@ -10,12 +10,14 @@ const {
   WorkspaceAnalysisIndex
 } = require('../out/analysisModel.js');
 const {
+  getRoutineStatementWorkItems,
   getParsedReferences,
   getParserRegionKey,
   findTypeDeclarationBaseAtOffset,
   parseTypeDeclarationRegion,
   parseTypeDeclarationSyntax,
   parseTypeDeclarations,
+  resolveRoutineStatementWorkItem,
   resolveRoutineSyntaxRegions,
   resolveTypeDeclarationSyntax
 } = require('../out/typeParser.js');
@@ -1025,6 +1027,59 @@ test('resolves selected routine regions equivalently to the full routine pass', 
     sample.routineCandidates >= sample.routineCount &&
     sample.totalMs >= sample.symbolSetupMs
   ));
+});
+
+test('resolves routine statements incrementally with full-pass equivalence', () => {
+  const source = [
+    'Um byte é um byte.',
+    'Rotina para que se some um byte denominado valor:',
+    '  Retorne.',
+    'Rotina para que se bar:',
+    '  Retorne.',
+    'Rotina para que se teste:',
+    '  Some 1.',
+    '  Bar.',
+    '  Retorne.'
+  ].join('\n');
+  const fullParse = parseTypeDeclarations(source);
+  const lazyParse = parseTypeDeclarations(
+    source,
+    undefined,
+    undefined,
+    { resolveRoutineCalls: false }
+  );
+  const candidates = lazyParse.routines;
+  for (const routine of lazyParse.routines) {
+    const workItems = getRoutineStatementWorkItems(
+      lazyParse.parserSource,
+      routine
+    );
+    let state = {
+      hasValidBooleanReturn: false,
+      hasDecodeInstruction: false
+    };
+    for (let index = 0; index < workItems.length; index++) {
+      const result = resolveRoutineStatementWorkItem(
+        lazyParse.parserSource,
+        routine,
+        workItems[index],
+        candidates,
+        lazyParse.globalVariables,
+        lazyParse.symbols,
+        state,
+        index === workItems.length - 1
+      );
+      state = result.state;
+      lazyParse.diagnostics.push(...result.diagnostics);
+    }
+  }
+
+  assert.deepEqual(lazyParse.routines, fullParse.routines);
+  assert.deepEqual(lazyParse.diagnostics, fullParse.diagnostics);
+  assert.deepEqual(
+    getParsedReferences(lazyParse),
+    getParsedReferences(fullParse)
+  );
 });
 
 test('resolves a type magnitude used as a routine argument', () => {
