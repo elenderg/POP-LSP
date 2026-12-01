@@ -2445,6 +2445,7 @@ function publishDiagnostics(
 }
 
 documents.onDidOpen(({ document }) => {
+  parsedDocuments.delete(document.uri);
   if (profileEnabled) {
     const source = document.getText();
     logProfile({
@@ -2468,6 +2469,7 @@ documents.onDidOpen(({ document }) => {
 });
 
 documents.onDidChangeContent(({ document }) => {
+  parsedDocuments.delete(document.uri);
   if (profileEnabled) {
     const source = document.getText();
     logProfile({
@@ -2500,6 +2502,7 @@ documents.onDidSave(({ document }) => {
 });
 
 documents.onDidClose(({ document }) => {
+  parsedDocuments.delete(document.uri);
   if (profileEnabled) {
     const source = document.getText();
     logProfile({
@@ -2838,12 +2841,79 @@ connection.onImplementation((params: ImplementationParams) =>
   })
 );
 
+async function getCurrentDocumentSymbolAnalysis(
+  documentUri: string,
+  requestId: number
+): Promise<{
+  document: TextDocument;
+  parsedDocument: ParsedDocument;
+  parsedCacheHit: boolean;
+} | undefined> {
+  while (true) {
+    const requestedDocument = documents.get(documentUri);
+    if (!requestedDocument) {
+      return undefined;
+    }
+    const requestedSource = requestedDocument.getText();
+    const requestedVersion = requestedDocument.version;
+    if (documentSymbolsUpdatePending || workspaceInvalidationPending) {
+      await updateDocumentSymbols();
+      continue;
+    }
+
+    const workspaceDocuments = await getWorkspaceDocuments(
+      requestId,
+      documentUri
+    );
+    const currentDocument = documents.get(documentUri);
+    if (!currentDocument) {
+      return undefined;
+    }
+    if (
+      currentDocument.version !== requestedVersion ||
+      currentDocument.getText() !== requestedSource
+    ) {
+      await updateDocumentSymbols(true);
+      continue;
+    }
+    if (documentSymbolsUpdatePending || workspaceInvalidationPending) {
+      await updateDocumentSymbols();
+      continue;
+    }
+
+    const indexedDocument = workspaceDocuments.get(documentUri);
+    const indexedAnalysis = sourceAnalysisCache.get(documentUri);
+    if (
+      !indexedDocument ||
+      indexedDocument.document.version !== requestedVersion ||
+      indexedDocument.document.getText() !== requestedSource ||
+      indexedAnalysis?.source !== requestedSource ||
+      indexedAnalysis.parsed !== indexedDocument.parsed
+    ) {
+      await updateDocumentSymbols(true);
+      continue;
+    }
+
+    const cachedDocument = parsedDocuments.get(documentUri);
+    const parsedCacheHit = cachedDocument === indexedDocument.parsed;
+    if (!parsedCacheHit) {
+      parsedDocuments.set(documentUri, indexedDocument.parsed);
+    }
+    return {
+      document: currentDocument,
+      parsedDocument: indexedDocument.parsed,
+      parsedCacheHit
+    };
+  }
+}
+
 connection.onDocumentSymbol(params => profileRequest('document-symbol', async requestId => {
   const documentLookupStartedAt = profileEnabled ? performance.now() : 0;
-  const document = documents.get(params.textDocument.uri);
+  const documentUri = params.textDocument.uri;
+  const document = documents.get(documentUri);
   logDocumentSymbolStage(
     requestId,
-    params.textDocument.uri,
+    documentUri,
     'document-lookup',
     documentLookupStartedAt,
     { documentFound: Boolean(document) }
@@ -2861,25 +2931,23 @@ connection.onDocumentSymbol(params => profileRequest('document-symbol', async re
     }
     return undefined;
   }
-  const documentSource = profileEnabled ? document.getText() : undefined;
   const parsedLookupStartedAt = profileEnabled ? performance.now() : 0;
-  let parsedDocument = parsedDocuments.get(document.uri);
-  const parsedCacheHit = Boolean(parsedDocument);
-  if (!parsedDocument) {
-    parsedDocument = (
-      await getWorkspaceDocuments(requestId, document.uri)
-    ).get(document.uri)?.parsed;
-    if (parsedDocument) {
-      parsedDocuments.set(document.uri, parsedDocument);
-    }
-  }
+  const documentAnalysis = await getCurrentDocumentSymbolAnalysis(
+    documentUri,
+    requestId
+  );
+  const currentDocument = documentAnalysis?.document;
+  const parsedDocument = documentAnalysis?.parsedDocument;
+  const documentSource = profileEnabled
+    ? currentDocument?.getText()
+    : undefined;
   logDocumentSymbolStage(
     requestId,
-    document.uri,
+    documentUri,
     'parsed-analysis-and-context-catalog',
     parsedLookupStartedAt,
     {
-      parsedCacheHit,
+      parsedCacheHit: documentAnalysis?.parsedCacheHit ?? false,
       parsedDocumentFound: Boolean(parsedDocument),
       sourceCodeUnits: documentSource?.length ?? 0,
       sourceBytes: documentSource === undefined
@@ -2892,14 +2960,14 @@ connection.onDocumentSymbol(params => profileRequest('document-symbol', async re
     }
   );
   const symbolConstructionStartedAt = profileEnabled ? performance.now() : 0;
-  const symbols = parsedDocument
-    ? createDocumentSymbols(parsedDocument, document, requestId)
+  const symbols = parsedDocument && currentDocument
+    ? createDocumentSymbols(parsedDocument, currentDocument, requestId)
     : undefined;
   if (profileEnabled) {
     logProfile({
       event: 'document-symbol-result',
       requestId,
-      documentUri: document.uri,
+      documentUri,
       documentFound: true,
       parsedDocumentFound: Boolean(parsedDocument),
       symbols: symbols?.length ?? 0
@@ -2907,7 +2975,7 @@ connection.onDocumentSymbol(params => profileRequest('document-symbol', async re
   }
   logDocumentSymbolStage(
     requestId,
-    document.uri,
+    documentUri,
     'handler-return',
     symbolConstructionStartedAt,
     { symbols: symbols?.length ?? 0 }

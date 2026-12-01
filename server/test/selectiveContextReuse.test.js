@@ -26,7 +26,7 @@ function createLspClient(
   };
 
   const request = (method, params) => {
-    const id = ++nextRequestId;
+    const id = `client-${++nextRequestId}`;
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
         pendingRequests.delete(id);
@@ -1697,6 +1697,219 @@ test('excludes the current document base routines from contextual candidates', a
     assert.ok(definitionLocations.some(location =>
       location.uri === libraryUri
     ));
+
+    await client.request('shutdown', null);
+    client.send({ jsonrpc: '2.0', method: 'exit', params: null });
+    await once(child, 'close');
+  } catch (error) {
+    child.stdin.end();
+    if (child.exitCode === null) {
+      child.kill();
+      await once(child, 'close');
+    }
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)}\n${stderr}`
+    );
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('returns current symbols for documents opened concurrently during startup', async () => {
+  const workspace = fs.mkdtempSync(
+    path.join(os.tmpdir(), 'pop-lsp-document-symbol-startup-')
+  );
+  const workspaceFolder = {
+    uri: pathToFileURL(workspace).toString(),
+    name: 'document-symbol-startup-test'
+  };
+  const diskSource = 'Uma declaracao antiga é um byte.';
+  const documentSource = [
+    'Um caractere é um byte.',
+    'Uma pessoa é uma estrutura com um byte denominado idade.',
+    'O usuário é uma pessoa.',
+    'para que se conte usando um caractere denominado letra:',
+    '  Retorne.'
+  ].join('\n');
+  const documentsToOpen = [16, 16384, 524288].map((paddingSize, documentIndex) => {
+    const directory = path.join(workspace, `document-${documentIndex}`);
+    fs.mkdirSync(directory);
+    const filePath = path.join(directory, 'current.pop');
+    writeWindows1252(filePath, diskSource);
+    return {
+      uri: pathToFileURL(filePath).toString(),
+      text: [
+        documentSource,
+        `\\ ${'x'.repeat(paddingSize)}`
+      ].join('\n')
+    };
+  });
+
+  const child = spawn(
+    process.execPath,
+    [path.resolve(__dirname, '../out/server.js'), '--stdio'],
+    { env: process.env, stdio: ['pipe', 'pipe', 'pipe'] }
+  );
+  const client = createLspClient(child, workspaceFolder);
+  let stderr = '';
+  child.stderr.on('data', data => {
+    stderr += data.toString();
+  });
+
+  try {
+    const initialize = await client.request('initialize', {
+      processId: process.pid,
+      rootUri: workspaceFolder.uri,
+      workspaceFolders: [workspaceFolder],
+      capabilities: { workspace: { workspaceFolders: true } }
+    });
+    assert.ok(initialize.result);
+    client.send({ jsonrpc: '2.0', method: 'initialized', params: {} });
+
+    for (const document of documentsToOpen) {
+      client.send({
+        jsonrpc: '2.0',
+        method: 'textDocument/didOpen',
+        params: {
+          textDocument: {
+            uri: document.uri,
+            languageId: 'portugues-puro',
+            version: 1,
+            text: document.text
+          }
+        }
+      });
+    }
+
+    const responses = await Promise.all(documentsToOpen.map(document =>
+      client.request('textDocument/documentSymbol', {
+        textDocument: { uri: document.uri }
+      })
+    ));
+    for (const response of responses) {
+      assert.equal(response.error, undefined, JSON.stringify(response));
+      assert.ok(
+        Array.isArray(response.result),
+        `Expected symbols for document, got ${JSON.stringify(response)}`
+      );
+      assert.deepEqual(
+        response.result.map(symbol => symbol.name),
+        ['caractere', 'pessoa', 'usuário', 'conte usando']
+      );
+    }
+
+    await client.request('shutdown', null);
+    client.send({ jsonrpc: '2.0', method: 'exit', params: null });
+    await once(child, 'close');
+  } catch (error) {
+    child.stdin.end();
+    if (child.exitCode === null) {
+      child.kill();
+      await once(child, 'close');
+    }
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)}\n${stderr}`
+    );
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('document symbols reflect edits and reopening the same URI', async () => {
+  const workspace = fs.mkdtempSync(
+    path.join(os.tmpdir(), 'pop-lsp-document-symbol-sync-')
+  );
+  const filePath = path.join(workspace, 'symbols.pop');
+  const uri = pathToFileURL(filePath).toString();
+  const workspaceFolder = {
+    uri: pathToFileURL(workspace).toString(),
+    name: 'document-symbol-sync-test'
+  };
+  const initialSource = [
+    'Um caractere é um byte.',
+    'Uma pessoa é uma estrutura com um byte denominado idade.',
+    'O usuário é uma pessoa.'
+  ].join('\n');
+  const changedSource = [
+    'Um caractere é um byte.',
+    'Uma caixa é uma estrutura com um byte denominado largura.',
+    'O desenho é uma caixa.'
+  ].join('\n');
+  const reopenedSource = [
+    'Um caractere é um byte.',
+    'Uma cor é uma estrutura com um byte denominado matiz.',
+    'O tom é uma cor.'
+  ].join('\n');
+  writeWindows1252(filePath, initialSource);
+
+  const child = spawn(
+    process.execPath,
+    [path.resolve(__dirname, '../out/server.js'), '--stdio'],
+    { env: process.env, stdio: ['pipe', 'pipe', 'pipe'] }
+  );
+  const client = createLspClient(child, workspaceFolder);
+  let stderr = '';
+  child.stderr.on('data', data => {
+    stderr += data.toString();
+  });
+  const openDocument = (version, text) => client.send({
+    jsonrpc: '2.0',
+    method: 'textDocument/didOpen',
+    params: {
+      textDocument: {
+        uri,
+        languageId: 'portugues-puro',
+        version,
+        text
+      }
+    }
+  });
+  const getSymbolNames = async () => {
+    const response = await client.request('textDocument/documentSymbol', {
+      textDocument: { uri }
+    });
+    assert.equal(response.error, undefined);
+    return response.result.map(symbol => symbol.name);
+  };
+
+  try {
+    const initialize = await client.request('initialize', {
+      processId: process.pid,
+      rootUri: workspaceFolder.uri,
+      workspaceFolders: [workspaceFolder],
+      capabilities: { workspace: { workspaceFolders: true } }
+    });
+    assert.ok(initialize.result);
+    client.send({ jsonrpc: '2.0', method: 'initialized', params: {} });
+    openDocument(1, initialSource);
+    assert.deepEqual(await getSymbolNames(), [
+      'caractere',
+      'pessoa',
+      'usuário'
+    ]);
+
+    client.send({
+      jsonrpc: '2.0',
+      method: 'textDocument/didChange',
+      params: {
+        textDocument: { uri, version: 2 },
+        contentChanges: [{ text: changedSource }]
+      }
+    });
+    assert.deepEqual(await getSymbolNames(), [
+      'caractere',
+      'caixa',
+      'desenho'
+    ]);
+
+    client.send({
+      jsonrpc: '2.0',
+      method: 'textDocument/didClose',
+      params: { textDocument: { uri } }
+    });
+    writeWindows1252(filePath, reopenedSource);
+    openDocument(1, reopenedSource);
+    assert.deepEqual(await getSymbolNames(), ['caractere', 'cor', 'tom']);
 
     await client.request('shutdown', null);
     client.send({ jsonrpc: '2.0', method: 'exit', params: null });

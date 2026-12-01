@@ -1840,6 +1840,7 @@ function publishDiagnostics(document, parsedDocument, duplicateDeclarations = []
     });
 }
 documents.onDidOpen(({ document }) => {
+    parsedDocuments.delete(document.uri);
     if (profileEnabled) {
         const source = document.getText();
         logProfile({
@@ -1858,6 +1859,7 @@ documents.onDidOpen(({ document }) => {
         !directoryAlreadyIndexed);
 });
 documents.onDidChangeContent(({ document }) => {
+    parsedDocuments.delete(document.uri);
     if (profileEnabled) {
         const source = document.getText();
         logProfile({
@@ -1888,6 +1890,7 @@ documents.onDidSave(({ document }) => {
     void updateDocumentSymbols();
 });
 documents.onDidClose(({ document }) => {
+    parsedDocuments.delete(document.uri);
     if (profileEnabled) {
         const source = document.getText();
         logProfile({
@@ -2126,10 +2129,59 @@ connection.onImplementation((params) => profileRequest('implementation', async (
     });
     return locations.length > 0 ? locations : undefined;
 }));
+async function getCurrentDocumentSymbolAnalysis(documentUri, requestId) {
+    while (true) {
+        const requestedDocument = documents.get(documentUri);
+        if (!requestedDocument) {
+            return undefined;
+        }
+        const requestedSource = requestedDocument.getText();
+        const requestedVersion = requestedDocument.version;
+        if (documentSymbolsUpdatePending || workspaceInvalidationPending) {
+            await updateDocumentSymbols();
+            continue;
+        }
+        const workspaceDocuments = await getWorkspaceDocuments(requestId, documentUri);
+        const currentDocument = documents.get(documentUri);
+        if (!currentDocument) {
+            return undefined;
+        }
+        if (currentDocument.version !== requestedVersion ||
+            currentDocument.getText() !== requestedSource) {
+            await updateDocumentSymbols(true);
+            continue;
+        }
+        if (documentSymbolsUpdatePending || workspaceInvalidationPending) {
+            await updateDocumentSymbols();
+            continue;
+        }
+        const indexedDocument = workspaceDocuments.get(documentUri);
+        const indexedAnalysis = sourceAnalysisCache.get(documentUri);
+        if (!indexedDocument ||
+            indexedDocument.document.version !== requestedVersion ||
+            indexedDocument.document.getText() !== requestedSource ||
+            indexedAnalysis?.source !== requestedSource ||
+            indexedAnalysis.parsed !== indexedDocument.parsed) {
+            await updateDocumentSymbols(true);
+            continue;
+        }
+        const cachedDocument = parsedDocuments.get(documentUri);
+        const parsedCacheHit = cachedDocument === indexedDocument.parsed;
+        if (!parsedCacheHit) {
+            parsedDocuments.set(documentUri, indexedDocument.parsed);
+        }
+        return {
+            document: currentDocument,
+            parsedDocument: indexedDocument.parsed,
+            parsedCacheHit
+        };
+    }
+}
 connection.onDocumentSymbol(params => profileRequest('document-symbol', async (requestId) => {
     const documentLookupStartedAt = profileEnabled ? node_perf_hooks_1.performance.now() : 0;
-    const document = documents.get(params.textDocument.uri);
-    logDocumentSymbolStage(requestId, params.textDocument.uri, 'document-lookup', documentLookupStartedAt, { documentFound: Boolean(document) });
+    const documentUri = params.textDocument.uri;
+    const document = documents.get(documentUri);
+    logDocumentSymbolStage(requestId, documentUri, 'document-lookup', documentLookupStartedAt, { documentFound: Boolean(document) });
     if (!document) {
         if (profileEnabled) {
             logProfile({
@@ -2143,18 +2195,15 @@ connection.onDocumentSymbol(params => profileRequest('document-symbol', async (r
         }
         return undefined;
     }
-    const documentSource = profileEnabled ? document.getText() : undefined;
     const parsedLookupStartedAt = profileEnabled ? node_perf_hooks_1.performance.now() : 0;
-    let parsedDocument = parsedDocuments.get(document.uri);
-    const parsedCacheHit = Boolean(parsedDocument);
-    if (!parsedDocument) {
-        parsedDocument = (await getWorkspaceDocuments(requestId, document.uri)).get(document.uri)?.parsed;
-        if (parsedDocument) {
-            parsedDocuments.set(document.uri, parsedDocument);
-        }
-    }
-    logDocumentSymbolStage(requestId, document.uri, 'parsed-analysis-and-context-catalog', parsedLookupStartedAt, {
-        parsedCacheHit,
+    const documentAnalysis = await getCurrentDocumentSymbolAnalysis(documentUri, requestId);
+    const currentDocument = documentAnalysis?.document;
+    const parsedDocument = documentAnalysis?.parsedDocument;
+    const documentSource = profileEnabled
+        ? currentDocument?.getText()
+        : undefined;
+    logDocumentSymbolStage(requestId, documentUri, 'parsed-analysis-and-context-catalog', parsedLookupStartedAt, {
+        parsedCacheHit: documentAnalysis?.parsedCacheHit ?? false,
         parsedDocumentFound: Boolean(parsedDocument),
         sourceCodeUnits: documentSource?.length ?? 0,
         sourceBytes: documentSource === undefined
@@ -2166,20 +2215,20 @@ connection.onDocumentSymbol(params => profileRequest('document-symbol', async (r
         symbols: parsedDocument?.symbols.entries.length ?? 0
     });
     const symbolConstructionStartedAt = profileEnabled ? node_perf_hooks_1.performance.now() : 0;
-    const symbols = parsedDocument
-        ? createDocumentSymbols(parsedDocument, document, requestId)
+    const symbols = parsedDocument && currentDocument
+        ? createDocumentSymbols(parsedDocument, currentDocument, requestId)
         : undefined;
     if (profileEnabled) {
         logProfile({
             event: 'document-symbol-result',
             requestId,
-            documentUri: document.uri,
+            documentUri,
             documentFound: true,
             parsedDocumentFound: Boolean(parsedDocument),
             symbols: symbols?.length ?? 0
         });
     }
-    logDocumentSymbolStage(requestId, document.uri, 'handler-return', symbolConstructionStartedAt, { symbols: symbols?.length ?? 0 });
+    logDocumentSymbolStage(requestId, documentUri, 'handler-return', symbolConstructionStartedAt, { symbols: symbols?.length ?? 0 });
     return symbols;
 }, params.textDocument.uri));
 connection.onWorkspaceSymbol(params => profileRequest('workspace-symbol', async () => {
