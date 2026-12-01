@@ -1855,6 +1855,10 @@ const languageKeywordHovers = new Map<string, string>([
     'magnitude',
     'A keyword *magnitude* é utilizada para se obter o tamanho (em bytes) de um tipo ou variável.\n\n**Exemplos**\n\n```pop\na magnitude dum byte.\na magnitude deste número.\n```'
   ],
+  ...['tal', 'como', 'qual'].map(word => [
+    word,
+    'Em Português Puro, a conversão de dados geralmente é feita de forma explícita.\n\n**Exemplos**\n\n```pop\nConverta o número para uma string denominada valor.\nConverta a string para um número denominado quantidade.\n```\n\nApesar disso é possível "forçar" o compilador a tratar um tipo de dado como sendo outro tipo.\nPara fazer isto é necessário utilizar a expressão *tal como* ou *tal qual*.\n\n**Exemplos**\n\n```pop\nAtribua o byte à cifra binária tal como [se ele fosse] um byte.\nConverta a string tal qual uma cifra hexadecimal para um texto hexadecimal.\nConverta o ponteiro para uma string tal qual uma cifra hexadecimal.\nConverta o trecho tal como [se ele fosse] uma cifra hexadecimal para um texto hexadecimal.\nDestrinche a variável global tal como [se ela fosse] uma variável.\nDestrinche o campo tal como [se ele fosse] uma variável.\nDisjuncione logicamente o ponteiro tal como [se ele fosse] um número com o número.\nInicie a folha tal como [se ela fosse] uma folha no modo retrato.\nRedimensione a caixa arredondada tal como [se ela fosse] uma caixa usando a fração.\n```'
+  ] as const),
   ...['deste', 'desta', 'destes', 'destas'].map(word => [
     word,
     'Os operadores *deste*, *desta*, *destes* e *destas* são utilizados para se acessar um campo de lista ou estrutura.\n\n**Exemplos**\n\n```pop\no nome deste cliente.\no caractere inicial desta string.\na primeira aba destas abas.\no próximo item destes itens.\n```'
