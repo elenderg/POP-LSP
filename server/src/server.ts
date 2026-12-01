@@ -1953,10 +1953,13 @@ function getDerivedTypeHoverDetails(type: TypeSymbol): string[] {
       : undefined
   ].filter((line): line is string => Boolean(line));
   const fields = (type.fields ?? []).map(field =>
-    field.kind === 'named'
-      ? `- \`${field.type.name}\` ${field.name.name}`
-      : `- \`${field.elementType.name}\` ${field.count}${field.name ? ` ${field.name.name}` : ''}`
-  );
+  field.kind === 'named'
+    ? `- \`${field.type.name}\`${field.name.name !== field.type.name ? ` ${field.name.name}` : ''}`
+    : `- \`${field.elementType.name}\` ${field.count}${field.name ? ` ${field.name.name}` : ''}`);
+      /*
+      `um(a) ${parameter.type.name}${parameter.name.name !== parameter.type.name ? ` denominado(a) ${parameter.name.name}` : ''}`
+      */
+  
   if (fields.length > 0) {
     details.push('', '**Campos**', ...fields);
   }
