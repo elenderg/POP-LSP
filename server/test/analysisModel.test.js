@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readdirSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { TextDocument } = require('vscode-languageserver-textdocument');
@@ -1319,6 +1319,129 @@ test('filters routine candidates using types resolved from structure fields', ()
     callProfile?.candidatesRejectedByArgumentCount ||
       callProfile?.candidatesRejectedBySeparatorMismatch
   );
+});
+
+test('filters routine candidates using computed and declared field types', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Uma string é uma estrutura.',
+    'Uma imagem é uma estrutura.',
+    'Um pixel é um número.',
+    'Uma largura é um número.',
+    'Uma caixa é uma estrutura.',
+    'Uma caixa real é uma estrutura com um número denominado largura.',
+    'Rotina para que se atribua um número para uma largura: Retorne.',
+    'Rotina para que se atribua uma string para uma largura: Retorne.',
+    'Rotina para que se atribua uma imagem para uma largura: Retorne.',
+    'Função para que se atribua a largura duma caixa para um número: Retorne.',
+    'Rotina para que se teste uma caixa e uma caixa real:',
+    '  Atribua a largura desta caixa para uma largura.',
+    '  Atribua a largura desta caixa real para uma largura.',
+    '  Retorne.'
+  ].join('\n');
+  let optimizedMetrics;
+  let completeMetrics;
+  const optimized = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { optimizedMetrics = metrics; }
+  );
+  const complete = parseTypeDeclarations(
+    source,
+    undefined,
+    metrics => { completeMetrics = metrics; },
+    { preferMostSpecificRoutineCandidates: false }
+  );
+  const caller = optimized.routines.find(routine =>
+    routine.name.normalizedName === 'teste'
+  );
+  const profileFor = (metrics, statement) =>
+    metrics.routineResolutionProfile.slowestCalls.find(profile =>
+      source.slice(profile.rangeStart, profile.rangeEnd)
+        .trim()
+        .replace(/\.$/u, '') ===
+        statement
+    );
+
+  assert.deepEqual(optimized.routines, complete.routines);
+  assert.deepEqual(optimized.diagnostics, complete.diagnostics);
+  assert.ok(caller?.calls[0].computedFieldAccesses?.some(access =>
+    access.target.computedField?.name.normalizedName === 'largura'
+  ));
+  assert.ok(caller?.calls[1].fieldAccesses?.some(access =>
+    access.target.name.normalizedName === 'largura'
+  ));
+  assert.equal(caller?.calls[0].target?.parameters[0].type.normalizedName, 'número');
+  assert.equal(
+    profileFor(
+      optimizedMetrics,
+      'Atribua a largura desta caixa para uma largura'
+    )?.candidatesExamined,
+    1
+  );
+  assert.equal(
+    profileFor(
+      optimizedMetrics,
+      'Atribua a largura desta caixa real para uma largura'
+    )?.candidatesExamined,
+    1
+  );
+  assert.ok(
+    (profileFor(
+      completeMetrics,
+      'Atribua a largura desta caixa para uma largura'
+    )?.candidatesExamined ?? 0) > 1
+  );
+  assert.ok(
+    (profileFor(
+      completeMetrics,
+      'Atribua a largura desta caixa real para uma largura'
+    )?.candidatesExamined ?? 0) > 1
+  );
+});
+
+test('preserves routine resolution for the real POP regression fixture', () => {
+  const fixtureDirectory = path.join(__dirname, '../testes');
+  const fixtureNames = readdirSync(fixtureDirectory)
+    .filter(name => name.endsWith('.pop'));
+  const sources = fixtureNames.map(name => ({
+    name,
+    source: readFileSync(path.join(fixtureDirectory, name), 'latin1')
+  }));
+  const baseParses = sources.map(({ source }) =>
+    parseTypeDeclarations(source)
+  );
+  const catalog = {
+    declarations: baseParses.flatMap(parsed => parsed.declarations),
+    globalVariables: baseParses.flatMap(parsed => parsed.globalVariables),
+    routines: baseParses.flatMap(parsed => parsed.routines)
+  };
+  const affectedFixtureNames = ['arquivo (19).pop'];
+
+  for (const name of affectedFixtureNames) {
+    const source = sources.find(fixture => fixture.name === name)?.source;
+    assert.ok(source, `Missing POP fixture ${name}.`);
+    const optimized = parseTypeDeclarations(source, catalog);
+    const complete = parseTypeDeclarations(
+      source,
+      catalog,
+      undefined,
+      { preferMostSpecificRoutineCandidates: false }
+    );
+    const relevantDiagnostics = (parsed) => parsed.diagnostics
+      .filter(diagnostic =>
+        diagnostic.message.startsWith('No compatible routine found') ||
+        diagnostic.message.startsWith('Unknown variable "') &&
+          diagnostic.message.includes(' passed to routine "atribua"')
+      )
+      .map(({ message, range }) => ({ message, range }));
+
+    assert.deepEqual(
+      relevantDiagnostics(optimized),
+      relevantDiagnostics(complete),
+      `Optimized diagnostics differed for ${name}.`
+    );
+  }
 });
 
 test('uses plain numeric literals to filter multi-parameter overloads', () => {
