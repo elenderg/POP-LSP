@@ -82,6 +82,45 @@ test('builds a position-preserving syntax tree and shared symbol index', () => {
   assert.equal(getDocumentAnalysis(parsed, source.length), analysis);
 });
 
+test('resolves variant record field references and reports unknown targets', () => {
+  const source = [
+    'Um número é um byte.',
+    'Uma fração é uma estrutura com',
+    '  Um número denominado numerador e',
+    '  Um número denominado denominador,',
+    '  Um número denominado número de cima sob o numerador e',
+    '  Um número denominado número de baixo sob o denominador.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const analysis = getDocumentAnalysis(parsed, source.length);
+  const targetOffset = source.indexOf('numerador', source.indexOf('sob'));
+  const reference = analysis.findReferenceAt(targetOffset, 'field');
+
+  assert.equal(reference.name, 'numerador');
+  assert.equal(reference.container, 'fração');
+  assert.equal(
+    analysis.getDeclaration(reference).range.start,
+    source.indexOf('numerador')
+  );
+  assert.ok(analysis.getDeclarationNodes(reference).length > 0);
+  assert.ok(analysis.getSymbol(reference));
+  assert.deepEqual(parsed.diagnostics, []);
+
+  const misspelledSource = source.replace(
+    'sob o numerador',
+    'sob o numerado'
+  );
+  const misspelled = parseTypeDeclarations(misspelledSource);
+  const diagnostic = misspelled.diagnostics.find(entry =>
+    entry.message.startsWith('Invalid variant record:')
+  );
+  assert.match(diagnostic.message, /field "numerado".*structure "fração".*Did you mean "numerador"/u);
+  assert.equal(
+    misspelledSource.slice(diagnostic.range.start, diagnostic.range.end),
+    'numerado'
+  );
+});
+
 test('does not count parentheses inside strings when finding routine headers', () => {
   const parsed = parseTypeDeclarations([
     'Rotina para que se inicie:',

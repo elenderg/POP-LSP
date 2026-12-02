@@ -1316,6 +1316,7 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
     const typeResolutionStartedAt = catalogFinishedAt;
     validateBaseTypes(declarationsToResolve, symbols, diagnostics);
     resolveFields(parserSource, [...declarationsToResolve, ...globalVariablesToResolve], symbols, diagnostics);
+    validateUnionTargets([...declarations, ...globalVariables], diagnostics);
     const typeResolutionFinishedAt = onProfile || options.onProgress
         ? node_perf_hooks_1.performance.now()
         : 0;
@@ -8575,6 +8576,60 @@ function resolveFields(source, declarations, symbols, diagnostics) {
         }
     }
 }
+function validateUnionTargets(declarations, diagnostics) {
+    for (const declaration of declarations) {
+        const ownerTypeName = 'baseType' in declaration
+            ? declaration.name.name
+            : declaration.type?.name ?? declaration.inferredTypeName ?? declaration.name.name;
+        const fields = declaration.fields ?? [];
+        const fieldNames = new Map();
+        for (const field of fields) {
+            if (field.name) {
+                fieldNames.set(normalizeTypeName(field.name.name), field.name);
+            }
+        }
+        for (const field of fields) {
+            if (field.kind !== 'named' || !field.unionTarget) {
+                continue;
+            }
+            if (fieldNames.has(normalizeTypeName(field.unionTarget.name))) {
+                continue;
+            }
+            const suggestion = findClosestFieldName(normalizeTypeName(field.unionTarget.name), [...fieldNames.values()]);
+            diagnostics.push({
+                message: `Invalid variant record: field "${field.unionTarget.name}" was not found in structure "${ownerTypeName}".${suggestion ? ` Did you mean "${suggestion.name}"?` : ''}`,
+                range: field.unionTarget.range
+            });
+        }
+    }
+}
+function findClosestFieldName(target, candidates) {
+    let closest;
+    let minimumDistance = Number.POSITIVE_INFINITY;
+    for (const candidate of candidates) {
+        const candidateName = normalizeTypeName(candidate.name);
+        const distance = getEditDistance(target, candidateName);
+        if (distance < minimumDistance) {
+            minimumDistance = distance;
+            closest = candidate;
+        }
+    }
+    return minimumDistance <= Math.max(2, Math.floor(target.length / 4))
+        ? closest
+        : undefined;
+}
+function getEditDistance(first, second) {
+    let previousRow = Array.from({ length: second.length + 1 }, (_, index) => index);
+    for (let firstIndex = 1; firstIndex <= first.length; firstIndex++) {
+        const currentRow = [firstIndex];
+        for (let secondIndex = 1; secondIndex <= second.length; secondIndex++) {
+            currentRow[secondIndex] = Math.min(currentRow[secondIndex - 1] + 1, previousRow[secondIndex] + 1, previousRow[secondIndex - 1] +
+                Number(first[firstIndex - 1] !== second[secondIndex - 1]));
+        }
+        previousRow = currentRow;
+    }
+    return previousRow[second.length];
+}
 function parseFraction(fraction) {
     const [numerator, denominator = '1'] = fraction.split('/');
     return [BigInt(numerator), BigInt(denominator)];
@@ -8760,7 +8815,11 @@ function getParsedReferences(parsed, onProfile) {
                 declaration: true
             });
             addType(field.type);
-            addType(field.unionTarget);
+            if (field.unionTarget) {
+                add('field', field.unionTarget.name, field.unionTarget.range, {
+                    container: normalizeTypeName(ownerTypeName)
+                });
+            }
         }
     };
     const addVariableAccesses = (accesses, routine) => {
