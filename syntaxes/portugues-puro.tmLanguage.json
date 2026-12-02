@@ -72,8 +72,12 @@
     {
       "patterns": 
       [
-          { "name": "support.type.primitive.pop", "match": "(?i)\\b(byte|bytes|estrutura|estruturas)(?![A-Za-z0-9À-ÖØ-öø-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ¡¢¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷#@'£\\-/&])"                                         }
-        , { "name": "constant.language.pop",      "match": "(?i)\\b(sim|não|nulo|inexistente|em branco|nula|nulos|nulas|inexistentes|zerado)(?![A-Za-z0-9À-ÖØ-öø-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ¡¢¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷#@'£\\-/&])" }
+          {
+            "name": "support.type.primitive.pop",
+            "match": "(?i)(?<=\\b(?:a|à|às|ao|aos|as|dessa|dessas|desse|desses|desta|destas|deste|destes|dum|duma|dumas|duns|essa|essas|esse|esses|esta|estas|este|estes|na|nas|nessa|nessas|nesse|nesses|nesta|neste|nestes|no|nos|num|numa|numas|nuns|o|os|pela|pelas|pelo|pelos|um|uma|umas|uns)\\s+)\\b(byte|bytes|estrutura|estruturas)(?![A-Za-z0-9À-ÖØ-öø-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ¡¢¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷#@'£\\-/&])"
+          }
+        , { "name": "constant.language.pop",      "match": "(?i)\\b(sim|não|nulo|inexistente|em branco|nula|nulos|nulas|inexistentes|zerado)(?![A-Za-z0-9À-ÖØ-öø-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ¡¢¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷#@'£\\-/&])" 
+          }
       ]
     }
     , "rotinas-e-funções": 
