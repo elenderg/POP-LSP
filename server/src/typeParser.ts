@@ -1545,11 +1545,7 @@ const localVariableNameMarkers = new Set([
   'chamado', 'chamada', 'chamados', 'chamadas'
 ]);
 const routinePredicateWords = new Set([
-  'é', 'for', 'foi', 'foram', 'forem', 'seja', 'sejam', 'são', 'está',
-  'estão', 'estiver', 'estiverem', 'estamos', 'tem', 'tiver', 'há', 'houver',
-  'começar', 'começa', 'terminar', 'termina', 'pode', 'puder', 'puderem',
-  'contém', 'contiver', 'possuir', 'possui', 'cabe', 'couber', 'existe',
-  'existir', 'ultrapassou', 'limitando-o'
+  'cabe', 'começa', 'começar', 'conter', 'contiver', 'contém', 'couber', 'deve', 'devem', 'deveria', 'deveriam', 'estamos', 'é', 'estar', 'estará', 'estarão', 'estava', 'estavam', 'estiver', 'estiverem', 'está', 'estão', 'excede', 'excedem', 'existe', 'existem', 'existir', 'finaliza', 'finalizar', 'foi', 'for', 'foram', 'forem', 'houver', 'há', 'inicia', 'iniciar', 'limitando-o', 'necessita', 'necessitar', 'parece', 'pode', 'podem', 'podemos', 'poderia', 'poderia', 'possuem', 'possui', 'possuir', 'puder', 'puderem', 'requer', 'seja', 'sejam', 'ser', 'será', 'serão', 'supera', 'superam', 'superar', 'são', 'tem', 'ter', 'termina', 'terminar', 'tiver', 'têm', 'ultrapassou'
 ]);
 const routineWordReplacements = new Map([
   ['é', 'é'],
@@ -1677,19 +1673,7 @@ const reservedStatementKeywordDisplayNames = new Map<string, string>([
   ['redirecione', 'Redirecione']
 ]);
 const routineNameDelimiters = new Set([
-  'abaixo', 'acerca', 'acima', 'acordo', 'algum', 'ante', 'antes', 'aproximadamente',
-  'após', 'através', 'até', 'cerca', 'com', 'começando', 'como', 'comprida', 'comprido',
-  'dada', 'dado', 'dando', 'debaixo', 'dentre', 'dentro', 'depois', 'desde', 'durante'
-  , 'em', 'enquanto', 'entre', 'então', 'menores', 'para', 'parecida', 'parecido',
-  'partindo', 'partir', 'perante', 'perto', 'por', 'próximo', 'qual', 'quanto', 
-  'quão', 'regressivamente', 'relativa', 'resultando', 'sem', 'semelhante', 
-  'similar', 'sob', 'sobre', 'somente', 'só', 'tal', 'tanto', 'tão', 'usando', 
-  'versus', 'via', 'voltada', 'voltado', 'contendo', 'embaixo', 'por', 'retornando', 
-  'é', 'está', 'estiver', 'for', 'forem', 'são', 'estão', 'estiverem', 'ser', 'serem', 
-  'estar',
-  'poder', 'puder', 'foi', 'estamos', 'há', 'pode', 'existe', 'existir', 'contém',
-  'contiver', 'possui', 'possuir', 'dum', 'duma', 'duns', 'dumas',
-  'limitando-o', 'igual', 'while', 'ultrapassou', 'usando',
+  'abaixo', 'acerca', 'acima', 'acordo', 'algum', 'ante', 'antes', 'aproximadamente', 'após', 'através', 'até', 'cabe', 'cerca', 'com', 'começa', 'começando', 'começar', 'como', 'comprida', 'comprido', 'contendo', 'conter', 'contiver', 'contém', 'couber', 'dada', 'dado', 'dando', 'debaixo', 'dentre', 'dentro', 'depois', 'desde', 'deve', 'devem', 'deveria', 'deveriam', 'dum', 'duma', 'dumas', 'duns', 'durante', 'em', 'embaixo', 'enquanto', 'entre', 'então', 'estamos', 'estar', 'estará', 'estarão', 'estava', 'estavam', 'estiver', 'estiverem', 'está', 'estão', 'excede', 'excedem', 'existe', 'existem', 'existir', 'finaliza', 'finalizar', 'foi', 'for', 'foram', 'forem', 'houver', 'há', 'igual', 'inicia', 'iniciar', 'limitando-o', 'menores', 'necessita', 'necessitar', 'para', 'parece', 'parecida', 'parecido', 'partindo', 'partir', 'perante', 'perto', 'pode', 'podem', 'podemos', 'poder', 'poderia', 'por', 'possuem', 'possui', 'possuir', 'próximo', 'puder', 'puderem', 'qual', 'quanto', 'quão', 'regressivamente', 'relativa', 'requer', 'resultando', 'retornando', 'seja', 'sejam', 'sem', 'semelhante', 'ser', 'serem', 'será', 'serão', 'similar', 'sob', 'sobre', 'somente', 'supera', 'superam', 'superar', 'são', 'só', 'tal', 'tanto', 'tem', 'ter', 'termina', 'terminar', 'tiver', 'tão', 'têm', 'ultrapassou', 'usando', 'versus', 'via', 'voltada', 'voltado', 'while', 'é',
   ...definiteArticles, ...conjunctions,
   ...routineContractions.keys(), ...routineWordReplacements.keys()
 ]);
@@ -12327,10 +12311,22 @@ function getParenthesisDepth(
   initialDepth = 0
 ): number {
   let depth = initialDepth;
+  let inString = false;
   for (let index = start; index < end; index++) {
-    if (source[index] === '(') {
+    const character = source[index];
+    if (inString) {
+      if (character === '"' && source[index + 1] === '"') {
+        index++;
+      } else if (character === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (character === '"') {
+      inString = true;
+    } else if (character === '(') {
       depth++;
-    } else if (source[index] === ')' && depth > 0) {
+    } else if (character === ')' && depth > 0) {
       depth--;
     }
   }
@@ -12386,11 +12382,32 @@ function parseRoutineDeclarations(
 ): RoutineDeclaration[] {
   const headerPattern = /(?:(rotina|função)\s+)?para\s+que\s+se(?:\s+(determine)\s+(se))?/giu;
   const headers: ParsedRoutineHeader[] = [];
+  const quotedRanges = findQuotedRanges(source, {
+    start: 0,
+    end: source.length
+  });
+  let quotedRangeIndex = 0;
   let match: RegExpExecArray | null;
   let parenthesisScanOffset = 0;
   let parenthesisDepth = 0;
 
   while ((match = headerPattern.exec(source))) {
+    while (
+      quotedRangeIndex < quotedRanges.length &&
+      quotedRanges[quotedRangeIndex].end <= match.index
+    ) {
+      quotedRangeIndex++;
+    }
+    const quotedRange = quotedRanges[quotedRangeIndex];
+    if (
+      quotedRange &&
+      match.index >= quotedRange.start &&
+      match.index < quotedRange.end
+    ) {
+      headerPattern.lastIndex = quotedRange.end;
+      continue;
+    }
+
     parenthesisDepth = getParenthesisDepth(
       source,
       parenthesisScanOffset,

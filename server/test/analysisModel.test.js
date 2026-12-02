@@ -82,6 +82,40 @@ test('builds a position-preserving syntax tree and shared symbol index', () => {
   assert.equal(getDocumentAnalysis(parsed, source.length), analysis);
 });
 
+test('does not count parentheses inside strings when finding routine headers', () => {
+  const parsed = parseTypeDeclarations([
+    'Rotina para que se inicie:',
+    '  Escreva "(" para StdOut.',
+    'Rotina para que se finalize:',
+    '  Retorne.'
+  ].join('\n'));
+
+  assert.deepEqual(
+    parsed.routines.map(routine => routine.name.name),
+    ['inicie', 'finalize']
+  );
+});
+
+test('does not parse routine headers inside string literals', () => {
+  const parsed = parseTypeDeclarations([
+    'Rotina para que se emita mensagem:',
+    '  Escreva "para que se determine se não: literal" para StdOut.',
+    'Rotina para que se finalize:',
+    '  Retorne.'
+  ].join('\n'));
+
+  assert.deepEqual(
+    parsed.routines.map(routine => routine.name.name),
+    ['emita mensagem', 'finalize']
+  );
+  assert.equal(
+    parsed.diagnostics.some(diagnostic =>
+      diagnostic.message === '"não" cannot be part of a boolean function header.'
+    ),
+    false
+  );
+});
+
 test('rejects a cross-file call with incompatible sibling scalar types', () => {
   const typeSource = [
     'Um ponteiro é uma estrutura com 4 bytes.',

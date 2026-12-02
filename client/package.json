@@ -1,6 +1,6 @@
 {
-  "name": "lsp-sample-client",
-  "description": "VS Code client for the Português Puro language server.",
+  "name": "portugues-puro-language-server",
+  "description": "Cliente para o Servidor de Linguagem do Português Puro",
   "version": "0.0.1",
   "license": "MIT",
   "engines": {

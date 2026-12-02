@@ -1,5 +1,5 @@
 {
-  "name": "lsp-sample",
+  "name": "portugues-puro-language-server",
   "description": "Servidor de Linguagem Português Puro",
   "author": "Elender Góis Gallas",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "type": "git",
     "url": "https://github.com/elenderg/Pop-lsp"
   },
-  "publisher": "Elender",
+  "publisher": "ElenderGoisGallas",
   "categories": [],
   "keywords": [
     "multi-root ready"
@@ -89,8 +89,9 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run compile && npm run bundle",
     "compile": "tsc -b",
+    "bundle": "node esbuild.mjs",
     "watch": "tsc -b -w",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
@@ -102,6 +103,8 @@
     "@stylistic/eslint-plugin": "^2.9.0",
     "@types/mocha": "^10.0.6",
     "@types/node": "^22.20.7",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
     "mocha": "^12.0.3",
@@ -112,9 +115,9 @@
   },
   "dependencies": {
     "lodash": "^4.18.1",
-    "vscode-languageserver": "^11.0.2"
+    "vscode-languageserver": "^11.0.0"
   },
-  "icon": "ícone.png",
+  "icon": "icone.png",
   "overrides": {
     "mocha": {
       "glob": "14.0.6",
