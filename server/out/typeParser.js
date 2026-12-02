@@ -2615,7 +2615,37 @@ function parseConditionalBlockCore(source, statement, blockEnd, routines, caller
     if (!keyword || keyword.value.toLocaleLowerCase('pt-BR') !== 'se') {
         return undefined;
     }
-    const comma = source.indexOf(',', keyword.end);
+    let inString = false;
+    let parenthesisDepth = 0;
+    let comma = -1;
+    for (let index = keyword.end; index < blockEnd; index++) {
+        const character = source[index];
+        if (character === '"') {
+            if (!inString) {
+                inString = true;
+            }
+            else if (source[index + 1] === '"') {
+                index++;
+            }
+            else {
+                inString = false;
+            }
+            continue;
+        }
+        if (inString) {
+            continue;
+        }
+        if (character === '(') {
+            parenthesisDepth++;
+        }
+        else if (character === ')' && parenthesisDepth > 0) {
+            parenthesisDepth--;
+        }
+        else if (character === ',' && parenthesisDepth === 0) {
+            comma = index;
+            break;
+        }
+    }
     if (comma === -1 || comma >= blockEnd) {
         return undefined;
     }
@@ -2740,12 +2770,12 @@ function resolveBooleanConditionCore(source, condition, routines, caller, global
         activeRoutineResolutionProfileCounters.maxCandidatesPerCall = Math.max(activeRoutineResolutionProfileCounters.maxCandidatesPerCall, nameMatches.length);
     }
     for (const nameMatch of nameMatches) {
-        const { routine, nameStart, nameEnd, order, parameters } = nameMatch;
+        const { routine, nameStart, nameEnd, order, parameters, trailingNameSuffix } = nameMatch;
         if (!routine.isBooleanFunction) {
             continue;
         }
         const qualifier = findTrailingParentheticalQualifier(conditionSource, nameEnd, condition.end);
-        const argumentsEnd = qualifier?.start ?? condition.end;
+        const argumentsEnd = trimRoutineTrailingNameSuffix(conditionSource, nameEnd, qualifier?.start ?? condition.end, trailingNameSuffix);
         if (nameEnd < argumentsEnd &&
             !/\s/u.test(conditionSource[nameEnd] ?? '')) {
             continue;
@@ -7589,18 +7619,23 @@ function parseRoutineDeclarations(source, diagnostics) {
         const predicateMarker = isBooleanFunction
             ? findAnyWord(headerSyntaxSource, parameterArticle?.end ?? routineNameStart, signatureEnd, routinePredicateWords)
             : undefined;
+        const parameterStart = parameterArticle?.start;
+        const parameterEnd = Math.min(returningMarker?.start ?? headerEnd, qualifier?.start ?? headerEnd);
+        const trailingRoutineNameSuffix = parameterStart === undefined
+            ? undefined
+            : findTrailingRoutineNameSuffix(headerSyntaxSource, parameterStart, parameterEnd);
+        const parameterContentEnd = trailingRoutineNameSuffix?.start ?? parameterEnd;
         const predicateTailArticle = predicateMarker
-            ? findAnyWord(headerSyntaxSource, predicateMarker.end, signatureEnd, indefiniteArticles)
+            ? findAnyWord(headerSyntaxSource, predicateMarker.end, parameterContentEnd, indefiniteArticles)
             : undefined;
         const predicateParameters = predicateMarker && parameterArticle
             ? [
                 ...parseRoutineParameters(headerSyntaxSource, parameterArticle.start, predicateMarker.start, diagnostics),
                 ...(predicateTailArticle
-                    ? parseRoutineParameters(headerSyntaxSource, predicateTailArticle.start, signatureEnd, diagnostics)
+                    ? parseRoutineParameters(headerSyntaxSource, predicateTailArticle.start, parameterContentEnd, diagnostics)
                     : [])
             ]
             : undefined;
-        const parameterStart = parameterArticle?.start;
         const nameEnd = Math.min(parameterArticle
             ? parameterArticle.contractedPreposition
                 ? parameterArticle.end
@@ -7645,10 +7680,6 @@ function parseRoutineDeclarations(source, diagnostics) {
             });
         }
         const parametersEnd = returningMarker?.start ?? headerEnd;
-        const parameterEnd = Math.min(parametersEnd, qualifier?.start ?? headerEnd);
-        const trailingRoutineNameSuffix = parameterStart === undefined
-            ? undefined
-            : findTrailingRoutineNameSuffix(headerSyntaxSource, parameterStart, parameterEnd);
         const parameters = predicateParameters ?? (parameterStart !== undefined
             ? parseRoutineHeaderParameters(headerSyntaxSource, parameterStart, trailingRoutineNameSuffix?.start ?? parameterEnd, diagnostics)
             : []);

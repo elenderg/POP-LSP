@@ -1741,6 +1741,59 @@ test('excludes a boolean function qualifier from its condition arguments', () =>
   );
 });
 
+test('resolves boolean conditions with a trailing routine-name suffix', () => {
+  const parsed = parseTypeDeclarations([
+    'Um tipo é uma estrutura.',
+    'Uma string é uma estrutura.',
+    'Função para que se determine se um tipo pode ser reduzido para uma string usando o nome do tipo primitivo:',
+    '  Diga sim.',
+    'Rotina para que se teste um tipo:',
+    '  Se o tipo não puder ser reduzido para "lista" usando o nome do tipo primitivo, retorne.',
+    '  Retorne.'
+  ].join('\n'));
+  const predicate = parsed.routines.find(routine =>
+    routine.isBooleanFunction
+  );
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste'
+  );
+  const conditional = caller?.conditionals[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(predicate?.parameters[1].type.normalizedName, 'string');
+  assert.equal(
+    predicate?.trailingNameSuffix,
+    'usando o nome do tipo primitivo'
+  );
+  assert.equal(conditional?.target, predicate);
+  assert.deepEqual(
+    conditional?.conditionArguments.map(argument => argument.name),
+    ['o tipo', '"lista"']
+  );
+});
+
+test('does not split conditional conditions at commas inside string literals', () => {
+  const parsed = parseTypeDeclarations([
+    'Uma string é uma estrutura.',
+    'Função para que se determine se uma string é uma string denominada outra:',
+    '  Diga sim.',
+    'Função para que se determine se uma string está vazia:',
+    '  Se a string for ",", diga sim.',
+    '  Diga não.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'está vazia'
+  );
+  const conditional = caller?.conditionals[0];
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(conditional?.target?.isBooleanFunction, true);
+  assert.deepEqual(
+    conditional?.conditionArguments.map(argument => argument.name),
+    ['a string', '","']
+  );
+});
+
 test('declares locals introduced by indefinite articles in boolean conditions', () => {
   const source = [
     'Um sinalizador é uma estrutura.',
