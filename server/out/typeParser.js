@@ -763,6 +763,16 @@ const routineNameWordPattern = /\p{L}+/gu;
 const articles = new Set([
     ...definiteArticles, ...indefiniteArticles
 ]);
+function getRoutineArgumentArticle(word) {
+    const normalizedWord = word.toLocaleLowerCase('pt-BR');
+    if (articles.has(normalizedWord)) {
+        return normalizedWord;
+    }
+    const expansion = routineContractions.get(normalizedWord)?.split(' ');
+    return expansion?.length === 2 && articles.has(expansion[1])
+        ? expansion[1]
+        : undefined;
+}
 const pluralArticles = new Set([
     'uns', 'umas', 'esses', 'essas', 'os', 'as', 'estes', 'estas'
 ]);
@@ -789,7 +799,7 @@ const reservedStatementKeywordDisplayNames = new Map([
     ['redirecione', 'Redirecione']
 ]);
 const routineNameDelimiters = new Set([
-    'abaixo', 'acerca', 'acima', 'acordo', 'algum', 'ante', 'antes', 'aproximadamente', 'após', 'através', 'até', 'cabe', 'cerca', 'com', 'começa', 'começando', 'começar', 'como', 'comprida', 'comprido', 'contendo', 'conter', 'contiver', 'contém', 'couber', 'dada', 'dado', 'dando', 'debaixo', 'dentre', 'dentro', 'depois', 'desde', 'deve', 'devem', 'deveria', 'deveriam', 'dum', 'duma', 'dumas', 'duns', 'durante', 'em', 'embaixo', 'enquanto', 'entre', 'então', 'estamos', 'estar', 'estará', 'estarão', 'estava', 'estavam', 'estiver', 'estiverem', 'está', 'estão', 'excede', 'excedem', 'existe', 'existem', 'existir', 'finaliza', 'finalizar', 'foi', 'for', 'foram', 'forem', 'houver', 'há', 'igual', 'inicia', 'iniciar', 'limitando-o', 'menores', 'necessita', 'necessitar', 'para', 'parece', 'parecida', 'parecido', 'partindo', 'partir', 'perante', 'perto', 'pode', 'podem', 'podemos', 'poder', 'poderia', 'por', 'possuem', 'possui', 'possuir', 'próximo', 'puder', 'puderem', 'qual', 'quanto', 'quão', 'regressivamente', 'relativa', 'requer', 'resultando', 'retornando', 'seja', 'sejam', 'sem', 'semelhante', 'ser', 'serem', 'será', 'serão', 'similar', 'sob', 'sobre', 'somente', 'supera', 'superam', 'superar', 'são', 'só', 'tal', 'tanto', 'tem', 'ter', 'termina', 'terminar', 'tiver', 'tão', 'têm', 'ultrapassou', 'usando', 'versus', 'via', 'voltada', 'voltado', 'while', 'é',
+    'abaixo', 'acerca', 'acima', 'acordo', 'algum', 'alguma', 'alguns', 'algumas', 'ante', 'antes', 'aproximadamente', 'após', 'através', 'até', 'cabe', 'cerca', 'com', 'começa', 'começando', 'começar', 'como', 'comprida', 'comprido', 'contendo', 'conter', 'contiver', 'contém', 'couber', 'dada', 'dado', 'dando', 'debaixo', 'dentre', 'dentro', 'depois', 'desde', 'deve', 'devem', 'deveria', 'deveriam', 'dum', 'duma', 'dumas', 'duns', 'durante', 'em', 'embaixo', 'enquanto', 'entre', 'então', 'estamos', 'estar', 'estará', 'estarão', 'estava', 'estavam', 'estiver', 'estiverem', 'está', 'estão', 'excede', 'excedem', 'existe', 'existem', 'existir', 'finaliza', 'finalizar', 'foi', 'for', 'foram', 'forem', 'houver', 'há', 'igual', 'inicia', 'iniciar', 'limitando-o', 'menores', 'necessita', 'necessitar', 'para', 'parece', 'parecida', 'parecido', 'partindo', 'partir', 'perante', 'perto', 'pode', 'podem', 'podemos', 'poder', 'poderia', 'por', 'possuem', 'possui', 'possuir', 'próximo', 'puder', 'puderem', 'qual', 'quanto', 'quão', 'regressivamente', 'relativa', 'requer', 'resultando', 'retornando', 'seja', 'sejam', 'sem', 'semelhante', 'ser', 'serem', 'será', 'serão', 'similar', 'sob', 'sobre', 'somente', 'supera', 'superam', 'superar', 'são', 'só', 'tal', 'tanto', 'tem', 'ter', 'termina', 'terminar', 'tiver', 'tão', 'têm', 'ultrapassou', 'usando', 'versus', 'via', 'voltada', 'voltado', 'while', 'é',
     ...definiteArticles, ...conjunctions,
     ...routineContractions.keys(), ...routineWordReplacements.keys()
 ]);
@@ -2745,6 +2755,54 @@ function resolveBooleanCondition(source, condition, routines, caller, globalVari
     }
     return profileRoutineResolutionHelper('resolveBooleanCondition', condition, () => resolveBooleanConditionCore(source, condition, routines, caller, globalVariables, symbols, diagnostics));
 }
+function findBooleanConditionArgumentStart(source, argument, parameter, caller, globalVariables, symbols, routines) {
+    const firstWord = readWord(source, argument.start, argument.end);
+    if (firstWord && getRoutineArgumentArticle(firstWord.value)) {
+        return undefined;
+    }
+    const quotedRanges = findQuotedRanges(source, argument);
+    let quotedRangeIndex = 0;
+    const wordPattern = /\p{L}+/gu;
+    wordPattern.lastIndex = argument.start;
+    const words = [];
+    let match;
+    while ((match = wordPattern.exec(source)) &&
+        match.index < argument.end) {
+        while (quotedRangeIndex < quotedRanges.length &&
+            quotedRanges[quotedRangeIndex].end <= match.index) {
+            quotedRangeIndex++;
+        }
+        const quotedRange = quotedRanges[quotedRangeIndex];
+        if (quotedRange &&
+            match.index >= quotedRange.start &&
+            match.index < quotedRange.end) {
+            continue;
+        }
+        words.push(match);
+    }
+    const parameterStart = findRoutineParameterStart(words, 0, argument.end, parameter);
+    if (!parameterStart ||
+        words[parameterStart.wordIndex].index === argument.start) {
+        return undefined;
+    }
+    const start = words[parameterStart.wordIndex].index;
+    const prefixWords = source
+        .slice(argument.start, start)
+        .match(/\p{L}+/gu)
+        ?.map(prefixWord => prefixWord.toLocaleLowerCase('pt-BR')) ?? [];
+    if (prefixWords.length === 0 ||
+        prefixWords.some(prefixWord => !routineNameDelimiters.has(prefixWord) &&
+            !conjunctions.has(prefixWord))) {
+        return undefined;
+    }
+    const candidateRange = trimRange(source, start, argument.end);
+    const actualType = resolveRoutineArgumentType(source, candidateRange, caller, globalVariables, symbols, [], routines, [], [], false);
+    if (actualType &&
+        getRoutineArgumentTypeDistance(actualType, parameter.type.name, symbols) !== undefined) {
+        return candidateRange;
+    }
+    return undefined;
+}
 function resolveBooleanConditionCore(source, condition, routines, caller, globalVariables, symbols, diagnostics) {
     const conditionSource = replaceWordInRange(maskWordInRange(source, condition, 'não'), condition, 'nada', 'algo');
     const conditionName = normalizeRoutineName(conditionSource.slice(condition.start, condition.end));
@@ -2822,6 +2880,7 @@ function resolveBooleanConditionCore(source, condition, routines, caller, global
             }
             continue;
         }
+        argumentsList = argumentsList.map((argument, index) => findBooleanConditionArgumentStart(conditionSource, argument, parameters[index], caller, globalVariables, symbols, routines) ?? argument);
         const distances = [];
         let outOfRangeIntegerRange;
         const fieldAccesses = [];
@@ -4807,8 +4866,7 @@ function findRoutineParameterStart(words, startWordIndex, rangeEnd, parameter) {
         pluralizeTypeName(parameter.type.name)
     ].map(typeName => [...typeName.matchAll(/\p{L}+/gu)].map(match => match[0].toLocaleLowerCase('pt-BR')));
     for (let wordIndex = startWordIndex; wordIndex < words.length && words[wordIndex].index < rangeEnd; wordIndex++) {
-        const article = words[wordIndex][0].toLocaleLowerCase('pt-BR');
-        if (!articles.has(article)) {
+        if (!getRoutineArgumentArticle(words[wordIndex][0])) {
             continue;
         }
         for (const expectedWords of expectedWordVariants) {
