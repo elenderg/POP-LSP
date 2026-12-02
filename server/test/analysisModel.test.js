@@ -2833,6 +2833,37 @@ test('filters incompatible literal arguments after splitting multi-parameter cal
   );
 });
 
+test('does not treat hexadecimal digits as routine argument separators', () => {
+  const parsed = parseTypeDeclarations([
+    'Um texto hexadecimal é uma estrutura.',
+    'Um endereço é uma estrutura.',
+    'Um fragmento é uma estrutura.',
+    'O endereço é um endereço.',
+    'Rotina para que se acrescente um texto hexadecimal e um endereço para um fragmento:',
+    '  Retorne.',
+    'Rotina para que se teste com um fragmento:',
+    '  Acrescente $E8 e o endereço para o fragmento.',
+    '  Acrescente $e8 e o endereço para o fragmento.',
+    '  Retorne.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste com'
+  );
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    caller?.calls.map(call => call.target?.name.normalizedName),
+    ['acrescente', 'acrescente']
+  );
+  assert.deepEqual(
+    caller?.calls.map(call => call.arguments.map(argument => argument.name)),
+    [
+      ['$E8', 'o endereço', 'o fragmento'],
+      ['$e8', 'o endereço', 'o fragmento']
+    ]
+  );
+});
+
 test('tries a derived-type overload first and stops after an exact match', () => {
   const source = [
     'Um caractere é um byte.',

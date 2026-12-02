@@ -4808,6 +4808,17 @@ function splitRoutineArgumentsUsingParameterSeparatorsCore(source, range, parame
             wordMatch.index < quotedRange.end) {
             continue;
         }
+        const literalStart = wordMatch.index > range.start &&
+            source[wordMatch.index - 1] === '$'
+            ? wordMatch.index - 1
+            : -1;
+        const hexadecimalLiteralEnd = literalStart !== -1
+            ? getHexadecimalRoutineArgumentLiteralEnd(source, literalStart, range.end)
+            : undefined;
+        if (hexadecimalLiteralEnd !== undefined) {
+            wordPattern.lastIndex = hexadecimalLiteralEnd;
+            continue;
+        }
         words.push(wordMatch);
     }
     const normalizedExpectedSeparators = expectedSeparators.map(separators => separators.map(normalizeRoutineSeparatorWord));
@@ -4929,6 +4940,20 @@ function isRoutineArgumentLiteralStart(source, index) {
         : index;
     const digit = source.charCodeAt(digitStart);
     return digit >= 48 && digit <= 57;
+}
+function getHexadecimalRoutineArgumentLiteralEnd(source, start, end) {
+    if (!isRoutineArgumentLiteralStart(source, start)) {
+        return undefined;
+    }
+    const literal = /^\$[a-f\d]+/iu.exec(source.slice(start, end));
+    if (!literal) {
+        return undefined;
+    }
+    const literalEnd = start + literal[0].length;
+    const nextCharacter = source[literalEnd] ?? '';
+    return isWordCharacter(nextCharacter) || isIdentifierJoiner(nextCharacter)
+        ? undefined
+        : literalEnd;
 }
 function recordUnresolvedRoutineCallReferences(source, statement, routines, caller, globalVariables, symbols, nameMatches) {
     const nameMatch = nameMatches
