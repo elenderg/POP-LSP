@@ -1,18 +1,45 @@
 {
   "name": "portugues-puro-language-server",
+  "displayName": "Servidor de Linguagem Português Puro",
   "description": "Servidor de Linguagem Português Puro",
-  "author": "Elender Góis Gallas",
+  "author": {
+    "name": "Elender Góis Gallas e Élisson Góis Gallas",
+    "email": "help@osmosian.com"
+  },
   "license": "MIT",
-  "version": "1.0.3",
+  "version": "1.0.6",
   "repository": {
     "type": "git",
-    "url": "https://github.com/elenderg/Pop-lsp"
+    "url": "https://github.com/elenderg/POP-LSP"
   },
+  "homepage": "https://github.com/elenderg/POP-LSP/blob/main/README.md",
   "publisher": "ElenderGoisGallas",
-  "categories": [],
-  "keywords": [
-    "multi-root ready"
+  "categories": [
+    "Education",
+    "Formatters",
+    "Linters",
+    "Programming Languages"
   ],
+  "sponsor": {
+    "url": "https://github.com/sponsors/elenderg"
+  },
+  "keywords": [
+    "multi-root ready",
+    "Português Puro",
+    "Portugues Puro",
+    "portugues-puro",
+    "PoP",
+    "pop",
+    "PortuguesPuro"
+  ],
+  "galleryBanner": {
+    "color": "#0062c8",
+    "theme": "dark"
+  },
+  "bugs": {
+    "url": "https://github.com/elenderg/POP-LSP/issues",
+    "email": "help@osmosian.com"
+  },
   "engines": {
     "vscode": "^1.100.0"
   },
@@ -20,9 +47,10 @@
   "contributes": {
     "languages": [
       {
-        "id": "portugues-puro",
+        "id": "pop",
         "aliases": [
           "Português Puro",
+          "Portugues Puro",
           "portugues-puro",
           "PoP",
           "pop"
