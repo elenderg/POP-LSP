@@ -116,6 +116,24 @@ test('does not parse routine headers inside string literals', () => {
   );
 });
 
+test('does not split conditional statements at semicolons inside strings', () => {
+  const source = [
+    'Rotina para que se execute:',
+    '  Se a condição estiver ativa, foo "parte; restante".',
+    '  Retorne.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const diagnostic = parsed.diagnostics.find(item =>
+    item.message.startsWith('No compatible routine found')
+  );
+
+  assert.ok(diagnostic);
+  assert.equal(
+    source.slice(diagnostic.range.start, diagnostic.range.end),
+    'foo "parte; restante"'
+  );
+});
+
 test('rejects a cross-file call with incompatible sibling scalar types', () => {
   const typeSource = [
     'Um ponteiro é uma estrutura com 4 bytes.',

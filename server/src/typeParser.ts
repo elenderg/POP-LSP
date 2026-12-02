@@ -4596,11 +4596,27 @@ function parseConditionalBlockCore(
     : undefined;
   const bodyRange = trimRange(source, comma + 1, blockEnd);
   const statements: SourceRange[] = [];
+  const quotedRanges = findQuotedRanges(source, bodyRange);
+  let quotedRangeIndex = 0;
   let nestedRange: SourceRange | undefined;
   let statementStart = bodyRange.start;
   for (let index = bodyRange.start; index <= bodyRange.end; index++) {
-    if (index !== bodyRange.end && source[index] !== ';') {
-      continue;
+    if (index !== bodyRange.end) {
+      while (
+        quotedRangeIndex < quotedRanges.length &&
+        quotedRanges[quotedRangeIndex].end <= index
+      ) {
+        quotedRangeIndex++;
+      }
+      const quotedRange = quotedRanges[quotedRangeIndex];
+      if (
+        source[index] !== ';' ||
+        quotedRange &&
+          index >= quotedRange.start &&
+          index < quotedRange.end
+      ) {
+        continue;
+      }
     }
     const childStatement = trimRange(source, statementStart, index);
     if (childStatement.start < childStatement.end) {
