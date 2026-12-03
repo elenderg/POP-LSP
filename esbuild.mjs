@@ -1,5 +1,6 @@
 
 import * as esbuild from 'esbuild';
+import { copyFile } from 'node:fs/promises';
 
 const configuracoes = [
   {
@@ -28,3 +29,8 @@ const configuracoes = [
 for (const configuracao of configuracoes) {
   await esbuild.build(configuracao);
 }
+
+await copyFile(
+  'node_modules/vscode-oniguruma/release/onig.wasm',
+  'client/out/onig.wasm'
+);

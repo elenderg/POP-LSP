@@ -9,6 +9,7 @@ const wrappedExpressionOperators = new Set([
     'dividido por',
     'junto com'
 ]);
+const formatterWordCharacter = /[A-Za-z0-9À-ÖØ-öø-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ¡¢¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿×÷#@'£\\\-/&]/u;
 const routineSeparators = new Set([
     'à', 'ao', 'aos', 'às',
     'com', 'contendo',
@@ -465,7 +466,11 @@ function findLineCommentStart(line) {
 function wrapExpression(text, indent, absoluteBreaks, sourceOffset, markerBreaks = [], baseIndent = indent, firstIndentOffset = 0, continuationIndentOffset = 1) {
     const breaks = [...new Set(absoluteBreaks)]
         .map(offset => offset - sourceOffset)
-        .filter(offset => offset > 0 && offset < text.length)
+        .filter(offset => offset > 0 &&
+        offset < text.length &&
+        !isProtectedBreak(text, offset) &&
+        !isStringLiteralOperatorBoundary(text, offset) &&
+        !formatterWordCharacter.test(text[offset - 1]))
         .sort((first, second) => first - second);
     const lines = [];
     const markerBreakSet = new Set(markerBreaks);
@@ -485,9 +490,12 @@ function wrapExpression(text, indent, absoluteBreaks, sourceOffset, markerBreaks
                 : continuationIndent;
         let remaining = segment;
         while (!hasComment && lineIndent * 2 + remaining.length > 80) {
-            const breakAt = wordTokens(maskProtectedText(remaining))
+            const breakAt = wordTokens(maskParenthesizedText(maskProtectedText(remaining)))
                 .map(token => token.start)
                 .filter(offset => offset > 0 &&
+                !isProtectedBreak(remaining, offset) &&
+                !isStringLiteralOperatorBoundary(remaining, offset) &&
+                !formatterWordCharacter.test(remaining[offset - 1]) &&
                 remaining.slice(0, offset).trimEnd().length + lineIndent * 2 <= 80)
                 .pop();
             if (breakAt === undefined) {
@@ -659,6 +667,7 @@ function collectExpressionBreaks(expression, breaks, markerBreaks) {
     collectExpressionBreaks(expression.right, breaks, markerBreaks);
 }
 function findOperator(source, start, end, operator) {
+    source = maskParenthesizedText(source);
     if (operator === '/') {
         const index = source.indexOf('/', start);
         return index !== -1 && index < end ? index : undefined;
@@ -728,13 +737,13 @@ function findOperatorEnd(source, start, end, operator) {
     return endToken ? start + endToken.end : start + operator.length;
 }
 function hasRoutineSeparator(source, range) {
-    return wordTokens(source.slice(range.start, range.end)).some(token => routineSeparators.has(token.text));
+    return wordTokens(maskParenthesizedText(source.slice(range.start, range.end))).some(token => routineSeparators.has(token.text));
 }
 function hasWrappedExpressionOperator(source, range) {
     return [...wrappedExpressionOperators].some(operator => findOperator(source, range.start, range.end, operator) !== undefined);
 }
 function addRoutineSeparatorBreaks(masked, range, breaks, markerBreaks) {
-    for (const token of wordTokens(masked.slice(range.start, range.end))) {
+    for (const token of wordTokens(maskParenthesizedText(masked.slice(range.start, range.end)))) {
         if (!routineSeparators.has(token.text)) {
             continue;
         }
@@ -811,6 +820,100 @@ function maskProtectedText(source) {
         }
     }
     return characters.join('');
+}
+function maskParenthesizedText(source) {
+    const characters = source.split('');
+    let depth = 0;
+    for (let index = 0; index < source.length; index++) {
+        const character = source[index];
+        if (character === '(') {
+            depth++;
+        }
+        else if (character === ')' && depth > 0) {
+            characters[index] = ' ';
+            depth--;
+            continue;
+        }
+        if (depth > 0 && character !== '\n' && character !== '\r') {
+            characters[index] = ' ';
+        }
+    }
+    return characters.join('');
+}
+function isStringLiteralOperatorBoundary(source, offset) {
+    let inString = false;
+    let closingQuote = -1;
+    for (let index = 0; index < offset; index++) {
+        if (inString) {
+            if (source[index] === '"' && source[index + 1] === '"') {
+                index++;
+            }
+            else if (source[index] === '"') {
+                inString = false;
+                closingQuote = index;
+            }
+        }
+        else if (source[index] === '"') {
+            inString = true;
+            closingQuote = -1;
+        }
+    }
+    if (closingQuote === -1 ||
+        !/^\s*$/u.test(source.slice(closingQuote + 1, offset))) {
+        return false;
+    }
+    const following = source.slice(offset).trimStart().toLocaleLowerCase('pt-BR');
+    return [...wrappedExpressionOperators].some(operator => following.startsWith(operator) &&
+        !formatterWordCharacter.test(following[operator.length] ?? ''));
+}
+function isProtectedBreak(source, offset) {
+    let inString = false;
+    let inBlockComment = false;
+    let inLineComment = false;
+    let parenthesisDepth = 0;
+    for (let index = 0; index < offset; index++) {
+        const character = source[index];
+        if (inBlockComment) {
+            if (character === ']') {
+                inBlockComment = false;
+            }
+            continue;
+        }
+        if (inLineComment) {
+            if (character === '\n' || character === '\r') {
+                inLineComment = false;
+            }
+            continue;
+        }
+        if (inString) {
+            if (character === '"' && source[index + 1] === '"') {
+                index++;
+            }
+            else if (character === '"') {
+                inString = false;
+            }
+            continue;
+        }
+        if (character === '"') {
+            inString = true;
+        }
+        else if (character === '[') {
+            inBlockComment = true;
+        }
+        else if (character === '\\') {
+            inLineComment = true;
+        }
+        else if (character === '(') {
+            parenthesisDepth++;
+        }
+        else if (character === ')' && parenthesisDepth > 0) {
+            parenthesisDepth--;
+        }
+    }
+    return inString ||
+        inBlockComment ||
+        inLineComment ||
+        parenthesisDepth > 0;
 }
 function normalizeIndentationOutsideLiterals(source) {
     const masked = maskProtectedText(source);

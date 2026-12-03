@@ -126,6 +126,9 @@ The parser recognizes:
 - Decimal integers, fractions, mixed numbers, and hexadecimal values.
 - Boolean and null literals.
 
+Português Puro code fences tagged with `pop` are syntax-highlighted in Markdown
+files and their preview.
+
 ### Language Understanding
 
 - Type declarations and inheritance.

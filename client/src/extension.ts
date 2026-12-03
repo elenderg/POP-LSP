@@ -17,6 +17,7 @@ import {
   convertToWindows1252,
   UnrepresentableCharacterPolicy
 } from './windows1252';
+import { createMarkdownExtension } from './markdown';
 
 import * as vscode from 'vscode';
 //import context from 'vscode';
@@ -180,7 +181,7 @@ async function convertUtf8File(uriString: string): Promise<boolean> {
   return true;
 }
 
-export function activate(context: ExtensionContext) {
+export async function activate(context: ExtensionContext) {
   // The server is implemented in node
   const serverModule = context.asAbsolutePath(
     path.join('server', 'out', 'server.js')
@@ -263,6 +264,7 @@ export function activate(context: ExtensionContext) {
   // Start the client. This will also launch the server
   client.start();
   context.subscriptions.push(stopProfileCommand);
+  return createMarkdownExtension(context.extensionPath);
 }
 
 const stopProfileCommand = vscode.commands.registerCommand(
