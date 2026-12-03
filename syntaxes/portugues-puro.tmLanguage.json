@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json"
-  , "name": "Português Puro"
-  , "scopeName": "source.escopo.pop"
+  , "name": "Português Puro"  
+  , "scopeName": "source.escopo.pop"  
   , "patterns": 
   [
       { "include": "#comentário-de-linha"}
@@ -25,7 +25,7 @@
     , { "include": "#chamadas-de-rotina" }
   ]
   , "repository": 
-  {
+  {    
     "comentário-de-linha": 
     {
       "patterns": [
@@ -270,4 +270,5 @@
     }
     , "chamadas-de-rotina": { "patterns": [{ "name": "entity.name.function.chamada-de-rotina.pop", "match": "." }] }
   }
+  
 }

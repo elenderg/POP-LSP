@@ -240,7 +240,7 @@ test('resolves only the requested statement and reuses its semantic result', asy
       params: {
         textDocument: {
           uri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: source
         }
@@ -410,7 +410,7 @@ test('discards queued viewport analysis after the document changes', async () =>
       params: {
         textDocument: {
           uri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: source
         }
@@ -584,7 +584,7 @@ test('indexes sibling POP files when opening a file outside the workspace folder
       params: {
         textDocument: {
           uri: openedUri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: openedSource
         }
@@ -708,7 +708,7 @@ test('rebuilds contextual catalogs without eagerly resolving statements', async 
       params: {
         textDocument: {
           uri: alphaUri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: initialAlpha
         }
@@ -720,7 +720,7 @@ test('rebuilds contextual catalogs without eagerly resolving statements', async 
       params: {
         textDocument: {
           uri: betaUri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: initialBeta
         }
@@ -860,7 +860,7 @@ test('provides cached semantic tokens only for simple type declarations', async 
       params: {
         textDocument: {
           uri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: source
         }
@@ -1013,7 +1013,7 @@ test('keeps body-only edits out of unchanged contextual documents', async () => 
       params: {
         textDocument: {
           uri: invalidUri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: invalidSource
         }
@@ -1025,7 +1025,7 @@ test('keeps body-only edits out of unchanged contextual documents', async () => 
       params: {
         textDocument: {
           uri: routineUri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: initialRoutine
         }
@@ -1146,7 +1146,7 @@ test('keeps routine bodies unresolved across edits until requested', async () =>
       params: {
         textDocument: {
           uri: routineUri,
-          languageId: 'portugues-puro',
+          languageId: 'pop',
           version: 1,
           text: initialSource
         }
@@ -1374,7 +1374,7 @@ test('treats declaration whitespace as non-semantic but preserves literal spaces
         params: {
           textDocument: {
             uri,
-            languageId: 'portugues-puro',
+            languageId: 'pop',
             version: 1,
             text
           }
@@ -1589,7 +1589,7 @@ test('excludes the current document base routines from contextual candidates', a
           params: {
             textDocument: {
               uri,
-              languageId: 'portugues-puro',
+              languageId: 'pop',
               version: 1,
               text: source
             }
@@ -1914,7 +1914,7 @@ test('excludes the current document base routines from contextual candidates', a
           params: {
             textDocument: {
               uri: typesUri,
-              languageId: 'portugues-puro',
+              languageId: 'pop',
               version: 1,
               text: initialTypes
             }
@@ -1965,7 +1965,7 @@ test('excludes the current document base routines from contextual candidates', a
           params: {
             textDocument: {
               uri: consumerUri,
-              languageId: 'portugues-puro',
+              languageId: 'pop',
               version: 1,
               text: consumerSource
             }
@@ -2043,7 +2043,7 @@ test('excludes the current document base routines from contextual candidates', a
         params: {
           textDocument: {
             uri: documentUri,
-            languageId: 'portugues-puro',
+            languageId: 'pop',
             version: 1,
             text: documentSource
           }
@@ -2156,7 +2156,7 @@ test('returns current symbols for documents opened concurrently during startup',
         params: {
           textDocument: {
             uri: document.uri,
-            languageId: 'portugues-puro',
+            languageId: 'pop',
             version: 1,
             text: document.text
           }
@@ -2241,7 +2241,7 @@ test('document symbols reflect edits and reopening the same URI', async () => {
     params: {
       textDocument: {
         uri,
-        languageId: 'portugues-puro',
+        languageId: 'pop',
         version,
         text
       }

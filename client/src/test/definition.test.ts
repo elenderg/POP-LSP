@@ -337,7 +337,7 @@ suite('Português Puro definitions', () => {
   test('Resolves a multi-word type name without confusing similar names', async () => {
     await activate(docUri);
     const document = await vscode.workspace.openTextDocument(docUri);
-    assert.equal(document.languageId, 'portugues-puro');
+    assert.equal(document.languageId, 'pop');
     assert.equal(
       vscode.workspace.getConfiguration('files', document).get('encoding'),
       'windows1252'

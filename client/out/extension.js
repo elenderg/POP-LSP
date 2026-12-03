@@ -18224,7 +18224,7 @@ var handledEncodingPrompts = /* @__PURE__ */ new Set();
 var pendingSemanticViewports = /* @__PURE__ */ new Map();
 var semanticViewportTimer;
 function queueSemanticViewport(editor) {
-  if (editor.document.languageId !== "portugues-puro" || editor.document.uri.scheme !== "file") {
+  if (editor.document.languageId !== "pop" || editor.document.uri.scheme !== "file") {
     return;
   }
   const uri = editor.document.uri.toString();
@@ -18360,7 +18360,7 @@ function activate(context) {
     }
   };
   const clientOptions = {
-    documentSelector: [{ scheme: "file", language: "portugues-puro" }],
+    documentSelector: [{ scheme: "file", language: "pop" }],
     synchronize: {
       fileEvents: import_vscode.workspace.createFileSystemWatcher("**/*.pop")
     }
@@ -18408,7 +18408,7 @@ function activate(context) {
   context.subscriptions.push(stopProfileCommand);
 }
 var stopProfileCommand = vscode.commands.registerCommand(
-  "portugues-puro.stopCpuProfile",
+  "pop.stopCpuProfile",
   async () => {
     if (!client) {
       return;

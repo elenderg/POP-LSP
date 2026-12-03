@@ -186,3 +186,4 @@ For bug reports, suggestions, or feature requests, visit the [GitHub Issues](htt
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for a history of changes and improvements.
+

@@ -2473,7 +2473,7 @@ function publishDiagnostics(
       end: document.positionAt(diagnostic.range.end)
     },
     message: diagnostic.message,
-    source: 'portugues-puro'
+    source: 'pop'
   }));
   for (const duplicate of duplicateDeclarations) {
     diagnostics.push({
@@ -2483,7 +2483,7 @@ function publishDiagnostics(
         end: document.positionAt(duplicate.range.end)
       },
       message: `Identificador "${duplicate.name}" (${duplicate.kind}) já declarado neste diretório.`,
-      source: 'portugues-puro'
+      source: 'pop'
     });
   }
   if (semanticIncomplete) {
@@ -2492,7 +2492,7 @@ function publishDiagnostics(
       severity: DiagnosticSeverity.Hint,
       range: { start: position, end: position },
       message: semanticIncompleteDiagnosticMessage,
-      source: 'portugues-puro'
+      source: 'pop'
     });
   }
   connection.sendDiagnostics({
@@ -2511,7 +2511,7 @@ function publishSemanticIncompleteHint(document: TextDocument): void {
       severity: DiagnosticSeverity.Hint,
       range: { start: position, end: position },
       message: semanticIncompleteDiagnosticMessage,
-      source: 'portugues-puro'
+      source: 'pop'
     }]
   });
 }
@@ -3645,7 +3645,7 @@ async function buildWorkspaceDocumentIndex(
         sourceDocuments.set(uri, {
           document: TextDocument.create(
             uri,
-            'portugues-puro',
+            'pop',
             0,
             decoded.source
           ),

@@ -7,7 +7,7 @@
     "email": "help@osmosian.com"
   },
   "license": "MIT",
-  "version": "1.0.6",
+  "version": "1.0.8",
   "repository": {
     "type": "git",
     "url": "https://github.com/elenderg/POP-LSP"
@@ -24,7 +24,6 @@
     "url": "https://github.com/sponsors/elenderg"
   },
   "keywords": [
-    "multi-root ready",
     "Português Puro",
     "Portugues Puro",
     "portugues-puro",
@@ -63,14 +62,24 @@
     ],
     "grammars": [
       {
-        "language": "portugues-puro",
+        "language": "pop",
         "scopeName": "source.escopo.pop",
         "path": "./syntaxes/portugues-puro.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.pop",
+        "path": "./syntaxes/markdown_pop.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.escopo.pop": "pop"
+        }
       }
     ],
     "semanticTokenScopes": [
       {
-        "language": "portugues-puro",
+        "language": "pop",
         "scopes": {
           "popTypeArticle": [
             "storage.type.language.article.pop"

@@ -36,7 +36,7 @@ function createWorkspace(sources) {
     const uri = `${directory}/${source.name}`;
     const document = TextDocument.create(
       uri,
-      'portugues-puro',
+      'pop',
       1,
       source.text
     );

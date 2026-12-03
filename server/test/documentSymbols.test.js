@@ -14,7 +14,7 @@ test('builds ordered document symbols directly from parsed declarations', () => 
     '  Retorne.'
   ].join('\n');
   const uri = 'file:///project/Tipos.pop';
-  const document = TextDocument.create(uri, 'portugues-puro', 1, source);
+  const document = TextDocument.create(uri, 'pop', 1, source);
   const parsed = parseTypeDeclarations(source);
   const { symbols, metrics } = buildDocumentSymbols(
     parsed,

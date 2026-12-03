@@ -26281,7 +26281,7 @@ function publishDiagnostics(document, parsedDocument, duplicateDeclarations = []
       end: document.positionAt(diagnostic.range.end)
     },
     message: diagnostic.message,
-    source: "portugues-puro"
+    source: "pop"
   }));
   for (const duplicate of duplicateDeclarations) {
     diagnostics.push({
@@ -26291,7 +26291,7 @@ function publishDiagnostics(document, parsedDocument, duplicateDeclarations = []
         end: document.positionAt(duplicate.range.end)
       },
       message: `Identificador "${duplicate.name}" (${duplicate.kind}) j\xE1 declarado neste diret\xF3rio.`,
-      source: "portugues-puro"
+      source: "pop"
     });
   }
   if (semanticIncomplete) {
@@ -26300,7 +26300,7 @@ function publishDiagnostics(document, parsedDocument, duplicateDeclarations = []
       severity: import_node2.DiagnosticSeverity.Hint,
       range: { start: position, end: position },
       message: semanticIncompleteDiagnosticMessage,
-      source: "portugues-puro"
+      source: "pop"
     });
   }
   connection.sendDiagnostics({
@@ -26318,7 +26318,7 @@ function publishSemanticIncompleteHint(document) {
       severity: import_node2.DiagnosticSeverity.Hint,
       range: { start: position, end: position },
       message: semanticIncompleteDiagnosticMessage,
-      source: "portugues-puro"
+      source: "pop"
     }]
   });
 }
@@ -27304,7 +27304,7 @@ async function buildWorkspaceDocumentIndex(requestId = 0, requestDocumentUri = "
         sourceDocuments.set(uri, {
           document: TextDocument2.create(
             uri,
-            "portugues-puro",
+            "pop",
             0,
             decoded.source
           ),
