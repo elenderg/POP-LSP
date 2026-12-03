@@ -85,10 +85,7 @@ Uma pessoa é uma estrutura com
 Example:
 
 ```pop
-Rotina para que se apresente uma pessoa
-    usando uma pessoa
-    retornando uma string:
-
+Rotina para que se apresente uma pessoa:
     Escreva o nome da pessoa para StdOut.
 ```
 
