@@ -9,7 +9,7 @@ Complete language support for Português Puro in Visual Studio Code.
 
 The Português Puro Language Server extends Visual Studio Code with intelligent language features for the [Português Puro](https://github.com/ElenderG/Portugues-Puro) programming language.
 
-Unlike a simple syntax highlighter, the language server analyzes source code, understands declarations and relationships between symbols, and provides intelligent navigation, diagnostics, symbol search, references, renaming, and automatic formatting.
+The language server analyzes source code, understands declarations and relationships between symbols, and provides intelligent navigation, diagnostics, symbol search, references, renaming, syntax highlighting and automatic formatting.
 
 ## Hover  
 [<img src="./funcionalidades/hover0.png" width="500" alt="Hover information in Visual Studio Code"/>](./funcionalidades/hover0.png)
@@ -67,6 +67,7 @@ Example:
 ```pop
 Um caractere é um byte.
 Uma quantidade é um número.
+
 Uma pessoa é uma estrutura com
     Uma string denominada nome,
     Um número denominado idade.
