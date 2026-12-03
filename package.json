@@ -1,11 +1,15 @@
 {
   "name": "portugues-puro-language-server",
   "displayName": "Servidor de Linguagem Português Puro",
-  "description": "Servidor de Linguagem Português Puro",
+  "description": "Servidor de Linguagem (LSP) para Português Puro, com recursos de navegação, análise e edição inteligente de código no Visual Studio Code.",
   "author": {
     "name": "Elender Góis Gallas e Élisson Góis Gallas",
     "email": "help@osmosian.com"
   },
+  "contributors": [
+    "Elender Góis Gallas",
+    "Élisson Góis Gallas"
+  ],
   "license": "MIT",
   "version": "1.0.8",
   "repository": {
@@ -23,13 +27,41 @@
   "sponsor": {
     "url": "https://github.com/sponsors/elenderg"
   },
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://github.com/sponsors/elenderg"
+    },
+    {
+      "type": "patreon",
+      "url": "https://patreon.com/portuguespuro"
+    },
+    {
+      "type": "individual",
+      "url": "https://ko-fi.com/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://liberapay.com/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://issuehunt.io/r/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://nubank.com.br/pagar/2n151/CZUtEKCn2r"
+    }
+  ],
   "keywords": [
     "Português Puro",
     "Portugues Puro",
     "portugues-puro",
     "PoP",
     "pop",
-    "PortuguesPuro"
+    "PortuguesPuro",
+    "Programação em Português",
+    "Linguagem Natural"
   ],
   "galleryBanner": {
     "color": "#0062c8",

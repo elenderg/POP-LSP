@@ -188,6 +188,70 @@ test('keeps wrapped statement lines within the absolute column limit', () => {
   assert.ok(formatted.split(/\r?\n/u).every(line => line.length <= 80), formatted);
 });
 
+test('does not wrap within words containing formatter word characters', () => {
+  for (const character of ['-', '/', '&', '#', '@', "'", '£', '€', '1']) {
+    const word = `alfa${character}${'beta'.repeat(20)}`;
+    const source = `Rotina para que se teste:\r\n  Diga ${word} agora.`;
+    const formatted = formatDocument(source);
+
+    assert.ok(
+      formatted.includes(word),
+      `Expected ${JSON.stringify(character)} to remain within the word: ${formatted}`
+    );
+  }
+});
+
+test('keeps string literals joined to following concatenation operators', () => {
+  const source = [
+    'Rotina para que se acrescente uma string para uma segunda string:',
+    '  Retorne.',
+    'Rotina para que se teste:',
+    '  Acrescente "~Finalize um " junto com o nome deste tipo para a string do cabeçalho desta rotina.'
+  ].join('\r\n');
+  const formatted = formatDocument(source);
+
+  assert.ok(
+    formatted.includes('      "~Finalize um " junto com'),
+    formatted
+  );
+  assert.ok(
+    formatted.includes('"~Finalize um "'),
+    formatted
+  );
+});
+
+test('does not insert line breaks inside literals, qualifiers, or comments', () => {
+  const qualifier = Array(18).fill('qualificador').join(' ');
+  const literal = Array(18).fill('literal').join(' ');
+  const blockComment = Array(18).fill('comentario').join(' ');
+  const lineComment = Array(18).fill('comentario').join(' ');
+  const sources = [
+    {
+      source: `Rotina para que se teste:\r\n  Atribua (${qualifier}) para o valor.`,
+      protectedText: `(${qualifier})`
+    },
+    {
+      source: `Rotina para que se teste:\r\n  Atribua "${literal}" para o valor.`,
+      protectedText: `"${literal}"`
+    },
+    {
+      source: `Rotina para que se teste:\r\n  Atribua um valor [${blockComment}] para o valor.`,
+      protectedText: `[${blockComment}]`
+    },
+    {
+      source: `Rotina para que se teste:\r\n  Atribua um valor \\ ${lineComment}\r\n  Faça algo.`,
+      protectedText: `\\ ${lineComment}`
+    }
+  ];
+
+  for (const { source, protectedText } of sources) {
+    assert.ok(
+      formatDocument(source).includes(protectedText),
+      `Expected protected text to remain on one line: ${protectedText}`
+    );
+  }
+});
+
 test('adds one continuation level for statements containing separators and operators', () => {
   const sources = [
     [
