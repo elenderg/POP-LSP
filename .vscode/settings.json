@@ -10,5 +10,6 @@
   },
   "[pop]": {
     "files.encoding": "windows1252"
-  }
+  },
+  "chat.mcp.serverSampling": {}
 }
