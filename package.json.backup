@@ -1,0 +1,205 @@
+{
+  "name": "portugues-puro-language-server",
+  "displayName": "Servidor de Linguagem Português Puro",
+  "description": "Servidor de Linguagem (LSP) para Português Puro, com recursos de navegação, análise e edição inteligente de código no Visual Studio Code.",
+  "author": {
+    "name": "Elender Góis Gallas e Élisson Góis Gallas",
+    "email": "help@osmosian.com"
+  },
+  "contributors": [
+    "Elender Góis Gallas",
+    "Élisson Góis Gallas"
+  ],
+  "license": "MIT",
+  "version": "1.1.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elenderg/POP-LSP"
+  },
+  "homepage": "https://github.com/elenderg/POP-LSP/blob/main/README.md",
+  "publisher": "ElenderGoisGallas",
+  "categories": [
+    "Education",
+    "Formatters",
+    "Linters",
+    "Programming Languages"
+  ],
+  "sponsor": {
+    "url": "https://github.com/sponsors/elenderg"
+  },
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://github.com/sponsors/elenderg"
+    },
+    {
+      "type": "patreon",
+      "url": "https://patreon.com/portuguespuro"
+    },
+    {
+      "type": "individual",
+      "url": "https://ko-fi.com/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://liberapay.com/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://issuehunt.io/r/elenderg"
+    },
+    {
+      "type": "individual",
+      "url": "https://nubank.com.br/pagar/2n151/CZUtEKCn2r"
+    }
+  ],
+  "keywords": [
+    "Português Puro",
+    "Portugues Puro",
+    "portugues-puro",
+    "PoP",
+    "pop",
+    "PortuguesPuro",
+    "Programação em Português",
+    "Linguagem Natural"
+  ],
+  "galleryBanner": {
+    "color": "#0062c8",
+    "theme": "dark"
+  },
+  "bugs": {
+    "url": "https://github.com/elenderg/POP-LSP/issues",
+    "email": "help@osmosian.com"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./client/out/extension",
+  "contributes": {
+    "languages": [
+      {
+        "id": "pop",
+        "aliases": [
+          "Português Puro",
+          "Portugues Puro",
+          "portugues-puro",
+          "PoP",
+          "pop"
+        ],
+        "extensions": [
+          ".pop"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pop",
+        "scopeName": "source.escopo.pop",
+        "path": "./syntaxes/portugues-puro.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.pop",
+        "path": "./syntaxes/markdown_pop.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.escopo.pop": "pop"
+        }
+      }
+    ],
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": [
+      "./syntaxes/markdown_pop.css"
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "pop",
+        "scopes": {
+          "popTypeArticle": [
+            "storage.type.language.article.pop"
+          ],
+          "popTypeDeclarationName": [
+            "entity.name.type.pop"
+          ],
+          "popSimpleTypeOperator": [
+            "meta.type.declaration.simple.pop"
+          ],
+          "popTypeTerminator": [
+            "punctuation.terminator.pop"
+          ]
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[portugues-puro]": {
+        "files.encoding": "windows1252"
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "title": "Example configuration",
+      "properties": {
+        "languageServerExample.maxNumberOfProblems": {
+          "scope": "resource",
+          "type": "number",
+          "default": 100,
+          "description": "Controls the maximum number of problems produced by the server."
+        },
+        "languageServerExample.trace.server": {
+          "scope": "window",
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the communication between VS Code and the language server."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile && npm run bundle",
+    "compile": "tsc -b",
+    "bundle": "node esbuild.mjs",
+    "watch": "tsc -b -w",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
+    "postinstall": "cd client && npm install && cd ../server && npm install && cd ..",
+    "test": "npm run compile && node --test server/test/*.test.js && node ./client/out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "@stylistic/eslint-plugin": "^2.9.0",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^22.20.7",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
+    "mocha": "^12.0.3",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.39.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
+  },
+  "dependencies": {
+    "lodash": "^4.18.1",
+    "vscode-languageserver": "^11.0.0"
+  },
+  "icon": "icone.png",
+  "overrides": {
+    "mocha": {
+      "glob": "14.0.6",
+      "minimatch": "11.0.9"
+    }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@vscode/vsce-sign@2.1.1": true,
+    "keytar@7.9.0": true
+  }
+}

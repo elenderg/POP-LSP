@@ -72,7 +72,7 @@
     "email": "help@osmosian.com"
   },
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.90.0"
   },
   "main": "./client/out/extension",
   "contributes": {
@@ -195,6 +195,14 @@
     "mocha": {
       "glob": "14.0.6",
       "minimatch": "11.0.9"
+    },
+    "@vscode/vsce": {
+      "minimatch": "11.0.10"
     }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@vscode/vsce-sign@2.1.1": true,
+    "keytar@7.9.0": true
   }
 }
