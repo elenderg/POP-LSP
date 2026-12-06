@@ -3,37 +3,66 @@
 }
 
 .pop-keyword {
-  color: var(--vscode-symbolIcon-keywordForeground);
+  color: #c586c0;
   font-weight: 600;
 }
 
 .pop-string {
-  color: var(--vscode-debugTokenExpression-string);
+  color: #ce9178;
 }
 
 .pop-number,
 .pop-constant {
-  color: var(--vscode-debugTokenExpression-number);
+  color: #b5cea8;
 }
 
 .pop-type {
-  color: var(--vscode-symbolIcon-classForeground);
+  color: #4ec9b0;
 }
 
 .pop-variable {
-  color: var(--vscode-symbolIcon-variableForeground);
+  color: #9cdcfe;
 }
 
 .pop-comment {
-  color: var(--vscode-editorComments-foreground);
+  color: #6a9955;
   font-style: italic;
 }
 
 .pop-punctuation {
-  color: var(--vscode-editor-foreground);
+  color: #d4d4d4;
 }
 
 .pop-link {
-  color: var(--vscode-textLink-foreground);
+  color: #3794ff;
   text-decoration: underline;
+}
+
+body.vscode-light .pop-keyword {
+  color: #af00db;
+}
+
+body.vscode-light .pop-string {
+  color: #a31515;
+}
+
+body.vscode-light .pop-number,
+body.vscode-light .pop-constant {
+  color: #098658;
+}
+
+body.vscode-light .pop-type {
+  color: #267f99;
+}
+
+body.vscode-light .pop-variable {
+  color: #001080;
+}
+
+body.vscode-light .pop-comment {
+  color: #008000;
+}
+
+body.vscode-light .pop-punctuation {
+  color: #333333;
 }

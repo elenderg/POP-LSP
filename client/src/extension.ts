@@ -181,7 +181,7 @@ async function convertUtf8File(uriString: string): Promise<boolean> {
   return true;
 }
 
-export async function activate(context: ExtensionContext) {
+export function activate(context: ExtensionContext) {
   // The server is implemented in node
   const serverModule = context.asAbsolutePath(
     path.join('server', 'out', 'server.js')

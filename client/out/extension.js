@@ -21128,7 +21128,7 @@ async function convertUtf8File(uriString) {
   );
   return true;
 }
-async function activate(context) {
+function activate(context) {
   const serverModule = context.asAbsolutePath(
     path2.join("server", "out", "server.js")
   );
