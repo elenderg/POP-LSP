@@ -1467,6 +1467,76 @@ test('filters routine candidates using types resolved from structure fields', ()
   );
 });
 
+test('resolves nested selection cursors as generic list elements', () => {
+  const workspace = createWorkspace([
+    {
+      name: 'types.pop',
+      text: [
+        'Uma lista é uma estrutura.',
+        'Um número é uma estrutura.',
+        'Um byte é um número.',
+        'Um posicionamento é uma estrutura.',
+        'Uma página é uma lista com um posicionamento denominado cursor de texto.',
+        'Uma caixa é uma estrutura com uma página denominada seleção.',
+        'Uma seleção de elementos é uma estrutura com um elemento denominado elemento âncora e um elemento denominado cursor de texto.',
+        'Um elemento é uma listagem.',
+        'Uma listagem é uma lista com uma seleção de elementos denominada seleção e uma caixa.',
+        'Uma localização é uma estrutura.'
+      ].join('\n')
+    },
+    {
+      name: 'library.pop',
+      text: [
+        'Rotina para que se encontre um elemento em uma listagem usando uma localização (delimitando):',
+        '  Retorne.'
+      ].join('\n')
+    },
+    {
+      name: 'caller.pop',
+      text: [
+        'Rotina para que se teste com uma listagem denominada listagem e uma localização denominada localização:',
+        '  Encontre o cursor de texto desta seleção desta listagem na listagem usando a localização (delimitando).',
+        '  Retorne.',
+        'Rotina para que se falhe com um byte denominado valor, uma listagem denominada listagem e uma localização denominada localização:',
+        '  Encontre o valor na listagem usando a localização (delimitando).',
+        '  Retorne.'
+      ].join('\n')
+    }
+  ]);
+  const callerDocument = workspace.documents.find(document =>
+    document.uri.endsWith('/caller.pop')
+  );
+  const callerRoutines = callerDocument?.parsed.routines;
+  const resolvedCallStatement = 'Encontre o cursor de texto desta seleção desta listagem na listagem usando a localização (delimitando)';
+  const resolvedRoutine = callerRoutines?.find(routine =>
+    routine.name.normalizedName === 'teste com'
+  );
+  const resolvedCall = resolvedRoutine?.calls[0];
+  const incompatibleCall = callerRoutines?.find(routine =>
+    routine.name.normalizedName === 'falhe com'
+  )?.calls[0];
+
+  assert.ok(resolvedCall);
+  assert.equal(resolvedCall?.target?.name.normalizedName, 'encontre');
+  assert.ok(resolvedCall?.fieldAccesses?.some(access =>
+    access.reference.normalizedName === 'cursor de texto' &&
+    access.target.type.normalizedName === 'elemento'
+  ));
+  assert.ok(!callerDocument?.parsed.diagnostics.some(diagnostic =>
+    diagnostic.range.start >= resolvedCall.name.range.start &&
+    diagnostic.range.start <
+      resolvedCall.name.range.start + resolvedCallStatement.length &&
+    (
+      diagnostic.message.startsWith('Unknown variable') ||
+      diagnostic.message.startsWith('No compatible routine found')
+    )
+  ));
+  assert.equal(incompatibleCall?.target, undefined);
+  assert.ok(callerDocument?.parsed.diagnostics.some(diagnostic =>
+    diagnostic.message.startsWith('No compatible routine found')
+  ));
+});
+
 test('filters routine candidates using computed and declared field types', () => {
   const source = [
     'Um número é uma estrutura.',

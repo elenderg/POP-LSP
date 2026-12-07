@@ -11,5 +11,6 @@
   "[pop]": {
     "files.encoding": "windows1252"
   },
-  "chat.mcp.serverSampling": {}
+  "chat.mcp.serverSampling": {},
+  "editor.mouseWheelZoom": true
 }
