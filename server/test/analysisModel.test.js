@@ -3588,6 +3588,59 @@ test('projects explicit-type global literal initializers', () => {
   assert.equal(initializer.globalInitializer, declaration.initializer);
 });
 
+test('supports explicit and inferred global scalar unit initializers', () => {
+  const source = [
+    'Um número é um byte.',
+    'Um px são 15 números.',
+    'Um pixel são 15 números.',
+    'Uma altura é 1 números.',
+    'Uma largura é 1 números.',
+    'O tamanho do canto é uma altura igual a 24 px.',
+    'A largura da paleta de cores é uma largura igual a 224 pixels.',
+    'A largura do botão do painel é 96 pixels.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const analysis = getDocumentAnalysis(parsed, source.length);
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    parsed.globalVariables.map(variable => variable.initializer?.kind),
+    ['scalar', 'scalar', 'scalar']
+  );
+  assert.deepEqual(
+    parsed.globalVariables.map(variable => variable.initializer?.scalarType?.name),
+    ['px', 'pixel', 'pixel']
+  );
+  assert.deepEqual(
+    parsed.globalVariables.map(variable => variable.type?.name ?? variable.inferredTypeName),
+    ['altura', 'largura', 'pixel']
+  );
+  assert.equal(
+    [...analysis.nodes.values()].filter(node =>
+      node.kind === 'global-initializer'
+    ).length,
+    3
+  );
+  assert.equal(
+    getParsedReferences(parsed).filter(reference =>
+      reference.kind === 'type' &&
+      source.slice(reference.range.start, reference.range.end) === 'pixels'
+    ).length,
+    2
+  );
+});
+
+test('rejects global scalar initializers with non-scalar units', () => {
+  const parsed = parseTypeDeclarations([
+    'Uma estrutura é uma estrutura.',
+    'O valor é 24 estruturas.'
+  ].join('\n'));
+
+  assert.ok(parsed.diagnostics.some(diagnostic =>
+    diagnostic.message === 'Invalid global variable initializer.'
+  ));
+});
+
 test('projects list declarations as a distinct AST kind', () => {
   const source = [
     'Um ponteiro é uma estrutura.',

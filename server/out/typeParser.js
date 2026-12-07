@@ -1296,6 +1296,7 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
         : undefined, options.onProgress
         ? (state, durationMs) => options.onProgress?.('a resolução de dependências entre tipos', state, durationMs)
         : undefined);
+    normalizeGlobalVariableScalarTypes(globalVariablesToResolve, symbols);
     const globalVariableSymbols = new GlobalVariableSymbolTable([
         ...globalVariables,
         ...(workspaceSymbols?.globalVariables ?? [])
@@ -1324,6 +1325,7 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
     options.onProgress?.('a resolução de variáveis globais', 'start');
     const globalVariableResolutionStartedAt = typeResolutionFinishedAt;
     validateGlobalVariableTypes(globalVariablesToResolve, symbols, diagnostics);
+    validateGlobalVariableInitializers(globalVariablesToResolve, symbols, diagnostics);
     const globalVariableResolutionFinishedAt = onProfile || options.onProgress
         ? node_perf_hooks_1.performance.now()
         : 0;
@@ -8369,7 +8371,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
         }
         if (initializerMarker) {
             const initializerRange = trimRange(source, initializerMarker.end, periodIndex);
-            initializer = parseGlobalVariableLiteral(source, initializerRange);
+            initializer = parseGlobalVariableInitializer(source, initializerRange);
             if (!initializer) {
                 diagnostics.push({
                     message: 'Invalid global variable initializer.',
@@ -8390,7 +8392,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
     }
     else {
         const initializerRange = trimRange(source, operator.end, periodIndex);
-        initializer = parseGlobalVariableLiteral(source, initializerRange);
+        initializer = parseGlobalVariableInitializer(source, initializerRange);
         if (!initializer) {
             diagnostics.push({
                 message: 'Invalid global variable initializer.',
@@ -8425,7 +8427,39 @@ function inferGlobalVariableTypeName(literal) {
             return 'string';
         case 'null':
             return undefined;
+        case 'scalar':
+            return literal.scalarType?.name;
     }
+}
+function parseGlobalVariableInitializer(source, range) {
+    return parseGlobalVariableLiteral(source, range) ??
+        parseGlobalVariableScalarLiteral(source, range);
+}
+function parseGlobalVariableScalarLiteral(source, range) {
+    const text = source.slice(range.start, range.end);
+    const match = /^([+-]?\d+(?:\+[+-]?\d+\/[+-]?\d+|\/[+-]?\d+)?)(\s+)([\s\S]+)$/u.exec(text);
+    if (!match) {
+        return undefined;
+    }
+    const numericEnd = range.start + match[1].length;
+    const numericLiteral = parseGlobalVariableLiteral(source, {
+        start: range.start,
+        end: numericEnd
+    });
+    if (!numericLiteral ||
+        !['integer', 'fraction', 'mixed'].includes(numericLiteral.kind)) {
+        return undefined;
+    }
+    const scalarTypeRange = trimRange(source, numericEnd + match[2].length, range.end);
+    if (scalarTypeRange.start === scalarTypeRange.end) {
+        return undefined;
+    }
+    return {
+        kind: 'scalar',
+        text,
+        range,
+        scalarType: createTypeReference(source, scalarTypeRange)
+    };
 }
 function findDeclarationPeriod(source, start) {
     let inString = false;
@@ -8548,6 +8582,47 @@ function validateGlobalVariableTypes(declarations, symbols, diagnostics) {
             message: `Unknown global variable type "${declaration.type.name}".`,
             range: declaration.type.range
         });
+    }
+}
+function normalizeGlobalVariableScalarTypes(declarations, symbols) {
+    for (const declaration of declarations) {
+        const initializer = declaration.initializer;
+        const scalarTypeReference = initializer?.scalarType;
+        if (initializer?.kind !== 'scalar' ||
+            !scalarTypeReference) {
+            continue;
+        }
+        const scalarType = symbols.lookup(scalarTypeReference.name);
+        if (!scalarType?.isScalar) {
+            if (!declaration.type) {
+                declaration.inferredTypeName = undefined;
+            }
+            continue;
+        }
+        initializer.scalarType = createSyntheticTypeReference(scalarType.name, scalarTypeReference.range);
+        if (!declaration.type) {
+            declaration.inferredTypeName = scalarType.name;
+        }
+    }
+}
+function validateGlobalVariableInitializers(declarations, symbols, diagnostics) {
+    for (const declaration of declarations) {
+        const initializer = declaration.initializer;
+        if (initializer?.kind !== 'scalar') {
+            continue;
+        }
+        const scalarType = initializer.scalarType &&
+            symbols.lookup(initializer.scalarType.name);
+        if (scalarType?.isScalar) {
+            continue;
+        }
+        diagnostics.push({
+            message: 'Invalid global variable initializer.',
+            range: initializer.range
+        });
+        if (!declaration.type) {
+            declaration.inferredTypeName = undefined;
+        }
     }
 }
 function validateBaseTypes(declarations, symbols, diagnostics) {
@@ -8929,6 +9004,7 @@ function getParsedReferences(parsed, onProfile) {
     for (const declaration of parsed.globalVariables) {
         add('variable', declaration.name.name, declaration.name.range, { declaration: true });
         addType(declaration.type);
+        addType(declaration.initializer?.scalarType);
         addFields(declaration.fields, declaration.type?.name ?? declaration.inferredTypeName ?? '');
     }
     const routineSymbolId = (routine) => routine.bindingId ?? `routine:${JSON.stringify([

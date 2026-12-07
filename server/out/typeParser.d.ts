@@ -57,9 +57,10 @@ export interface GlobalVariableDeclaration {
     range: SourceRange;
 }
 export interface GlobalVariableLiteral {
-    kind: 'integer' | 'fraction' | 'mixed' | 'hexadecimal' | 'string' | 'null';
+    kind: 'integer' | 'fraction' | 'mixed' | 'hexadecimal' | 'string' | 'null' | 'scalar';
     text: string;
     range: SourceRange;
+    scalarType?: TypeReference;
 }
 export interface RoutineParameter {
     name: TypeReference;
