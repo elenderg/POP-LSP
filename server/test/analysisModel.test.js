@@ -121,6 +121,42 @@ test('resolves variant record field references and reports unknown targets', () 
   );
 });
 
+test('resolves fields whose names begin with the content type operator', () => {
+  const source = [
+    'Uma string é uma estrutura.',
+    'Uma caixa é uma estrutura.',
+    'Uma cor é uma estrutura.',
+    'Uma fonte é uma estrutura.',
+    'Uma área de mensagens é uma estrutura com',
+    '  Uma string denominada conteúdo atual e',
+    '  Uma caixa denominada caixa.',
+    'As instruções são uma área de mensagens.',
+    'O painel de informações é uma área de mensagens.',
+    'A canetinha verde escuro é uma cor.',
+    'A fonte é uma fonte.',
+    'Rotina para que se pinte uma string no centro de uma caixa com uma cor e uma fonte:',
+    '  Retorne.',
+    'Rotina para que se exiba as instruções:',
+    '  Pinte o conteúdo atual destas instruções no centro dessa caixa destas instruções usando a canetinha verde escuro e a fonte.',
+    'Rotina para que se exiba o painel de informações:',
+    '  Pinte o conteúdo atual deste painel de informações no centro dessa caixa deste painel de informações com a canetinha verde escuro e a fonte.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const calls = parsed.routines
+    .filter(routine => routine.name.normalizedName.startsWith('exiba'))
+    .flatMap(routine => routine.calls);
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every(call => call.target?.name.normalizedName === 'pinte'));
+  assert.ok(calls.every(call =>
+    call.fieldAccesses?.some(access =>
+      access.reference.name === 'conteúdo atual'
+    ) &&
+    call.fieldAccesses.some(access => access.reference.name === 'caixa')
+  ));
+});
+
 test('does not count parentheses inside strings when finding routine headers', () => {
   const parsed = parseTypeDeclarations([
     'Rotina para que se inicie:',

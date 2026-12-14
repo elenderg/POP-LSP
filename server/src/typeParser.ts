@@ -10917,7 +10917,19 @@ function resolveStructureFieldAccessCore(
   for (let index = 0; index < fieldRanges.length; index++) {
     const fieldRange = fieldRanges[index];
     const fieldName = normalizeTypeName(source.slice(fieldRange.start, fieldRange.end));
-    if (['endereçamento', 'magnitude', 'conteúdo'].includes(fieldName)) {
+    const globalVariableField = index === 0
+      ? findGlobalVariableField(globalVariable, fieldName, symbols)
+      : undefined;
+    const operator = fieldName.match(/^(endereçamento|magnitude|conteúdo)\s+(.+)$/u);
+    const isOperator = ['endereçamento', 'magnitude', 'conteúdo'].includes(fieldName);
+    const hasExactField = Boolean(
+      globalVariableField ||
+      findStructureFieldThroughPointers(currentType, fieldName, symbols) ||
+      findNestedStructureFields(currentType.name, fieldName, symbols).length > 0 ||
+      index === 0 &&
+        findNestedGlobalVariableFields(globalVariable, fieldName, symbols).length > 0
+    );
+    if (isOperator && !hasExactField) {
       const operatorType = resolveTypeOperator(fieldName, currentType, symbols);
       if (operatorType) {
         currentType = operatorType;
@@ -10925,47 +10937,42 @@ function resolveStructureFieldAccessCore(
       continue;
     }
 
-    const operator = fieldName.match(/^(endereçamento|magnitude|conteúdo)\s+(.+)$/u);
-    if (operator) {
+    if (operator && !hasExactField) {
       const memberName = normalizeTypeName(operator[2]);
       const member = findStructureField(currentType.name, memberName, symbols);
-      if (!member) {
-        const computedField = findComputedFieldRoutine(
-          currentType,
-          memberName,
-          routines,
-          symbols
-        );
-        if (!computedField) {
-          return undefined;
-        }
-        computedFieldAccesses.push({
-          reference: createTypeReference(source, fieldRange),
-          target: computedField.routine
-        });
-        currentType = computedField.valueType;
-      } else {
+      if (member) {
         resolvedAccesses.push({
           reference: createTypeReference(source, fieldRange),
           target: member
         });
         currentType = member.kind === 'named' ? member.type : member.elementType;
+        const operatorType = resolveTypeOperator(
+          operator[1],
+          currentType,
+          symbols
+        );
+        if (operatorType) {
+          currentType = operatorType;
+        }
+        continue;
       }
-      const operatorType = resolveTypeOperator(
-        operator[1],
+      const computedField = findComputedFieldRoutine(
         currentType,
+        memberName,
+        routines,
         symbols
       );
-      if (operatorType) {
-        currentType = operatorType;
+      if (computedField) {
+        computedFieldAccesses.push({
+          reference: createTypeReference(source, fieldRange),
+          target: computedField.routine
+        });
+        currentType = computedField.valueType;
+        continue;
       }
-      continue;
     }
 
     let lookupType = currentType;
-    const globalVariableField = index === 0
-      ? findGlobalVariableField(globalVariable, fieldName, symbols)
-      : undefined;
     let field = globalVariableField;
     let nestedFields = index === 0 && !field
       ? findNestedGlobalVariableFields(globalVariable, fieldName, symbols)
@@ -11480,6 +11487,28 @@ function findStructureField(
       return field;
     }
     symbol = symbol.baseType ? symbols.lookup(symbol.baseType.name) : undefined;
+  }
+  return undefined;
+}
+
+function findStructureFieldThroughPointers(
+  type: TypeReference,
+  fieldName: string,
+  symbols: TypeSymbolTable
+): TypeField | undefined {
+  let currentType = type;
+  const visited = new Set<string>();
+  while (!visited.has(currentType.normalizedName)) {
+    visited.add(currentType.normalizedName);
+    const field = findStructureField(currentType.name, fieldName, symbols);
+    if (field) {
+      return field;
+    }
+    const pointedType = resolveTypeOperator('conteúdo', currentType, symbols);
+    if (!pointedType) {
+      return undefined;
+    }
+    currentType = pointedType;
   }
   return undefined;
 }
