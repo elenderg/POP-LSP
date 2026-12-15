@@ -163,7 +163,7 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile && npm run bundle",
-    "compile": "tsc -b",
+    "compile": "tsc -b && tsc -b server --force",
     "bundle": "node esbuild.mjs",
     "watch": "tsc -b -w",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
