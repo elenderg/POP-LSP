@@ -1452,6 +1452,54 @@ test('filters routine candidates by the first argument when later arguments are 
   assert.equal(profileFor(completeMetrics)?.candidatesExamined, 3);
 });
 
+test('does not report a resolved field as an unknown variable for another overload', () => {
+  const declarations = [
+    'Um número é um byte.',
+    'Uma lista é uma estrutura.',
+    'Uma string é uma estrutura.',
+    'Uma caixa é uma estrutura.',
+    'Um símbolo é uma string.',
+    'Um local é uma string.',
+    'Um número da linha é um número.',
+    'Um número da coluna é um número.',
+    'Uma célula é uma lista com um número da linha, um número da coluna, um local, uma caixa e um símbolo.',
+    'Rotina para que se obtenha um local usando um número da linha e um número da coluna:',
+    '  Retorne.',
+    'Rotina para que se obtenha uma célula usando um número da linha e um número da coluna:',
+    '  Retorne.'
+  ];
+  const typedCallSource = [
+    ...declarations,
+    'Rotina para que se teste uma célula usando um número da linha e um número da coluna:',
+    '  Obtenha o local desta célula usando o número da linha e o número da coluna.'
+  ].join('\n');
+  const typedCall = parseTypeDeclarations(typedCallSource);
+  const resolvedCall = typedCall.routines[typedCall.routines.length - 1].calls[0];
+
+  assert.deepEqual(typedCall.diagnostics, []);
+  assert.equal(resolvedCall.target.parameters[0].type.normalizedName, 'local');
+  assert.ok(resolvedCall.fieldAccesses.some(access =>
+    access.reference.name === 'local'
+  ));
+
+  const mismatchedCallSource = [
+    ...declarations,
+    'Rotina para que se teste:',
+    '  Aloque memória para uma célula.',
+    '  Atribua 1 para um número denominado número da linha.',
+    '  Atribua 1 para um número denominado número da coluna.',
+    '  Obtenha o local desta célula usando o número da linha e o número da coluna.'
+  ].join('\n');
+  const mismatchedCall = parseTypeDeclarations(mismatchedCallSource);
+
+  assert.ok(mismatchedCall.diagnostics.some(diagnostic =>
+    diagnostic.message.startsWith('No compatible routine found for "Obtenha')
+  ));
+  assert.equal(mismatchedCall.diagnostics.some(diagnostic =>
+    diagnostic.message.includes('Unknown variable "local desta célula"')
+  ), false);
+});
+
 test('filters routine candidates using types resolved from structure fields', () => {
   const source = [
     'Um número é uma estrutura.',

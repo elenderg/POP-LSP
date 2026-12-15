@@ -8690,10 +8690,7 @@ function diagnoseUnresolvedRoutineCallCore(
           nameEnd
         )
       );
-      if (
-        resolvedArgumentType &&
-        isCompatibleType(resolvedArgumentType, parameters[index].type, symbols)
-      ) {
+      if (resolvedArgumentType) {
         continue;
       }
       const article = readWord(source, argument.start, argument.end);

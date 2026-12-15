@@ -5192,8 +5192,7 @@ function diagnoseUnresolvedRoutineCallCore(source, statement, caller, globalVari
         for (let index = 0; index < argumentsList.length; index++) {
             const argument = argumentsList[index];
             const resolvedArgumentType = resolveRoutineArgumentType(source, argument, caller, globalVariables, symbols, [], routines, [], [], hasContractedDefiniteArticleBefore(source, argument.start, nameEnd));
-            if (resolvedArgumentType &&
-                isCompatibleType(resolvedArgumentType, parameters[index].type, symbols)) {
+            if (resolvedArgumentType) {
                 continue;
             }
             const article = readWord(source, argument.start, argument.end);
