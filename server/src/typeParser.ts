@@ -12619,6 +12619,7 @@ function isLetterName(text: string, start: number, length: number): boolean {
 
 interface ParsedRoutineHeader {
   name: TypeReference;
+  implicitSubjectName?: TypeReference;
   qualifier?: string;
   parameters: RoutineParameter[];
   trailingNameSuffix?: SourceRange;
@@ -13001,6 +13002,23 @@ function parseRoutineDeclarations(
         normalizedName: normalizeRoutineName(contractedParameterName)
       }
       : createTypeReference(headerSyntaxSource, nameRange);
+    const implicitSubjectRange =
+      isBooleanFunction && predicateMarker && !parameterArticle
+        ? trimRange(
+          headerSyntaxSource,
+          routineNameStart,
+          predicateTailArticle?.start ?? signatureEnd
+        )
+        : undefined;
+    const implicitSubjectName = implicitSubjectRange &&
+      normalizeRoutineName(
+        headerSyntaxSource.slice(
+          implicitSubjectRange.start,
+          implicitSubjectRange.end
+        )
+      ) !== normalizeRoutineName(routineNameReference.name)
+      ? createTypeReference(headerSyntaxSource, implicitSubjectRange)
+      : undefined;
     for (const [reservedKeyword, displayName] of reservedStatementKeywordDisplayNames) {
       const reservedWord = findWord(headerSyntaxSource, nameRange.start, nameRange.end, reservedKeyword);
       if (!reservedWord) {
@@ -13049,6 +13067,12 @@ function parseRoutineDeclarations(
         ...routineNameReference,
         qualifier: qualifier?.text
       },
+      implicitSubjectName: implicitSubjectName
+        ? {
+          ...implicitSubjectName,
+          qualifier: qualifier?.text
+        }
+        : undefined,
       qualifier: qualifier?.text,
       parameters,
       trailingNameSuffix: trailingRoutineNameSuffix,
@@ -13098,16 +13122,23 @@ function parseRoutineDeclarations(
       )}`,
       name: header.name,
       qualifier: header.qualifier,
-      alternateNames: alternateHeaders.map(alternate => ({
-        ...alternate.name,
-        qualifier: alternate.qualifier
-      })),
-      alternateParameters: alternateHeaders.map(alternate => alternate.parameters),
+      alternateNames: [
+        ...alternateHeaders.map(alternate => ({
+          ...alternate.name,
+          qualifier: alternate.qualifier
+        })),
+        ...(header.implicitSubjectName ? [header.implicitSubjectName] : [])
+      ],
+      alternateParameters: [
+        ...alternateHeaders.map(alternate => alternate.parameters),
+        ...(header.implicitSubjectName ? [[]] : [])
+      ],
       parameterSeparators: [
         getHeaderRoutineParameterSeparators(source, header.parameters),
         ...alternateHeaders.map(alternate =>
           getHeaderRoutineParameterSeparators(source, alternate.parameters)
-        )
+        ),
+        ...(header.implicitSubjectName ? [[]] : [])
       ],
       trailingNameSuffix: header.trailingNameSuffix
         ? source.slice(
@@ -13115,14 +13146,17 @@ function parseRoutineDeclarations(
           header.trailingNameSuffix.end
         )
         : undefined,
-      alternateTrailingNameSuffixes: alternateHeaders.map(alternate =>
-        alternate.trailingNameSuffix
-          ? source.slice(
-            alternate.trailingNameSuffix.start,
-            alternate.trailingNameSuffix.end
-          )
-          : undefined
-      ),
+      alternateTrailingNameSuffixes: [
+        ...alternateHeaders.map(alternate =>
+          alternate.trailingNameSuffix
+            ? source.slice(
+              alternate.trailingNameSuffix.start,
+              alternate.trailingNameSuffix.end
+            )
+            : undefined
+        ),
+        ...(header.implicitSubjectName ? [undefined] : [])
+      ],
       parameters: header.parameters,
       preservedParameters: [],
       assignments: [],

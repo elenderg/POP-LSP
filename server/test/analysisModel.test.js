@@ -1990,6 +1990,38 @@ test('resolves boolean conditions with plural partitive arguments', () => {
   );
 });
 
+test('resolves zero-parameter boolean predicates with explicit subjects', () => {
+  const parsed = parseTypeDeclarations([
+    'Função para que se determine se o jogo está terminado:',
+    '  Diga sim.',
+    'Função para que se determine se todas as células laterais estão ocupadas:',
+    '  Diga sim.',
+    'Função para que se determine se as células do canto estão ocupadas:',
+    '  Diga sim.',
+    'Rotina para que se teste:',
+    '  Se o jogo estiver terminado, retorne.',
+    '  Se o jogo não estiver terminado, retorne.',
+    '  Se todas as células laterais estiverem ocupadas, retorne.',
+    '  Se as células do canto estiverem ocupadas, retorne.'
+  ].join('\n'));
+  const caller = parsed.routines.find(routine =>
+    routine.name.normalizedName === 'teste'
+  );
+  const [gamePredicate, sideCellsPredicate, cornerCellsPredicate] =
+    parsed.routines.filter(routine => routine.isBooleanFunction);
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(
+    caller?.conditionals.map(conditional => conditional.target),
+    [
+      gamePredicate,
+      gamePredicate,
+      sideCellsPredicate,
+      cornerCellsPredicate
+    ]
+  );
+});
+
 test('does not split conditional conditions at commas inside string literals', () => {
   const parsed = parseTypeDeclarations([
     'Uma string é uma estrutura.',
