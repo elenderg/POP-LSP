@@ -162,8 +162,8 @@ class DeclarationDependencyGraph {
                 }
                 const message = diagnostic.message;
                 const quotedName = /"([^"]+)"/u.exec(message)?.[1];
-                if (/type|tipo/u.test(message) ||
-                    message.startsWith('No type matches field alias')) {
+                if (/tipo/iu.test(message) ||
+                    message.startsWith('Nenhum tipo corresponde ao apelido de campo')) {
                     addAmbiguousDependent(directory, 'type', owner);
                     if (quotedName) {
                         const words = (0, typeParser_1.normalizeTypeName)(quotedName)
@@ -174,7 +174,7 @@ class DeclarationDependencyGraph {
                         }
                     }
                 }
-                if (/routine|function|rotina|função/u.test(message)) {
+                if (/rotina|funç(?:ão|ões)/iu.test(message)) {
                     addAmbiguousDependent(directory, 'routine', owner);
                     if (quotedName) {
                         addPotentialName(owner, 'routine', (0, typeParser_1.normalizeTypeName)(quotedName));
@@ -504,18 +504,18 @@ class WorkspaceAnalysisIndex {
                 const normalizedName = quotedName
                     ? normalizeUnresolvedName(quotedName)
                     : undefined;
-                if (diagnostic.message.startsWith('No compatible routine found') ||
-                    diagnostic.message.startsWith('No routine found for address reference') ||
-                    diagnostic.message.startsWith('No boolean function found for condition')) {
+                if (diagnostic.message.startsWith('Nenhuma rotina compatível encontrada') ||
+                    diagnostic.message.startsWith('Nenhuma rotina encontrada para a referência de endereço') ||
+                    diagnostic.message.startsWith('Nenhuma função booleana encontrada para a condição')) {
                     addUnresolvedDependent(directory, 'routine', uri);
                 }
-                else if (diagnostic.message.startsWith('Unknown structure field access')) {
+                else if (diagnostic.message.startsWith('Acesso a campo de estrutura desconhecido')) {
                     if (normalizedName) {
                         addPotentialDependent(directory, 'field', normalizedName, undefined, uri);
                     }
                     addUnresolvedDependent(directory, 'field', uri);
                 }
-                else if (diagnostic.message.startsWith('Unknown variable or field')) {
+                else if (diagnostic.message.startsWith('Variável ou campo desconhecido')) {
                     if (normalizedName) {
                         addPotentialDependent(directory, 'variable', normalizedName, undefined, uri);
                         addPotentialDependent(directory, 'field', normalizedName, undefined, uri);
@@ -523,7 +523,7 @@ class WorkspaceAnalysisIndex {
                     addUnresolvedDependent(directory, 'variable', uri);
                     addUnresolvedDependent(directory, 'field', uri);
                 }
-                else if (diagnostic.message.startsWith('Unknown variable or type')) {
+                else if (diagnostic.message.startsWith('Variável ou tipo desconhecido')) {
                     if (normalizedName) {
                         addPotentialDependent(directory, 'variable', normalizedName, undefined, uri);
                         addPotentialDependent(directory, 'type', normalizedName, undefined, uri);
@@ -533,7 +533,7 @@ class WorkspaceAnalysisIndex {
                         addUnresolvedDependent(directory, 'type', uri);
                     }
                 }
-                else if (diagnostic.message.startsWith('Unknown function pointer')) {
+                else if (diagnostic.message.startsWith('Ponteiro de função desconhecido')) {
                     if (normalizedName) {
                         addPotentialDependent(directory, 'variable', normalizedName, undefined, uri);
                         addPotentialDependent(directory, 'field', normalizedName, undefined, uri);
@@ -543,9 +543,9 @@ class WorkspaceAnalysisIndex {
                         addUnresolvedDependent(directory, 'field', uri);
                     }
                 }
-                else if (diagnostic.message.startsWith('Unknown "Processe" output type') ||
-                    diagnostic.message.startsWith('Unknown "Processe" return type')) {
-                    const typeName = /^Unknown "Processe" (?:output|return) type "(.+)"\.$/u
+                else if (diagnostic.message.startsWith('Tipo de saída de "Processe" desconhecido') ||
+                    diagnostic.message.startsWith('Tipo de retorno de "Processe" desconhecido')) {
+                    const typeName = /^Tipo de (?:saída|retorno) de "Processe" desconhecido: "(.+)"\.$/u
                         .exec(diagnostic.message)?.[1];
                     if (typeName) {
                         addPotentialDependent(directory, 'type', (0, typeParser_1.normalizeTypeName)(typeName), undefined, uri);
@@ -554,10 +554,10 @@ class WorkspaceAnalysisIndex {
                         addUnresolvedDependent(directory, 'type', uri);
                     }
                 }
-                else if (diagnostic.message.startsWith('No type matches field alias')) {
+                else if (diagnostic.message.startsWith('Nenhum tipo corresponde ao apelido de campo')) {
                     addUnresolvedDependent(directory, 'type', uri);
                 }
-                else if (diagnostic.message.startsWith('Unknown variable')) {
+                else if (diagnostic.message.startsWith('Variável desconhecida')) {
                     if (normalizedName) {
                         addPotentialDependent(directory, 'variable', normalizedName, undefined, uri);
                     }

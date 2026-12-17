@@ -33,7 +33,7 @@ suite('Português Puro definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(
       docUri,
       diagnostics => diagnostics.some(diagnostic =>
-        diagnostic.message === `Unknown base type "${missingType}".`
+        diagnostic.message === `Tipo base desconhecido "${missingType}".`
       )
     );
     await setTestContent([
@@ -67,7 +67,7 @@ suite('Português Puro definitions', () => {
       docUri,
       diagnostics => diagnostics.some(diagnostic =>
         diagnostic.message ===
-        'Unknown base type "tipoCompletionAusente".'
+        'Tipo base desconhecido "tipoCompletionAusente".'
       )
     );
     await setTestContent(source);
@@ -140,7 +140,7 @@ suite('Português Puro definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(
       docUri,
       diagnostics => diagnostics.some(diagnostic =>
-        diagnostic.message === 'Routine "marcador de sincronização" has no statements.'
+        diagnostic.message === 'A rotina "marcador de sincronização" não possui instruções.'
       )
     );
 
@@ -160,7 +160,7 @@ suite('Português Puro definitions', () => {
       const diagnostics = vscode.languages.getDiagnostics(docUri);
       assert.deepEqual(
         diagnostics.filter(diagnostic =>
-          /Unknown (base type|global variable type|variable)|No compatible routine found/u
+          /Unknown (base type|global variable type|variable)|Nenhuma rotina compatível encontrada/u
             .test(diagnostic.message)
         ),
         []
@@ -320,9 +320,9 @@ suite('Português Puro definitions', () => {
       const invalidCallMessages = (diagnostics: readonly vscode.Diagnostic[]) =>
         diagnostics
           .map(diagnostic => diagnostic.message)
-          .filter(message => message.startsWith('No compatible routine found for '));
+          .filter(message => message.startsWith('Nenhuma rotina compatível encontrada para '));
       assert.deepEqual(invalidCallMessages(unindentedDiagnostics), [
-        'No compatible routine found for "Foo".'
+        'Nenhuma rotina compatível encontrada para "Foo".'
       ]);
       assert.deepEqual(
         invalidCallMessages(indentedDiagnostics),
@@ -692,7 +692,7 @@ suite('Português Puro definitions', () => {
     const diagnosticsUpdated = waitForDiagnosticsUpdate(
       docUri,
       diagnostics => diagnostics.some(diagnostic =>
-        diagnostic.message === 'Unknown base type "tipo inexistente".'
+        diagnostic.message === 'Tipo base desconhecido "tipo inexistente".'
       )
     );
     await setTestContent([
@@ -1371,10 +1371,10 @@ suite('Português Puro definitions', () => {
       diagnostic.message.includes('cannot own a computed field')
     ));
     assert.ok(diagnostics.some(diagnostic =>
-      diagnostic.message.includes('Unknown computed field structure type "polígono"')
+      diagnostic.message.includes('Tipo de estrutura de campo calculado desconhecido "polígono"')
     ));
     assert.ok(diagnostics.some(diagnostic =>
-      diagnostic.message.includes('Unknown structure field access')
+      diagnostic.message.includes('Acesso a campo de estrutura desconhecido')
     ));
   });
 
@@ -1576,7 +1576,7 @@ suite('Português Puro definitions', () => {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.length, 1);
     assert.equal(diagnostics[0].severity, vscode.DiagnosticSeverity.Error);
-    assert.equal(diagnostics[0].message, 'Only contiguous arrays of byte are supported.');
+    assert.equal(diagnostics[0].message, 'Apenas vetores contíguos de byte são suportados.');
     assert.deepEqual(diagnostics[0].range, new vscode.Range(
       new vscode.Position(2, 4),
       new vscode.Position(2, 12)
@@ -1652,9 +1652,9 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.length, 3);
-    assert.ok(diagnostics.some(diagnostic => diagnostic.message.includes('Duplicate field name')));
+    assert.ok(diagnostics.some(diagnostic => diagnostic.message.includes('Nome de campo duplicado')));
     assert.equal(
-      diagnostics.filter(diagnostic => diagnostic.message.includes('No type matches field alias')).length,
+      diagnostics.filter(diagnostic => diagnostic.message.includes('Nenhum tipo corresponde ao apelido de campo')).length,
       2
     );
   });
@@ -1767,7 +1767,7 @@ suite('Português Puro definitions', () => {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.length, 1);
     assert.equal(diagnostics[0].severity, vscode.DiagnosticSeverity.Error);
-    assert.equal(diagnostics[0].message, 'Unknown base type "digito binario".');
+    assert.equal(diagnostics[0].message, 'Tipo base desconhecido "digito binario".');
     const misspelledStart = document.getText().lastIndexOf('digito binario');
     assert.deepEqual(diagnostics[0].range, new vscode.Range(
       document.positionAt(misspelledStart),
@@ -1819,7 +1819,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.length, 1);
-    assert.equal(diagnostics[0].message, 'Unknown global variable type "cor inexistente".');
+    assert.equal(diagnostics[0].message, 'Tipo de variável global desconhecido "cor inexistente".');
   });
 
   test('Recognizes initialized global variables with supported literal forms', async () => {
@@ -1883,7 +1883,7 @@ suite('Português Puro definitions', () => {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.length, 3);
     assert.ok(diagnostics.every(diagnostic =>
-      diagnostic.message === 'Invalid global variable initializer.'
+      diagnostic.message === 'Inicializador de variável global inválido.'
     ));
   });
 
@@ -2027,7 +2027,7 @@ suite('Português Puro definitions', () => {
     assert.ok(expectedOffsets.length >= 3);
     assert.equal(diagnostics.length, expectedOffsets.length);
     assert.ok(diagnostics.every(diagnostic =>
-      diagnostic.message === 'Non-printable characters are not allowed in comments.'
+      diagnostic.message === 'Caracteres não imprimíveis não são permitidos em comentários.'
     ));
 
     assert.ok(diagnostics.every(diagnostic =>
@@ -2153,7 +2153,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message.includes('Unknown routine parameter type')
+      diagnostic.message.includes('Tipo de parâmetro de rotina desconhecido')
     ).length, 2);
   });
 
@@ -2214,10 +2214,10 @@ suite('Português Puro definitions', () => {
     );
     assert.equal(errors.length, 2);
     assert.ok(errors.some(diagnostic =>
-      diagnostic.message === 'The character ":" cannot appear in an identifier.'
+      diagnostic.message === 'O caractere ":" não pode aparecer em um identificador.'
     ));
     assert.ok(errors.some(diagnostic =>
-      diagnostic.message === 'The character ";" cannot appear in an identifier.'
+      diagnostic.message === 'O caractere ";" não pode aparecer em um identificador.'
     ));
   });
 
@@ -2382,7 +2382,7 @@ suite('Português Puro definitions', () => {
     assert.equal(equivalentHeaderDiagnostics[0].severity, vscode.DiagnosticSeverity.Error);
 
     const colonTerminatorHints = diagnostics.filter(diagnostic =>
-      diagnostic.message.includes('Consecutive primary routine headers')
+      diagnostic.message.includes('Cabeçalhos principais de rotina consecutivos')
     );
     assert.equal(colonTerminatorHints.length, 1);
     assert.equal(colonTerminatorHints[0].severity, vscode.DiagnosticSeverity.Hint);
@@ -2468,7 +2468,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     const consecutiveHeaderHints = diagnostics.filter(diagnostic =>
-      diagnostic.message.includes('Consecutive primary routine headers')
+      diagnostic.message.includes('Cabeçalhos principais de rotina consecutivos')
     );
     assert.equal(consecutiveHeaderHints.length, 1);
     assert.equal(consecutiveHeaderHints[0].severity, vscode.DiagnosticSeverity.Hint);
@@ -2493,7 +2493,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     const decodeErrors = diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Expected a hexadecimal literal after "Decodifique".'
+      diagnostic.message === 'Esperado um literal hexadecimal após "Decodifique".'
     );
     assert.equal(decodeErrors.length, 4);
     assert.ok(decodeErrors.every(diagnostic =>
@@ -2529,17 +2529,17 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Empilhe" only accepts variables of type "byte", "word", or "número".'
+      diagnostic.message === '"Empilhe" aceita apenas variáveis do tipo "byte", "word" ou "número".'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message.startsWith('Unknown variable "') &&
-      diagnostic.message.endsWith('" after "Empilhe".')
+      diagnostic.message.startsWith('Variável desconhecida "') &&
+      diagnostic.message.endsWith('" após "Empilhe".')
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Expected a numeric literal or a definite-article variable after "Empilhe".'
+      diagnostic.message === 'Esperado um literal numérico ou uma variável precedida de artigo definido após "Empilhe".'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Empilhe" is a reserved statement keyword and cannot be used in a routine name.'
+      diagnostic.message === '"Empilhe" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.'
     ).length, 1);
   });
 
@@ -2584,7 +2584,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'No compatible routine found for "Destrua o contador".'
+      diagnostic.message === 'Nenhuma rotina compatível encontrada para "Destrua o contador".'
     ).length, 1);
     assert.equal(diagnostics.length, 1);
 
@@ -2762,10 +2762,10 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Aloque memória para" only accepts variables and types based on "ponteiro", "lista", or "listas".'
+      diagnostic.message === '"Aloque memória para" aceita apenas variáveis e tipos baseados em "ponteiro", "lista" ou "listas".'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Unknown variable or type "variável desconhecida" after "Aloque memória para".'
+      diagnostic.message === 'Variável ou tipo desconhecido "variável desconhecida" após "Aloque memória para".'
     ).length, 1);
   });
 
@@ -2850,16 +2850,16 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Direcione" only accepts types based on "ponteiro".'
+      diagnostic.message === '"Direcione" aceita apenas tipos baseados em "ponteiro".'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Routine "faça alguma coisa" must be declared with "compativelmente" to provide its address.'
+      diagnostic.message === 'A rotina "faça alguma coisa" deve ser declarada com "compativelmente" para fornecer seu endereço.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message.includes('No compatible routine found')
+      diagnostic.message.includes('Nenhuma rotina compatível encontrada')
     ).length, 0);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Redirecione" is a reserved statement keyword and cannot be used in a routine name.'
+      diagnostic.message === '"Redirecione" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.'
     ).length, 1);
   });
 
@@ -2984,7 +2984,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Processe" is a reserved statement keyword and cannot be used in a routine name.'
+      diagnostic.message === '"Processe" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.'
     ).length, 1);
   });
 
@@ -3005,7 +3005,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     const returnValueErrors = diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Retorne" does not accept a value or variable.'
+      diagnostic.message === '"Retorne" não aceita valor nem variável.'
     );
     assert.equal(returnValueErrors.length, 3);
     assert.ok(returnValueErrors.every(diagnostic =>
@@ -3013,7 +3013,7 @@ suite('Português Puro definitions', () => {
     ));
 
     const reservedNameErrors = diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Retorne" is a reserved statement keyword and cannot be used in a routine name.'
+      diagnostic.message === '"Retorne" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.'
     );
     assert.equal(reservedNameErrors.length, 1);
     assert.equal(reservedNameErrors[0].severity, vscode.DiagnosticSeverity.Error);
@@ -3035,10 +3035,10 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Diga" requires the boolean literal "sim" or "não".'
+      diagnostic.message === '"Diga" exige o literal booleano "sim" ou "não".'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Boolean functions should contain a valid "Diga sim" or "Diga não" statement.'
+      diagnostic.message === 'Funções booleanas devem conter uma instrução "Diga sim" ou "Diga não" válida.'
     ).length, 3);
     assert.equal(diagnostics.filter(diagnostic =>
       diagnostic.message.includes('has no statements')
@@ -3078,8 +3078,8 @@ suite('Português Puro definitions', () => {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.deepEqual(
       diagnostics.filter(diagnostic =>
-        diagnostic.message === 'Routine name is required.' ||
-        diagnostic.message.startsWith('Unknown routine parameter type ')
+        diagnostic.message === 'O nome da rotina é obrigatório.' ||
+        diagnostic.message.startsWith('Tipo de parâmetro de rotina desconhecido ')
       ),
       []
     );
@@ -3101,7 +3101,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Boolean functions should contain a valid "Diga sim" or "Diga não" statement.'
+      diagnostic.message === 'Funções booleanas devem conter uma instrução "Diga sim" ou "Diga não" válida.'
     ).length, 2);
   });
 
@@ -3118,10 +3118,10 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Diga" can only be used in a boolean function.'
+      diagnostic.message === '"Diga" só pode ser usado em uma função booleana.'
     ).length, 2);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Diga" is a reserved statement keyword and cannot be used in a routine name.'
+      diagnostic.message === '"Diga" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.'
     ).length, 1);
   });
 
@@ -3153,7 +3153,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     const preserveErrors = diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Preserve" must be followed by a definite article and the name of a variable.'
+      diagnostic.message === '"Preserve" deve ser seguido de um artigo definido e do nome de uma variável.'
     );
     assert.equal(preserveErrors.length, 2);
     assert.ok(preserveErrors.every(diagnostic =>
@@ -3188,7 +3188,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Preserve" is a reserved statement keyword and cannot be used in a routine name.'
+      diagnostic.message === '"Preserve" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.'
     ).length, 1);
   });
 
@@ -3593,7 +3593,7 @@ suite('Português Puro definitions', () => {
       '  Retorne.'
     ]);
     assert.equal(missingRoutineDiagnostics.filter(diagnostic =>
-      diagnostic.message.includes('No compatible routine found')
+      diagnostic.message.includes('Nenhuma rotina compatível encontrada')
     ).length, 1);
 
     const missingVariableDiagnostics = await updateContent([
@@ -3605,10 +3605,10 @@ suite('Português Puro definitions', () => {
       '  Retorne.'
     ]);
     assert.equal(missingVariableDiagnostics.filter(diagnostic =>
-      diagnostic.message.includes('Unknown variable "string"')
+      diagnostic.message.includes('Variável desconhecida "string"')
     ).length, 1);
     assert.equal(missingVariableDiagnostics.filter(diagnostic =>
-      diagnostic.message.includes('No compatible routine found')
+      diagnostic.message.includes('Nenhuma rotina compatível encontrada')
     ).length, 0);
 
     const globalVariableDiagnostics = await updateContent([
@@ -3641,7 +3641,7 @@ suite('Português Puro definitions', () => {
       '  Retorne.'
     ]);
     const wrongArityError = wrongArityDiagnostics.find(diagnostic =>
-      diagnostic.message.includes('No compatible routine found for "Baz uma string"')
+      diagnostic.message.includes('Nenhuma rotina compatível encontrada para "Baz uma string"')
     );
     assert.ok(wrongArityError);
   });
@@ -3679,7 +3679,7 @@ suite('Português Puro definitions', () => {
     ]);
     assert.equal(
       singularParameterDiagnostics.filter(diagnostic =>
-        diagnostic.message === 'No compatible routine found for "Pinte 5 quadrados".'
+        diagnostic.message === 'Nenhuma rotina compatível encontrada para "Pinte 5 quadrados".'
       ).length,
       1
     );
@@ -3806,7 +3806,7 @@ suite('Português Puro definitions', () => {
     assert.equal(
       invalidDiagnostics.filter(diagnostic =>
         diagnostic.message ===
-          `No compatible routine found for "${invalidCall.trim().replace(/\.$/u, '')}".`
+          `Nenhuma rotina compatível encontrada para "${invalidCall.trim().replace(/\.$/u, '')}".`
       ).length,
       1
     );
@@ -3848,7 +3848,7 @@ suite('Português Puro definitions', () => {
     assert.equal(
       articleDiagnostics.filter(diagnostic =>
         diagnostic.message ===
-          `No compatible routine found for "${articleCall.trim().replace(/\.$/u, '')}".`
+          `Nenhuma rotina compatível encontrada para "${articleCall.trim().replace(/\.$/u, '')}".`
       ).length,
       1
     );
@@ -4039,13 +4039,13 @@ suite('Português Puro definitions', () => {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(
       diagnostics.filter(diagnostic =>
-        diagnostic.message === 'No compatible routine found for "Receba 256".'
+        diagnostic.message === 'Nenhuma rotina compatível encontrada para "Receba 256".'
       ).length,
       1
     );
     assert.equal(
       diagnostics.filter(diagnostic =>
-        diagnostic.message === 'No compatible routine found for "Use 2147483648".'
+        diagnostic.message === 'Nenhuma rotina compatível encontrada para "Use 2147483648".'
       ).length,
       1
     );
@@ -4206,16 +4206,16 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Itere" is a reserved statement keyword and cannot be used in a routine name.'
+      diagnostic.message === '"Itere" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Itere" does not accept an argument.'
+      diagnostic.message === '"Itere" não aceita argumento.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Pare" does not accept an argument.'
+      diagnostic.message === '"Pare" não aceita argumento.'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === '"Reitere" does not accept an argument.'
+      diagnostic.message === '"Reitere" não aceita argumento.'
     ).length, 1);
   });
 
@@ -4430,7 +4430,7 @@ suite('Português Puro definitions', () => {
     assert.equal(diagnostics.length, 1);
     assert.equal(
       diagnostics[0].message,
-      'Integer literal "2147483648" is outside the supported signed 32-bit range.'
+      'O literal inteiro "2147483648" está fora do intervalo suportado de inteiros de 32 bits com sinal.'
     );
     const document = await vscode.workspace.openTextDocument(docUri);
     assert.equal(
@@ -4529,7 +4529,7 @@ suite('Português Puro definitions', () => {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.deepEqual(
       diagnostics.filter(diagnostic =>
-        diagnostic.message.startsWith('Unknown routine parameter type ')
+        diagnostic.message.startsWith('Tipo de parâmetro de rotina desconhecido ')
       ),
       []
     );
@@ -4572,7 +4572,7 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'No boolean function found for condition "o subtexto estiver em branco".'
+      diagnostic.message === 'Nenhuma função booleana encontrada para a condição "o subtexto estiver em branco".'
     ).length, 0, diagnostics.map(diagnostic => diagnostic.message).join('\n'));
 
     const document = await vscode.workspace.openTextDocument(docUri);
@@ -4705,7 +4705,7 @@ suite('Português Puro definitions', () => {
     assert.equal(diagnostics.length, 1);
     assert.equal(
       diagnostics[0].message,
-      '"não" cannot be part of a boolean function header.'
+      '"não" não pode fazer parte do cabeçalho de uma função booleana.'
     );
 
     const document = await vscode.workspace.openTextDocument(docUri);
@@ -5001,10 +5001,10 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.ok(diagnostics.some(diagnostic =>
-      diagnostic.message === 'Local variable "bipe" is already declared in this routine.'
+      diagnostic.message === 'A variável local "bipe" já foi declarada nesta rotina.'
     ));
     assert.ok(diagnostics.every(diagnostic =>
-      !diagnostic.message.startsWith('Unknown routine parameter type ')
+      !diagnostic.message.startsWith('Tipo de parâmetro de rotina desconhecido ')
     ));
   });
 
@@ -5257,24 +5257,24 @@ suite('Português Puro definitions', () => {
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(
       diagnostics.filter(diagnostic =>
-        diagnostic.message.startsWith('Ambiguous structure field access')
+        diagnostic.message.startsWith('Acesso ambíguo a campo de estrutura')
       ).length,
       1
     );
     assert.ok(
       diagnostics.some(diagnostic =>
-        diagnostic.message === 'Ambiguous structure field access "nome".'
+        diagnostic.message === 'Acesso ambíguo a campo de estrutura "nome".'
       )
     );
     assert.equal(
       diagnostics.find(diagnostic =>
-        diagnostic.message === 'Ambiguous structure field access "nome".'
+        diagnostic.message === 'Acesso ambíguo a campo de estrutura "nome".'
       )?.severity,
       vscode.DiagnosticSeverity.Hint
     );
     assert.ok(
       diagnostics.every(diagnostic =>
-        !diagnostic.message.startsWith('Unknown structure field access')
+        !diagnostic.message.startsWith('Acesso a campo de estrutura desconhecido')
       )
     );
 
@@ -5378,13 +5378,13 @@ suite('Português Puro definitions', () => {
 
     const diagnostics = vscode.languages.getDiagnostics(docUri);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'No boolean function found for condition "inexistente".'
+      diagnostic.message === 'Nenhuma função booleana encontrada para a condição "inexistente".'
     ).length, 1);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'No boolean function found for condition "também inexistente".'
+      diagnostic.message === 'Nenhuma função booleana encontrada para a condição "também inexistente".'
     ).length, 0);
     assert.equal(diagnostics.filter(diagnostic =>
-      diagnostic.message === 'Conditional blocks cannot be nested.'
+      diagnostic.message === 'Blocos condicionais não podem ser aninhados.'
     ).length, 1);
   });
 });
