@@ -1376,13 +1376,13 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
                 continue;
             }
             diagnostics.push({
-                message: `Routine "${routine.name.name}" has no statements.`,
+                message: `A rotina "${routine.name.name}" não possui instruções.`,
                 range: { start: routine.bodyRange.start, end: routine.bodyRange.start },
                 severity: 'hint'
             });
             if (routine.isBooleanFunction) {
                 diagnostics.push({
-                    message: 'Boolean functions should contain a valid "Diga sim" or "Diga não" statement.',
+                    message: 'Funções booleanas devem conter uma instrução "Diga sim" ou "Diga não" válida.',
                     range: routine.name.range
                 });
             }
@@ -1663,7 +1663,7 @@ function validateIdentifierPunctuation(source, identifiers, diagnostics) {
                 continue;
             }
             diagnostics.push({
-                message: `The character "${character}" cannot appear in an identifier.`,
+                message: `O caractere "${character}" não pode aparecer em um identificador.`,
                 range: { start: index, end: index + 1 }
             });
         }
@@ -2198,7 +2198,7 @@ function resolveRoutineCallsCore(source, routines, globalVariables, symbols, dia
         let hasDecodeInstruction = false;
         if (!body.trim()) {
             diagnostics.push({
-                message: `Routine "${routine.name.name}" has no statements.`,
+                message: `A rotina "${routine.name.name}" não possui instruções.`,
                 range: { start: routine.bodyRange.start, end: routine.bodyRange.start },
                 severity: 'hint'
             });
@@ -2231,7 +2231,7 @@ function resolveRoutineCallsCore(source, routines, globalVariables, symbols, dia
             !hasValidBooleanReturn &&
             !hasDecodeInstruction) {
             diagnostics.push({
-                message: 'Boolean functions should contain a valid "Diga sim" or "Diga não" statement.',
+                message: 'Funções booleanas devem conter uma instrução "Diga sim" ou "Diga não" válida.',
                 range: routine.name.range
             });
         }
@@ -2274,7 +2274,7 @@ function resolveRoutineStatementWorkItem(source, routine, workItem, routineCandi
             !nextState.hasValidBooleanReturn &&
             !nextState.hasDecodeInstruction) {
             diagnostics.push({
-                message: 'Boolean functions should contain a valid "Diga sim" or "Diga não" statement.',
+                message: 'Funções booleanas devem conter uma instrução "Diga sim" ou "Diga não" válida.',
                 range: routine.name.range
             });
         }
@@ -2300,7 +2300,7 @@ function processRoutineStatementWorkItem(source, statementRange, periodIndex, ro
         routine.statements.push(...conditional.block.statements);
         if (conditional.nestedRange) {
             diagnostics.push({
-                message: 'Conditional blocks cannot be nested.',
+                message: 'Blocos condicionais não podem ser aninhados.',
                 range: conditional.nestedRange
             });
         }
@@ -2413,7 +2413,7 @@ function validateRoutineVariableNames(routines, diagnostics) {
             }
             if (previousDeclaration) {
                 diagnostics.push({
-                    message: `Local variable "${name.name}" is already declared in this routine.`,
+                    message: `A variável local "${name.name}" já foi declarada nesta rotina.`,
                     range: name.range
                 });
             }
@@ -2601,7 +2601,7 @@ function processRoutineStatementCore(source, statement, caller, routines, global
     else {
         for (let index = statementDiagnosticStart; index < diagnostics.length; index++) {
             const diagnostic = diagnostics[index];
-            if (diagnostic.message.startsWith('Ambiguous structure field access') &&
+            if (diagnostic.message.startsWith('Acesso ambíguo a campo de estrutura') &&
                 diagnostic.range.start >= statement.start &&
                 diagnostic.range.end <= statement.end) {
                 return false;
@@ -2677,12 +2677,12 @@ function parseConditionalBlockCore(source, statement, blockEnd, routines, caller
         diagnostics.push(condition.diagnostic);
     }
     else if (!condition) {
-        const hasAmbiguousFieldAccess = diagnostics.some(diagnostic => diagnostic.message.startsWith('Ambiguous structure field access') &&
+        const hasAmbiguousFieldAccess = diagnostics.some(diagnostic => diagnostic.message.startsWith('Acesso ambíguo a campo de estrutura') &&
             diagnostic.range.start >= conditionRange.start &&
             diagnostic.range.end <= conditionRange.end);
         if (!hasAmbiguousFieldAccess) {
             diagnostics.push({
-                message: `No boolean function found for condition "${source.slice(conditionRange.start, conditionRange.end)}".`,
+                message: `Nenhuma função booleana encontrada para a condição "${source.slice(conditionRange.start, conditionRange.end)}".`,
                 range: conditionRange
             });
         }
@@ -2975,7 +2975,7 @@ function resolveBooleanConditionCore(source, condition, routines, caller, global
     if (outOfRangeInteger) {
         return {
             diagnostic: {
-                message: `Integer literal "${source.slice(outOfRangeInteger.start, outOfRangeInteger.end)}" is outside the supported signed 32-bit range.`,
+                message: `O literal inteiro "${source.slice(outOfRangeInteger.start, outOfRangeInteger.end)}" está fora do intervalo suportado de inteiros de 32 bits com sinal.`,
                 range: outOfRangeInteger
             }
         };
@@ -3190,7 +3190,7 @@ function parseRoutineExpressionCore(source, range, diagnostics) {
         const operand = parseSignedExpressionOperand(source, operandRange);
         if (!operand) {
             diagnostics.push({
-                message: `Expected an operand before "${operator.operator}".`,
+                message: `Esperado um operando antes de "${operator.operator}".`,
                 range: operator.range
             });
             return undefined;
@@ -3202,7 +3202,7 @@ function parseRoutineExpressionCore(source, range, diagnostics) {
     const finalOperand = parseSignedExpressionOperand(source, finalOperandRange);
     if (!finalOperand) {
         diagnostics.push({
-            message: `Expected an operand after "${operators[operators.length - 1].operator}".`,
+            message: `Esperado um operando depois de "${operators[operators.length - 1].operator}".`,
             range: operators[operators.length - 1].range
         });
         return undefined;
@@ -3288,7 +3288,7 @@ function validatePreserveStatement(source, statement, routine, globalVariables, 
         : undefined);
     if (!variable) {
         diagnostics.push({
-            message: '"Preserve" must be followed by a definite article and the name of a variable.',
+            message: '"Preserve" deve ser seguido de um artigo definido e do nome de uma variável.',
             range: argumentRange.start < argumentRange.end ? argumentRange : keyword
         });
         return true;
@@ -3313,7 +3313,7 @@ function validateDigaStatement(source, statement, isBooleanFunction, diagnostics
     const valueRange = trimRange(source, keyword.end, statement.end);
     if (!isBooleanFunction) {
         diagnostics.push({
-            message: '"Diga" can only be used in a boolean function.',
+            message: '"Diga" só pode ser usado em uma função booleana.',
             range: keyword
         });
         return false;
@@ -3323,7 +3323,7 @@ function validateDigaStatement(source, statement, isBooleanFunction, diagnostics
         return true;
     }
     diagnostics.push({
-        message: '"Diga" requires the boolean literal "sim" or "não".',
+        message: '"Diga" exige o literal booleano "sim" ou "não".',
         range: valueRange.start < valueRange.end ? valueRange : keyword
     });
     return false;
@@ -3336,7 +3336,7 @@ function validateReturnStatement(source, statement, diagnostics) {
     const valueRange = trimRange(source, keyword.end, statement.end);
     if (valueRange.start < valueRange.end) {
         diagnostics.push({
-            message: '"Retorne" does not accept a value or variable.',
+            message: '"Retorne" não aceita valor nem variável.',
             range: valueRange
         });
     }
@@ -3359,7 +3359,7 @@ function parseLoopInstruction(source, statement, diagnostics) {
     const valueRange = trimRange(source, keyword.end, statement.end);
     if (valueRange.start < valueRange.end) {
         diagnostics.push({
-            message: `"${keyword.value}" does not accept an argument.`,
+            message: `"${keyword.value}" não aceita argumento.`,
             range: valueRange
         });
     }
@@ -3387,7 +3387,7 @@ function parseDecodeStatement(source, statement, diagnostics) {
         };
     }
     diagnostics.push({
-        message: 'Expected a hexadecimal literal after "Decodifique".',
+        message: 'Esperado um literal hexadecimal após "Decodifique".',
         range: valueRange.start < valueRange.end
             ? valueRange
             : { start: keyword.start, end: keyword.end }
@@ -3424,7 +3424,7 @@ function parsePushStatement(source, statement, caller, routines, globalVariables
         const variableType = resolveRoutineArgumentType(source, valueRange, caller, globalVariables, symbols, [], routines, [], variableAccesses);
         if (!variableType) {
             diagnostics.push({
-                message: `Unknown variable "${source.slice(variableNameRange.start, variableNameRange.end)}" after "Empilhe".`,
+                message: `Variável desconhecida "${source.slice(variableNameRange.start, variableNameRange.end)}" após "Empilhe".`,
                 range: variableNameRange.start < variableNameRange.end
                     ? variableNameRange
                     : { start: keyword.start, end: keyword.end }
@@ -3444,7 +3444,7 @@ function parsePushStatement(source, statement, caller, routines, globalVariables
             };
         }
         diagnostics.push({
-            message: '"Empilhe" only accepts variables of type "byte", "word", or "número".',
+            message: '"Empilhe" aceita apenas variáveis do tipo "byte", "word" ou "número".',
             range: valueRange
         });
         return {
@@ -3455,7 +3455,7 @@ function parsePushStatement(source, statement, caller, routines, globalVariables
         };
     }
     diagnostics.push({
-        message: 'Expected a numeric literal or a definite-article variable after "Empilhe".',
+        message: 'Esperado um literal numérico ou uma variável precedida de artigo definido após "Empilhe".',
         range: valueRange.start < valueRange.end
             ? valueRange
             : { start: keyword.start, end: keyword.end }
@@ -3481,7 +3481,7 @@ function validateMemoryAllocationStatement(source, statement, routine, globalVar
         !article ||
         ![...indefiniteArticles, ...definiteArticles].includes(article.value.toLocaleLowerCase('pt-BR'))) {
         diagnostics.push({
-            message: '"Aloque memória para" requires an article and a list variable or type.',
+            message: '"Aloque memória para" exige um artigo e uma variável ou um tipo de lista.',
             range: instructionTail.start < instructionTail.end
                 ? instructionTail
                 : { start: keyword.start, end: keyword.end }
@@ -3532,7 +3532,7 @@ function validateMemoryAllocationStatement(source, statement, routine, globalVar
     }
     if (!type) {
         diagnostics.push({
-            message: `Unknown variable or type "${source.slice(targetRange.start, targetRange.end)}" after "Aloque memória para".`,
+            message: `Variável ou tipo desconhecido "${source.slice(targetRange.start, targetRange.end)}" após "Aloque memória para".`,
             range: targetRange.start < targetRange.end
                 ? targetRange
                 : { start: keyword.start, end: keyword.end }
@@ -3542,7 +3542,7 @@ function validateMemoryAllocationStatement(source, statement, routine, globalVar
     if (symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined &&
         !isListType(type.name, symbols)) {
         diagnostics.push({
-            message: '"Aloque memória para" only accepts variables and types based on "ponteiro", "lista", or "listas".',
+            message: '"Aloque memória para" aceita apenas variáveis e tipos baseados em "ponteiro", "lista" ou "listas".',
             range: targetRange
         });
         return true;
@@ -3604,7 +3604,7 @@ function validateRoutineAddressStatement(source, statement, caller, routines, gl
     if (!typeArticle ||
         !articles.has(typeArticle.value.toLocaleLowerCase('pt-BR'))) {
         diagnostics.push({
-            message: `"${keyword.value}" requires an article and a pointer type before "para a rotina".`,
+            message: `"${keyword.value}" exige um artigo e um tipo ponteiro antes de "para a rotina".`,
             range: { start: keyword.start, end: statement.end }
         });
         return true;
@@ -3642,14 +3642,14 @@ function validateRoutineAddressStatement(source, statement, caller, routines, gl
     }
     if (!type || markerStart === -1) {
         diagnostics.push({
-            message: `"${keyword.value}" requires a known pointer type followed by "para a rotina".`,
+            message: `"${keyword.value}" exige um tipo ponteiro conhecido seguido de "para a rotina".`,
             range: { start: typeArticle.end, end: statement.end }
         });
         return true;
     }
     if (symbols.getBaseTypeDistance(type.name, 'ponteiro') === undefined) {
         diagnostics.push({
-            message: `"${keyword.value}" only accepts types based on "ponteiro".`,
+            message: `"${keyword.value}" aceita apenas tipos baseados em "ponteiro".`,
             range: type.range
         });
     }
@@ -3661,13 +3661,13 @@ function validateRoutineAddressStatement(source, statement, caller, routines, gl
     if (!call?.target) {
         if (routineNameMatches.matches.length === 0) {
             diagnostics.push({
-                message: `No routine found for address reference "${source.slice(routineRange.start, routineRange.end)}".`,
+                message: `Nenhuma rotina encontrada para a referência de endereço "${source.slice(routineRange.start, routineRange.end)}".`,
                 range: routineRange
             });
         }
         else {
             diagnostics.push({
-                message: `No compatible routine found for "${source.slice(routineRange.start, routineRange.end)}".`,
+                message: `Nenhuma rotina compatível encontrada para "${source.slice(routineRange.start, routineRange.end)}".`,
                 range: routineRange
             });
         }
@@ -3675,7 +3675,7 @@ function validateRoutineAddressStatement(source, statement, caller, routines, gl
     }
     if (!call.target.isCompatible) {
         diagnostics.push({
-            message: `Routine "${source.slice(routineRange.start, routineRange.end)}" must be declared with "compativelmente" to provide its address.`,
+            message: `A rotina "${source.slice(routineRange.start, routineRange.end)}" deve ser declarada com "compativelmente" para fornecer seu endereço.`,
             range: routineRange
         });
         return true;
@@ -3730,7 +3730,7 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
             isValidStringLiteral(source.slice(second.start, second.end));
         if (!isExternalTarget) {
             diagnostics.push({
-                message: '"Processe" external calls require a library name and function name as string literals.',
+                message: 'Chamadas externas de "Processe" exigem o nome da biblioteca e o nome da função como literais de texto.',
                 range: targetRange
             });
             return undefined;
@@ -3744,7 +3744,7 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
         const article = readWord(source, targetRange.start, targetRange.end);
         if (!article || !definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))) {
             diagnostics.push({
-                message: '"Processe" internal calls require a definite article and a function identifier.',
+                message: 'Chamadas internas de "Processe" exigem um artigo definido e um identificador de função.',
                 range: targetRange.start < targetRange.end
                     ? targetRange
                     : { start: keyword.start, end: keyword.end }
@@ -3754,7 +3754,7 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
         target = createTypeReference(source, targetRange);
         if (!resolveRoutineArgumentType(source, targetRange, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses)) {
             diagnostics.push({
-                message: `Unknown function pointer "${source.slice(targetRange.start, targetRange.end)}".`,
+                message: `Ponteiro de função desconhecido "${source.slice(targetRange.start, targetRange.end)}".`,
                 range: targetRange
             });
             return undefined;
@@ -3767,7 +3767,7 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
         argumentsList.push(...splitProcessArguments(source, argumentsRange));
         if (argumentsList.length === 0) {
             diagnostics.push({
-                message: '"Processe" requires at least one argument after "com".',
+                message: '"Processe" exige pelo menos um argumento após "com".',
                 range: { start: withMarker.start, end: withMarker.end }
             });
             return undefined;
@@ -3792,7 +3792,7 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
             const expressionType = resolveRoutineExpressionType(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses);
             if (!expressionType) {
                 diagnostics.push({
-                    message: `Unknown variable or field "${source.slice(argument.start, argument.end)}" passed to "Processe".`,
+                    message: `Variável ou campo desconhecido "${source.slice(argument.start, argument.end)}" passado para "Processe".`,
                     range: argument
                 });
                 return undefined;
@@ -3803,7 +3803,7 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
         const article = readWord(source, argument.start, argument.end);
         if (!article || !definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))) {
             diagnostics.push({
-                message: '"Processe" arguments must be literals or variables introduced by a definite article.',
+                message: 'Os argumentos de "Processe" devem ser literais ou variáveis precedidas de artigo definido.',
                 range: argument
             });
             return undefined;
@@ -3811,7 +3811,7 @@ function parseRoutineProcess(source, statement, caller, routines, globalVariable
         const argumentType = resolveRoutineArgumentType(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, false, diagnostics);
         if (!argumentType) {
             diagnostics.push({
-                message: `Unknown variable or field "${source.slice(argument.start, argument.end)}" passed to "Processe".`,
+                message: `Variável ou campo desconhecido "${source.slice(argument.start, argument.end)}" passado para "Processe".`,
                 range: argument
             });
             return undefined;
@@ -3909,7 +3909,7 @@ function parseProcessAddressOutput(source, argument, symbols, diagnostics) {
     const type = findTypeSuffix(source, typeRange, symbols);
     if (!type) {
         diagnostics.push({
-            message: `Unknown "Processe" output type "${source.slice(typeRange.start, typeRange.end)}".`,
+            message: `Tipo de saída de "Processe" desconhecido: "${source.slice(typeRange.start, typeRange.end)}".`,
             range: typeRange
         });
         return undefined;
@@ -3919,7 +3919,7 @@ function parseProcessAddressOutput(source, argument, symbols, diagnostics) {
         : typeRange;
     if (nameRange.start === nameRange.end) {
         diagnostics.push({
-            message: 'A variable name is required after the type in a "Processe" address argument.',
+            message: 'É necessário um nome de variável após o tipo em um argumento de endereço de "Processe".',
             range: markers ?? typeRange
         });
         return undefined;
@@ -3940,7 +3940,7 @@ function parseProcessReturnVariable(source, start, end, caller, globalVariables,
     const article = readWord(source, valueRange.start, valueRange.end);
     if (!article) {
         diagnostics.push({
-            message: '"Processe" return values require a variable or an indefinite article and a return type.',
+            message: 'Valores de retorno de "Processe" exigem uma variável ou um artigo indefinido e um tipo de retorno.',
             range: valueRange
         });
         return undefined;
@@ -3950,7 +3950,7 @@ function parseProcessReturnVariable(source, start, end, caller, globalVariables,
         const type = resolveRoutineArgumentType(source, valueRange, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses);
         if (!type) {
             diagnostics.push({
-                message: `Unknown variable or field "${source.slice(valueRange.start, valueRange.end)}" in "Processe" return clause.`,
+                message: `Variável ou campo desconhecido "${source.slice(valueRange.start, valueRange.end)}" na cláusula de retorno de "Processe".`,
                 range: valueRange
             });
             return undefined;
@@ -3966,7 +3966,7 @@ function parseProcessReturnVariable(source, start, end, caller, globalVariables,
     }
     if (!indefiniteArticles.has(articleWord)) {
         diagnostics.push({
-            message: '"Processe" return values require a variable or an indefinite article and a return type.',
+            message: 'Valores de retorno de "Processe" exigem uma variável ou um artigo indefinido e um tipo de retorno.',
             range: valueRange
         });
         return undefined;
@@ -3992,7 +3992,7 @@ function parseProcessReturnVariable(source, start, end, caller, globalVariables,
     }
     if (!type) {
         diagnostics.push({
-            message: `Unknown "Processe" return type "${source.slice(typeRange.start, typeRange.end)}".`,
+            message: `Tipo de retorno de "Processe" desconhecido: "${source.slice(typeRange.start, typeRange.end)}".`,
             range: typeRange
         });
         return undefined;
@@ -4002,7 +4002,7 @@ function parseProcessReturnVariable(source, start, end, caller, globalVariables,
         : typeRange;
     if (nameRange.start === nameRange.end) {
         diagnostics.push({
-            message: 'A variable name is required after "denominado" in a "Processe" return clause.',
+            message: 'É necessário um nome de variável após "denominado" em uma cláusula de retorno de "Processe".',
             range: marker ?? typeRange
         });
         return undefined;
@@ -4038,12 +4038,12 @@ function resolveFieldAccessRange(source, range, caller, routines, globalVariable
     const computedFieldAccesses = [];
     const resolvedType = resolveRoutineArgumentType(source, range, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, implicitDefiniteArticle);
     if (!resolvedType) {
-        const hasAmbiguousFieldAccess = diagnostics.some(diagnostic => diagnostic.message.startsWith('Ambiguous structure field access') &&
+        const hasAmbiguousFieldAccess = diagnostics.some(diagnostic => diagnostic.message.startsWith('Acesso ambíguo a campo de estrutura') &&
             diagnostic.range.start >= range.start &&
             diagnostic.range.end <= range.end);
         if (hasStructureAccess && !hasAmbiguousFieldAccess) {
             diagnostics.push({
-                message: `Unknown structure field access "${source.slice(range.start, range.end)}".`,
+                message: `Acesso a campo de estrutura desconhecido "${source.slice(range.start, range.end)}".`,
                 range
             });
         }
@@ -5209,7 +5209,7 @@ function diagnoseUnresolvedRoutineCallCore(source, statement, caller, globalVari
             if (argumentType &&
                 isCompatibleType(argumentType, parameters[index].type, symbols)) {
                 diagnostics.push({
-                    message: `Unknown variable "${source.slice(variableNameRange.start, variableNameRange.end)}" passed to routine "${name.name}".`,
+                    message: `Variável desconhecida "${source.slice(variableNameRange.start, variableNameRange.end)}" passada para a rotina "${name.name}".`,
                     range: variableNameRange
                 });
                 return;
@@ -5217,7 +5217,7 @@ function diagnoseUnresolvedRoutineCallCore(source, statement, caller, globalVari
         }
     }
     diagnostics.push({
-        message: `No compatible routine found for "${source.slice(statement.start, statement.end)}".`,
+        message: `Nenhuma rotina compatível encontrada para "${source.slice(statement.start, statement.end)}".`,
         range: statement
     });
 }
@@ -6131,7 +6131,7 @@ function resolveRoutineArgumentTypeForParameter(source, argument, caller, global
     const computedFieldAccessCount = computedFieldAccesses.length;
     const diagnosticCount = diagnostics?.length ?? 0;
     const type = resolveRoutineArgumentTypeWithCache(source, argument, caller, globalVariables, symbols, fieldAccesses, routines, computedFieldAccesses, variableAccesses, implicitDefiniteArticle, diagnostics, cache);
-    const hasAmbiguousFieldDiagnostic = diagnostics?.slice(diagnosticCount).some(diagnostic => diagnostic.message.startsWith('Ambiguous structure field access') &&
+    const hasAmbiguousFieldDiagnostic = diagnostics?.slice(diagnosticCount).some(diagnostic => diagnostic.message.startsWith('Acesso ambíguo a campo de estrutura') &&
         diagnostic.range.start >= argument.start &&
         diagnostic.range.end <= argument.end);
     if (type &&
@@ -6555,7 +6555,7 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
             }
         }
         if (nestedFields.length > 1) {
-            const message = `Ambiguous structure field access "${source.slice(fieldRange.start, fieldRange.end).trim()}".`;
+            const message = `Acesso ambíguo a campo de estrutura "${source.slice(fieldRange.start, fieldRange.end).trim()}".`;
             if (!diagnostics?.some(diagnostic => diagnostic.message === message &&
                 diagnostic.range.start === fieldRange.start &&
                 diagnostic.range.end === fieldRange.end)) {
@@ -7564,7 +7564,7 @@ function validateReservedNames(source, declarations, globalVariables, diagnostic
             }
             const start = identifier.range.start + match.index;
             diagnostics.push({
-                message: `Reserved word "${match[0]}" cannot be used in an identifier.`,
+                message: `A palavra reservada "${match[0]}" não pode ser usada em um identificador.`,
                 range: { start, end: start + match[0].length }
             });
         }
@@ -7760,7 +7760,7 @@ function parseRoutineDeclarations(source, diagnostics) {
             : undefined;
         if (negativeHeaderWord) {
             diagnostics.push({
-                message: '"não" cannot be part of a boolean function header.',
+                message: '"não" não pode fazer parte do cabeçalho de uma função booleana.',
                 range: negativeHeaderWord
             });
         }
@@ -7816,7 +7816,7 @@ function parseRoutineDeclarations(source, diagnostics) {
                 : trimRange(source, routineNameStart, nameEnd);
         if (nameRange.start === nameRange.end) {
             diagnostics.push({
-                message: 'Routine name is required.',
+                message: 'O nome da rotina é obrigatório.',
                 range: { start: match.index, end: headerEnd }
             });
             headerPattern.lastIndex = headerEnd + 1;
@@ -7847,7 +7847,7 @@ function parseRoutineDeclarations(source, diagnostics) {
                 continue;
             }
             diagnostics.push({
-                message: `"${displayName}" is a reserved statement keyword and cannot be used in a routine name.`,
+                message: `"${displayName}" é uma palavra-chave de instrução reservada e não pode ser usada em um nome de rotina.`,
                 range: reservedWord
             });
         }
@@ -7858,7 +7858,7 @@ function parseRoutineDeclarations(source, diagnostics) {
         if (parameterStart !== undefined && parameters.length === 0) {
             const parameterArticleMarker = parameterArticle;
             diagnostics.push({
-                message: 'At least one parameter is required in the routine header.',
+                message: 'É necessário pelo menos um parâmetro no cabeçalho da rotina.',
                 range: parameterArticleMarker
                     ? { start: parameterArticleMarker.start, end: parameterArticleMarker.end }
                     : { start: parameterStart, end: parametersEnd }
@@ -7869,7 +7869,7 @@ function parseRoutineDeclarations(source, diagnostics) {
             : undefined;
         if (returningMarker && !returnParameter) {
             diagnostics.push({
-                message: 'A return type is required after "retornando".',
+                message: 'É necessário um tipo de retorno após "retornando".',
                 range: { start: returningMarker.start, end: headerEnd }
             });
         }
@@ -7919,7 +7919,7 @@ function parseRoutineDeclarations(source, diagnostics) {
         for (const alternate of alternateHeaders) {
             if (hasEquivalentRoutineSignature(source, alternate, header)) {
                 diagnostics.push({
-                    message: 'Alternate routine header is semantically equivalent to the primary header.',
+                    message: 'O cabeçalho alternativo da rotina é semanticamente equivalente ao cabeçalho principal.',
                     range: alternate.name.range
                 });
             }
@@ -7993,14 +7993,14 @@ function parseRoutineDeclarations(source, diagnostics) {
         }
         if (nextHeader.isPrimary) {
             diagnostics.push({
-                message: 'Consecutive primary routine headers may leave the preceding routine without a body.',
+                message: 'Cabeçalhos principais de rotina consecutivos podem deixar a rotina anterior sem corpo.',
                 range: { start: header.range.end - 1, end: header.range.end },
                 severity: 'hint'
             });
         }
         else {
             diagnostics.push({
-                message: 'Alternate routine headers must end with ";"; use ":" only on the primary header.',
+                message: 'Cabeçalhos alternativos de rotina devem terminar com ";"; use ":" apenas no cabeçalho principal.',
                 range: { start: header.range.end - 1, end: header.range.end },
                 severity: 'hint'
             });
@@ -8037,7 +8037,7 @@ function parseRoutineParameters(source, start, end, diagnostics) {
         const parameter = parseRoutineParameter(source, parameterStart, parameterEnd);
         if (!parameter) {
             diagnostics.push({
-                message: 'Invalid routine parameter declaration.',
+                message: 'Declaração de parâmetro de rotina inválida.',
                 range: trimRange(source, parameterStart, parameterEnd)
             });
         }
@@ -8194,7 +8194,7 @@ function resolveRoutineParameters(source, routines, symbols, diagnostics) {
             }
             if (!resolvedType) {
                 diagnostics.push({
-                    message: `Unknown routine parameter type "${parameter.type.name}".`,
+                    message: `Tipo de parâmetro de rotina desconhecido "${parameter.type.name}".`,
                     range: parameter.type.range
                 });
                 continue;
@@ -8213,14 +8213,14 @@ function resolveComputedFields(routines, symbols, globalVariables, diagnostics) 
             const owner = globalVariables.lookup(computedField.globalVariable.name);
             if (!owner) {
                 diagnostics.push({
-                    message: `Unknown computed field global variable "${computedField.globalVariable.name}".`,
+                    message: `Variável global de campo calculado desconhecida "${computedField.globalVariable.name}".`,
                     range: computedField.globalVariable.range
                 });
                 continue;
             }
             if (!owner.typeName) {
                 diagnostics.push({
-                    message: `Global variable "${owner.name}" has no type and cannot own a computed field.`,
+                    message: `A variável global "${owner.name}" não possui tipo e não pode ter um campo calculado.`,
                     range: computedField.globalVariable.range
                 });
                 continue;
@@ -8230,20 +8230,20 @@ function resolveComputedFields(routines, symbols, globalVariables, diagnostics) 
         const structure = symbols.lookup(computedField.structureType.name);
         if (!structure) {
             diagnostics.push({
-                message: `Unknown computed field structure type "${computedField.structureType.name}".`,
+                message: `Tipo de estrutura de campo calculado desconhecido "${computedField.structureType.name}".`,
                 range: computedField.structureType.range
             });
             continue;
         }
         if (symbols.getBaseTypeDistance(structure.name, 'estrutura') === undefined) {
             diagnostics.push({
-                message: `Type "${computedField.structureType.name}" is not a structure and cannot own a computed field.`,
+                message: `O tipo "${computedField.structureType.name}" não é uma estrutura e não pode ter um campo calculado.`,
                 range: computedField.structureType.range
             });
         }
         if (routine.parameters.length !== 1) {
             diagnostics.push({
-                message: 'A computed field routine must declare exactly one result parameter after "para".',
+                message: 'Uma rotina de campo calculado deve declarar exatamente um parâmetro de resultado após "para".',
                 range: routine.name.range
             });
             continue;
@@ -8280,7 +8280,7 @@ function maskComments(source, diagnostics, commentRanges) {
             }
             else if (/[\p{Cc}]/u.test(character)) {
                 diagnostics.push({
-                    message: 'Non-printable characters are not allowed in comments.',
+                    message: 'Caracteres não imprimíveis não são permitidos em comentários.',
                     range: { start: index, end: index + 1 }
                 });
                 if (character !== '\n' && character !== '\r') {
@@ -8323,7 +8323,7 @@ function maskComments(source, diagnostics, commentRanges) {
                 }
                 if (/[\p{Cc}]/u.test(commentCharacter)) {
                     diagnostics.push({
-                        message: 'Non-printable characters are not allowed in comments.',
+                        message: 'Caracteres não imprimíveis não são permitidos em comentários.',
                         range: { start: index, end: index + 1 }
                     });
                 }
@@ -8417,7 +8417,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
             initializer = parseGlobalVariableInitializer(source, initializerRange);
             if (!initializer) {
                 diagnostics.push({
-                    message: 'Invalid global variable initializer.',
+                    message: 'Inicializador de variável global inválido.',
                     range: initializerRange
                 });
             }
@@ -8438,7 +8438,7 @@ function parseGlobalVariableDeclaration(source, segmentStart, periodIndex, diagn
         initializer = parseGlobalVariableInitializer(source, initializerRange);
         if (!initializer) {
             diagnostics.push({
-                message: 'Invalid global variable initializer.',
+                message: 'Inicializador de variável global inválido.',
                 range: initializerRange
             });
         }
@@ -8622,7 +8622,7 @@ function validateGlobalVariableTypes(declarations, symbols, diagnostics) {
             continue;
         }
         diagnostics.push({
-            message: `Unknown global variable type "${declaration.type.name}".`,
+            message: `Tipo de variável global desconhecido "${declaration.type.name}".`,
             range: declaration.type.range
         });
     }
@@ -8660,7 +8660,7 @@ function validateGlobalVariableInitializers(declarations, symbols, diagnostics) 
             continue;
         }
         diagnostics.push({
-            message: 'Invalid global variable initializer.',
+            message: 'Inicializador de variável global inválido.',
             range: initializer.range
         });
         if (!declaration.type) {
@@ -8674,7 +8674,7 @@ function validateBaseTypes(declarations, symbols, diagnostics) {
             continue;
         }
         diagnostics.push({
-            message: `Unknown base type "${declaration.baseType.name}".`,
+            message: `Tipo base desconhecido "${declaration.baseType.name}".`,
             range: declaration.baseType.range
         });
     }
@@ -8723,7 +8723,7 @@ function resolveFields(source, declarations, symbols, diagnostics) {
                 }
                 if (!resolvedType) {
                     diagnostics.push({
-                        message: `No type matches field alias "${field.name.name}".`,
+                        message: `Nenhum tipo corresponde ao apelido de campo "${field.name.name}".`,
                         range: field.name.range
                     });
                 }
@@ -8736,14 +8736,14 @@ function resolveFields(source, declarations, symbols, diagnostics) {
             }
             else {
                 diagnostics.push({
-                    message: `Unknown field type "${field.type.name}".`,
+                    message: `Tipo de campo desconhecido "${field.type.name}".`,
                     range: field.type.range
                 });
             }
             const fieldName = normalizeTypeName(field.name.name);
             if (fieldNames.has(fieldName)) {
                 diagnostics.push({
-                    message: `Duplicate field name "${field.name.name}".`,
+                    message: `Nome de campo duplicado "${field.name.name}".`,
                     range: field.name.range
                 });
             }
@@ -8774,7 +8774,7 @@ function validateUnionTargets(declarations, diagnostics) {
             }
             const suggestion = findClosestFieldName(normalizeTypeName(field.unionTarget.name), [...fieldNames.values()]);
             diagnostics.push({
-                message: `Invalid variant record: field "${field.unionTarget.name}" was not found in structure "${ownerTypeName}".${suggestion ? ` Did you mean "${suggestion.name}"?` : ''}`,
+                message: `Registro variante inválido: o campo "${field.unionTarget.name}" não foi encontrado na estrutura "${ownerTypeName}".${suggestion ? ` Você quis dizer "${suggestion.name}"?` : ''}`,
                 range: field.unionTarget.range
             });
         }
@@ -9307,7 +9307,7 @@ function parseFields(source, start, end) {
             });
             if (!['byte', 'bytes'].includes(elementType.normalizedName)) {
                 diagnostics.push({
-                    message: 'Only contiguous arrays of byte are supported.',
+                    message: 'Apenas vetores contíguos de byte são suportados.',
                     range: typeRange
                 });
             }

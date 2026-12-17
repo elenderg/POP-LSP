@@ -1,79 +1,80 @@
-# Changelog
+# Histórico de alterações
 
-All notable changes to the Português Puro Language Server are documented in this file.
+Todas as alterações relevantes do Servidor de Linguagem Português Puro estão documentadas neste arquivo.
 
-## [Unreleased]
+## [Não lançado]
 
-### Improved
+### Melhorado
 
-- Improved routine-call resolution and symbol lookup.
-- Improved workspace analysis and reuse of previously parsed documents.
-- Improved handling of routine declarations, parameters, aliases, and overloaded names.
-- Improved analysis of large source files and complex routine definitions.
-- Improved consistency when resolving references across documents.
-- Preserved explicit type names ahead of generated plural aliases while retaining generated plurals as compatibility fallbacks. Computed-field lookup now uses the same argument-type compatibility as routine calls, so a field declared for `listas` can resolve on a type derived from `lista` without changing exact-name precedence.
-- Ensured startup workspace indexing falls back to the initialized project root when the client reports no workspace folders, so unopened root-level `.pop` files are cataloged immediately.
-- Decoded unopened `.pop` files as UTF-8 when valid, falling back to Windows-1252, so accented symbols remain resolvable in the workspace catalog.
-- Warned when UTF-8 `.pop` files are detected and added confirmed client-side conversion to Windows-1252, with explicit choices to remove or replace unrepresentable characters or keep UTF-8.
+- Melhorada a resolução de chamadas de rotinas e a busca de símbolos.
+- Melhorada a análise do espaço de trabalho e a reutilização de documentos previamente analisados.
+- Melhorado o tratamento de declarações de rotinas, parâmetros, apelidos e nomes sobrecarregados.
+- Melhorada a análise de arquivos-fonte grandes e de definições de rotinas complexas.
+- Melhorada a consistência na resolução de referências entre documentos.
+- Nomes de tipos explícitos passam a ter precedência sobre apelidos no plural gerados automaticamente, que são mantidos como alternativas de compatibilidade. A busca de campos calculados agora usa a mesma compatibilidade de tipos de argumentos das chamadas de rotinas, de modo que um campo declarado para `listas` pode ser resolvido em um tipo derivado de `lista` sem alterar a precedência de nomes exatos.
+- A indexação do espaço de trabalho na inicialização agora recorre à raiz do projeto informada na inicialização quando o cliente não informa pastas de espaço de trabalho, de modo que arquivos `.pop` não abertos na raiz são catalogados imediatamente.
+- Arquivos `.pop` não abertos passam a ser decodificados como UTF-8 quando válidos, recorrendo a Windows-1252 caso contrário, para que símbolos acentuados continuem resolvíveis no catálogo do espaço de trabalho.
+- Adicionado aviso quando arquivos `.pop` em UTF-8 são detectados, além de conversão para Windows-1252 no cliente mediante confirmação, com opções explícitas para remover ou substituir caracteres não representáveis ou manter UTF-8.
+- Mensagens de diagnóstico traduzidas para o português.
 
 ## [2026-11-17]
 
-### Improved
+### Melhorado
 
-- Optimized routine-call resolution and name matching.
-- Improved reuse of parsed workspace data and cached analysis results.
-- Reduced unnecessary workspace invalidation when source files remain unchanged.
-- Improved handling of routine names, computed fields, and nested structure accesses.
-- Improved performance of repeated language-server requests.
+- Otimizada a resolução de chamadas de rotinas e a correspondência de nomes.
+- Melhorada a reutilização de dados analisados do espaço de trabalho e de resultados de análise em cache.
+- Reduzida a invalidação desnecessária do espaço de trabalho quando os arquivos-fonte permanecem inalterados.
+- Melhorado o tratamento de nomes de rotinas, campos calculados e acessos a estruturas aninhadas.
+- Melhorado o desempenho de requisições repetidas ao servidor de linguagem.
 
 ## [2026-11-12]
 
-### Added
+### Adicionado
 
-- Semantic analysis of type declarations separated from syntactic parsing.
-- Selective routine resolution and support for reusing previously analyzed routine regions.
-- Dependency tracking for types, variables, routines, and structure fields.
-- Differential verification of incremental analysis against complete parsing.
-- Conservative fallback to complete analysis when inconsistencies are detected.
+- Análise semântica de declarações de tipos separada da análise sintática.
+- Resolução seletiva de rotinas e suporte à reutilização de regiões de rotinas previamente analisadas.
+- Rastreamento de dependências para tipos, variáveis, rotinas e campos de estruturas.
+- Verificação diferencial da análise incremental em relação à análise completa.
+- Retorno conservador à análise completa quando inconsistências são detectadas.
 
-### Improved
+### Melhorado
 
-- Improved workspace invalidation and dependency tracking.
-- Improved handling of cross-document references.
-- Improved document symbol generation and caching.
-- Improved analysis of large files and complex declarations.
+- Melhorada a invalidação do espaço de trabalho e o rastreamento de dependências.
+- Melhorado o tratamento de referências entre documentos.
+- Melhorada a geração e o cache de símbolos de documentos.
+- Melhorada a análise de arquivos grandes e de declarações complexas.
 
 ## [2026-11-11]
 
-### Added
+### Adicionado
 
-- Incremental semantic analysis infrastructure.
-- Selective reuse of previously analyzed type and global-variable declarations.
-- Routine analysis checkpoints and selective routine resolution.
-- Profiling support for parsing, semantic analysis, workspace updates, invalidation, memory usage, and LSP request timings.
+- Infraestrutura de análise semântica incremental.
+- Reutilização seletiva de declarações de tipos e de variáveis globais previamente analisadas.
+- Pontos de verificação na análise de rotinas e resolução seletiva de rotinas.
+- Suporte a perfilamento de análise sintática, análise semântica, atualizações do espaço de trabalho, invalidação, uso de memória e tempos de requisições LSP.
 
-### Improved
+### Melhorado
 
-- Improved parser architecture by separating syntax analysis from semantic resolution.
-- Improved dependency tracking to avoid unnecessary reanalysis.
-- Added validation and fallback mechanisms to ensure incremental analysis remains consistent with complete analysis.
+- Melhorada a arquitetura do analisador sintático, separando a análise sintática da resolução semântica.
+- Melhorado o rastreamento de dependências para evitar reanálises desnecessárias.
+- Adicionados mecanismos de validação e de retorno para garantir que a análise incremental permaneça consistente com a análise completa.
 
 ## [2026-11-06]
 
-### Added
+### Adicionado
 
-- Support for additional scalar types.
-- Improved recognition of pointer and scalar type declarations.
+- Suporte a tipos escalares adicionais.
+- Melhorado o reconhecimento de declarações de tipos ponteiro e escalares.
 
 ## [2026-11-05]
 
-### Added
+### Adicionado
 
-- Support for local variables and multiple local declarations.
-- Improved handling of routine arguments and parameters.
-- Support for additional plural forms in identifiers and declarations.
-- Support for fractions in scalar type declarations.
+- Suporte a variáveis locais e a múltiplas declarações locais.
+- Melhorado o tratamento de argumentos e parâmetros de rotinas.
+- Suporte a formas plurais adicionais em identificadores e declarações.
+- Suporte a frações em declarações de tipos escalares.
 
-### Improved
+### Melhorado
 
-- Improved structure
+- Melhorada a estrutura
