@@ -15,6 +15,7 @@ Todas as alterações relevantes do Servidor de Linguagem Português Puro estão
 - A indexação do espaço de trabalho na inicialização agora recorre à raiz do projeto informada na inicialização quando o cliente não informa pastas de espaço de trabalho, de modo que arquivos `.pop` não abertos na raiz são catalogados imediatamente.
 - Arquivos `.pop` não abertos passam a ser decodificados como UTF-8 quando válidos, recorrendo a Windows-1252 caso contrário, para que símbolos acentuados continuem resolvíveis no catálogo do espaço de trabalho.
 - Adicionado aviso quando arquivos `.pop` em UTF-8 são detectados, além de conversão para Windows-1252 no cliente mediante confirmação, com opções explícitas para remover ou substituir caracteres não representáveis ou manter UTF-8.
+- Mensagens de diagnóstico traduzidas para o português.
 
 ## [2026-11-17]
 

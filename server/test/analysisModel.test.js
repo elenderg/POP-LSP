@@ -112,9 +112,9 @@ test('resolves variant record field references and reports unknown targets', () 
   );
   const misspelled = parseTypeDeclarations(misspelledSource);
   const diagnostic = misspelled.diagnostics.find(entry =>
-    entry.message.startsWith('Invalid variant record:')
+    entry.message.startsWith('Registro variante inválido:')
   );
-  assert.match(diagnostic.message, /field "numerado".*structure "fração".*Did you mean "numerador"/u);
+  assert.match(diagnostic.message, /campo "numerado".*estrutura "fração".*Você quis dizer "numerador"/u);
   assert.equal(
     misspelledSource.slice(diagnostic.range.start, diagnostic.range.end),
     'numerado'
@@ -185,7 +185,7 @@ test('does not parse routine headers inside string literals', () => {
   );
   assert.equal(
     parsed.diagnostics.some(diagnostic =>
-      diagnostic.message === '"não" cannot be part of a boolean function header.'
+      diagnostic.message === '"não" não pode fazer parte do cabeçalho de uma função booleana.'
     ),
     false
   );
@@ -199,7 +199,7 @@ test('does not split conditional statements at semicolons inside strings', () =>
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const diagnostic = parsed.diagnostics.find(item =>
-    item.message.startsWith('No compatible routine found')
+    item.message.startsWith('Nenhuma rotina compatível encontrada')
   );
 
   assert.ok(diagnostic);
@@ -251,7 +251,7 @@ test('rejects a cross-file call with incompatible sibling scalar types', () => {
 
   assert.equal(call.target, undefined);
   assert.ok(parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
   ));
 });
 
@@ -293,7 +293,7 @@ test('accepts a base-type number literal but rejects a numeric expression for a 
   assert.equal(literalCall.target?.name.normalizedName, 'associe');
   assert.equal(expressionCall.target, undefined);
   assert.ok(parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
   ));
 });
 
@@ -904,14 +904,14 @@ test('exposes declaration syntax before semantic resolution', () => {
     ])
   );
   assert.ok(parsed.diagnostics.some(diagnostic =>
-    diagnostic.message === 'Unknown base type "tipo ausente".'
+    diagnostic.message === 'Tipo base desconhecido "tipo ausente".'
   ));
   assert.ok(unresolved.diagnostics.some(diagnostic =>
-    diagnostic.message === 'Unknown base type "tipo ausente".'
+    diagnostic.message === 'Tipo base desconhecido "tipo ausente".'
   ));
   assert.equal(
     resolvedWithWorkspace.diagnostics.some(diagnostic =>
-      diagnostic.message === 'Unknown base type "tipo ausente".'
+      diagnostic.message === 'Tipo base desconhecido "tipo ausente".'
     ),
     false
   );
@@ -1493,10 +1493,10 @@ test('does not report a resolved field as an unknown variable for another overlo
   const mismatchedCall = parseTypeDeclarations(mismatchedCallSource);
 
   assert.ok(mismatchedCall.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found for "Obtenha')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada para "Obtenha')
   ));
   assert.equal(mismatchedCall.diagnostics.some(diagnostic =>
-    diagnostic.message.includes('Unknown variable "local desta célula"')
+    diagnostic.message.includes('Variável desconhecida "local desta célula"')
   ), false);
 });
 
@@ -1611,13 +1611,13 @@ test('resolves nested selection cursors as generic list elements', () => {
     diagnostic.range.start <
       resolvedCall.name.range.start + resolvedCallStatement.length &&
     (
-      diagnostic.message.startsWith('Unknown variable') ||
-      diagnostic.message.startsWith('No compatible routine found')
+      diagnostic.message.startsWith('Variável desconhecida') ||
+      diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
     )
   ));
   assert.equal(incompatibleCall?.target, undefined);
   assert.ok(callerDocument?.parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
   ));
 });
 
@@ -1730,8 +1730,8 @@ test.skip('preserves routine resolution for the real POP regression fixture', ()
     );
     const relevantDiagnostics = (parsed) => parsed.diagnostics
       .filter(diagnostic =>
-        diagnostic.message.startsWith('No compatible routine found') ||
-        diagnostic.message.startsWith('Unknown variable "') &&
+        diagnostic.message.startsWith('Nenhuma rotina compatível encontrada') ||
+        diagnostic.message.startsWith('Variável desconhecida "') &&
           diagnostic.message.includes(' passed to routine "atribua"')
       )
       .map(({ message, range }) => ({ message, range }));
@@ -1812,7 +1812,7 @@ test('does not resolve a plain integer literal to a structure parameter', () => 
 
   assert.equal(caller?.calls[0].target, undefined);
   assert.ok(parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
   ));
 });
 
@@ -1897,7 +1897,7 @@ test('resolves range conditions with numeric arguments from cross-file boolean o
 
   assert.deepEqual(
     documents.flatMap(document => document.parsed.diagnostics).filter(diagnostic =>
-      diagnostic.message.startsWith('No boolean function found')
+      diagnostic.message.startsWith('Nenhuma função booleana encontrada')
     ),
     []
   );
@@ -3010,7 +3010,7 @@ test('accepts a base-type number literal for a derived scalar but rejects base v
   assert.equal(caller?.calls[1].target, undefined);
   assert.equal(
     parsed.diagnostics.filter(diagnostic =>
-      diagnostic.message.startsWith('No compatible routine found')
+      diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
     ).length,
     1
   );
@@ -3384,7 +3384,7 @@ test('replays cached undefined inference and ambiguous-field diagnostics once', 
     { cacheRoutineArgumentTypes: false }
   );
   const ambiguityDiagnostics = cachedAmbiguous.diagnostics.filter(diagnostic =>
-    diagnostic.message.startsWith('Ambiguous structure field access')
+    diagnostic.message.startsWith('Acesso ambíguo a campo de estrutura')
   );
   assert.deepEqual(cachedAmbiguous.routines, uncachedAmbiguous.routines);
   assert.deepEqual(cachedAmbiguous.diagnostics, uncachedAmbiguous.diagnostics);
@@ -3407,7 +3407,7 @@ test('reports ambiguity between direct and nested structure fields', () => {
   const parsed = parseTypeDeclarations(source);
 
   const ambiguousDiagnostic = parsed.diagnostics.find(diagnostic =>
-    diagnostic.message === 'Ambiguous structure field access "nome".'
+    diagnostic.message === 'Acesso ambíguo a campo de estrutura "nome".'
   );
   assert.ok(ambiguousDiagnostic);
   assert.equal(ambiguousDiagnostic.severity, 'hint');
@@ -3470,7 +3470,7 @@ test('chooses the first matching field when ambiguous fields have different type
     'byte'
   );
   assert.ok(documents[3].parsed.diagnostics.some(diagnostic =>
-    diagnostic.message === 'Ambiguous structure field access "valor".'
+    diagnostic.message === 'Acesso ambíguo a campo de estrutura "valor".'
   ));
   assert.ok(declaration);
   assert.equal(
@@ -3753,7 +3753,7 @@ test('rejects global scalar initializers with non-scalar units', () => {
   ].join('\n'));
 
   assert.ok(parsed.diagnostics.some(diagnostic =>
-    diagnostic.message === 'Invalid global variable initializer.'
+    diagnostic.message === 'Inicializador de variável global inválido.'
   ));
 });
 
@@ -4015,7 +4015,7 @@ test('preserves useful analysis for incomplete declarations', () => {
   const analysis = getDocumentAnalysis(parsed, source.length);
 
   assert.ok(parsed.diagnostics.some(diagnostic =>
-    diagnostic.message === 'Unknown base type "tipo ausente".'
+    diagnostic.message === 'Tipo base desconhecido "tipo ausente".'
   ));
   assert.ok([...analysis.nodes.values()].some(node =>
     node.kind === 'parser-diagnostic'
@@ -4239,8 +4239,8 @@ test('resolves workspace computed fields against the current type catalog', () =
 
   assert.deepEqual(
     parsed.diagnostics.filter(diagnostic =>
-      diagnostic.message.startsWith('No boolean function found') ||
-      diagnostic.message.startsWith('No compatible routine found')
+      diagnostic.message.startsWith('Nenhuma função booleana encontrada') ||
+      diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
     ),
     []
   );
@@ -4572,7 +4572,7 @@ test('resolves routine calls when ambiguous nested fields share a type', () => {
 
   assert.equal(
     documents[3].parsed.diagnostics.filter(diagnostic =>
-      diagnostic.message.startsWith('No compatible routine found')
+      diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
     ).length,
     0
   );
@@ -4723,7 +4723,7 @@ test('resolves computed fields on a list when its plural is also a type name', (
 
   assert.deepEqual(
     parsed.diagnostics.filter(diagnostic =>
-      diagnostic.message.startsWith('No boolean function found')
+      diagnostic.message.startsWith('Nenhuma função booleana encontrada')
     ),
     []
   );
@@ -4879,13 +4879,13 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
   ]);
   const consumer = documents[1];
   assert.ok(consumer.parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('Unknown variable "valor ausente"')
+    diagnostic.message.startsWith('Variável desconhecida "valor ausente"')
   ));
   assert.ok(consumer.parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('Unknown structure field access')
+    diagnostic.message.startsWith('Acesso a campo de estrutura desconhecido')
   ));
   assert.ok(consumer.parsed.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
   ));
 
   const addedDeclarationUri = `${directory}/new-declarations.pop`;
@@ -4916,10 +4916,10 @@ test('diagnoses missing routines with multiword and hyphenated names', () => {
   assert.deepEqual(
     parsed.diagnostics.map(diagnostic => diagnostic.message),
     [
-      'No compatible routine found for "foo".',
-      'No compatible routine found for "foo bar".',
-      'No compatible routine found for "f-o-o".',
-      'No compatible routine found for "really long function name call with spaces".'
+      'Nenhuma rotina compatível encontrada para "foo".',
+      'Nenhuma rotina compatível encontrada para "foo bar".',
+      'Nenhuma rotina compatível encontrada para "f-o-o".',
+      'Nenhuma rotina compatível encontrada para "really long function name call with spaces".'
     ]
   );
 });
@@ -5149,7 +5149,7 @@ test('resolves numeric concatenation as one routine argument', () => {
     ...reportRoutines
   ].join('\n'));
   assert.ok(withoutConversion.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
   ));
 });
 
@@ -5202,7 +5202,7 @@ test('resolves string concatenation with a converted structure field', () => {
     ...callerRoutine
   ].join('\n'));
   assert.ok(withoutConversion.diagnostics.some(diagnostic =>
-    diagnostic.message.startsWith('No compatible routine found')
+    diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
   ));
 });
 
@@ -5613,7 +5613,7 @@ test('keeps rejected nested conditionals as diagnosed source ranges', () => {
   );
   const nestedDiagnostic = [...analysis.nodes.values()].find(node =>
     node.kind === 'parser-diagnostic' &&
-    node.parserDiagnostic?.message === 'Conditional blocks cannot be nested.'
+    node.parserDiagnostic?.message === 'Blocos condicionais não podem ser aninhados.'
   );
 
   assert.equal(conditionals.length, 1);
