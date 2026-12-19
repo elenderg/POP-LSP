@@ -11353,6 +11353,8 @@ var routineNameDelimiters = /* @__PURE__ */ new Set([
   "voltado",
   "while",
   "\xE9",
+  "pro",
+  "pra",
   ...definiteArticles,
   ...conjunctions,
   ...routineContractions.keys(),
