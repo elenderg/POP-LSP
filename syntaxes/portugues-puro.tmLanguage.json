@@ -188,7 +188,7 @@
           { "name": "keyword.control.condicional.pop",       "match": "(?i)\\b(se)\\b"                                                                          }
         , { "name": "keyword.control.fluxo-de-execução.pop", "match": "(?i)\\b(retorne)\\b"                                                                     }
         , { "name": "keyword.control.loop.pop",              "match": "(?i)\\b(diga|itere|pare|reitere)\\b"                                                     }
-        , { "name": "invalid.instruções.reservadas.pop",     "match": "(?i)\\b(aponte|decodifique|direcione|empilhe|empregue|preserve|processe|redirecione)\\b" }
+        , { "name": "invalid.instruções.reservadas.pop",     "match": "(?i)\\b(aponte|chame|decodifique|direcione|empilhe|empregue|preserve|processe|redirecione)\\b" }
       ]
     }
     , "operadores": 

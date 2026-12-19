@@ -80,6 +80,17 @@ test('capitalizes conditional statements and wraps argument lists before the fir
   assert.equal(formatDocument(formatted), formatted);
 });
 
+test('formats Chame return-marker synonyms', () => {
+  const formatted = formatDocument([
+    'Um número é uma estrutura.',
+    'Rotina para que se teste:',
+    '  Chame a função "GetTickCount" da biblioteca "kernel32.dll" recebendo um número denominado resultado.'
+  ].join('\r\n'));
+
+  assert.ok(formatted.includes('Retornando'));
+  assert.equal(formatDocument(formatted), formatted);
+});
+
 test('keeps short arguments separated by a routine preposition on one line', () => {
   const source = [
     'Rotina para que se mova uma linha reta para a direita uns twips:',

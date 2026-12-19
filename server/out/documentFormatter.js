@@ -21,7 +21,10 @@ const routineSeparators = new Set([
     'num', 'numa', 'numas', 'nuns',
     'para', 'pela', 'pelas', 'pelo', 'pelos', 'por',
     'sob', 'sobre',
-    'usando', 'retornando'
+    'usando', 'retornando', 'recebendo', 'obtendo', 'solicitando'
+]);
+const processReturnMarkers = new Set([
+    'retornando', 'recebendo', 'obtendo', 'solicitando'
 ]);
 function formatDocument(source, parsedDocument) {
     const parsed = parsedDocument ?? (0, typeParser_1.parseTypeDeclarations)(source);
@@ -365,15 +368,16 @@ function formatStatement(raw, trimmed, indent, sourceOffset, syntax) {
     const leadingWhitespace = raw.length - raw.trimStart().length;
     const textOffset = sourceOffset + leadingWhitespace;
     const tokens = wordTokens(maskProtectedText(trimmed));
-    if (tokens[0]?.text === 'processe') {
-        const returningToken = tokens.find(token => token.text === 'retornando');
+    if (tokens[0]?.text === 'processe' || tokens[0]?.text === 'chame') {
+        const returningToken = tokens.find(token => processReturnMarkers.has(token.text));
         if (returningToken && syntax.returning === undefined) {
             syntax.returning = textOffset + returningToken.start;
         }
     }
     if (syntax.returning !== undefined) {
         const returningStart = syntax.returning - textOffset;
-        const returningEnd = returningStart + 'retornando'.length;
+        const returningToken = tokens.find(token => token.start === returningStart);
+        const returningEnd = returningToken?.end ?? returningStart + 'retornando'.length;
         const before = trimmed.slice(0, returningStart).trim();
         const after = trimmed.slice(returningEnd).trim();
         const lines = before

@@ -1644,21 +1644,27 @@ function getReservedInstructionHover(
     keyword = 'retorne';
     value = 'A instrução *Retorne* abandona a rotina atual e devolve o controle de execução à linha seguinte da rotina que a chamou.';
   } else if (node.kind === 'process') {
-    keyword = 'processe';
+    keyword = source.slice(node.range.start, node.range.end)
+      .trimStart()
+      .match(/^\p{L}+/u)?.[0]
+      .toLocaleLowerCase('pt-BR');
     value = [
-      'A instrução *Processe* invoca funções externas (como funções exportadas por DLLs) ou indiretas (por meio de ponteiros).',
+      'As instruções *Processe* e *Chame* invocam funções externas (como funções exportadas por DLLs) ou indiretas (por meio de ponteiros).',
       '',
       '**Invocação de função externa**',
       '',
       '```',
       'Processe "biblioteca.dll" "função.dll".',
+      'Chame a função "função" da biblioteca "biblioteca.dll".',
       '```',
       '',
       '**Invocação de função indireta**',
       '',
       '```',
       'Processe o ponteiro.',
-      '```'
+      '```',
+      '',
+      'As cláusulas *retornando*, *recebendo*, *obtendo* e *solicitando* podem indicar a variável que receberá o resultado.'
     ].join('\n');
   } else if (node.memoryAllocation) {
     const statement = source.slice(node.range.start, node.range.end);

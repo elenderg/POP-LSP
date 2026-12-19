@@ -1139,10 +1139,12 @@ export class WorkspaceAnalysisIndex {
           }
         } else if (
           diagnostic.message.startsWith('Tipo de saída de "Processe" desconhecido') ||
-          diagnostic.message.startsWith('Tipo de retorno de "Processe" desconhecido')
+          diagnostic.message.startsWith('Tipo de retorno de "Processe" desconhecido') ||
+          diagnostic.message.startsWith('Tipo de saída de "Chame" desconhecido') ||
+          diagnostic.message.startsWith('Tipo de retorno de "Chame" desconhecido')
         ) {
           const typeName =
-            /^Tipo de (?:saída|retorno) de "Processe" desconhecido: "(.+)"\.$/u
+            /^Tipo de (?:saída|retorno) de "(?:Processe|Chame)" desconhecido: "(.+)"\.$/u
               .exec(diagnostic.message)?.[1];
           if (typeName) {
             addPotentialDependent(

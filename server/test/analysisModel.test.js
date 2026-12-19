@@ -5104,6 +5104,68 @@ test('resolves expressions in external process arguments', () => {
   ));
 });
 
+test('parses Chame and process return marker synonyms', () => {
+  const source = [
+    'Um número é uma estrutura.',
+    'Um status de erro é um número.',
+    'O status é um número.',
+    'O número identificador do fluxo de entrada padrão é um número.',
+    'Rotina para que se teste:',
+    '  Processe "kernel32.dll" "GetTickCount" retornando o status.',
+    '  Processe "kernel32.dll" "GetTickCount" recebendo o status.',
+    '  Processe "kernel32.dll" "GetTickCount" obtendo o status.',
+    '  Processe "kernel32.dll" "GetTickCount" solicitando o status.',
+    '  Chame a função "GetConsoleMode" da biblioteca "kernel32.dll" com 1 e 2 retornando o status.',
+    '  Chame a função "GetConsoleMode" da biblioteca "kernel32.dll" com 1 e 2 recebendo o status.',
+    '  Chame a função "GetConsoleMode" da biblioteca "kernel32.dll" com 1 e 2 obtendo o status.',
+    '  Chame a função "GetConsoleMode" da biblioteca "kernel32.dll" com 1 e 2 solicitando o status.',
+    '  Chame a função "GetTickCount" da biblioteca "kernel32.dll" solicitando o status.',
+    '  Chame a função "GetConsoleMode" da biblioteca "kernel32.dll" com',
+    '    O número identificador do fluxo de entrada padrão e',
+    '    O endereçamento dum número denominado modo do console',
+    '    Solicitando um status de erro.'
+  ].join('\n');
+  const parsed = parseTypeDeclarations(source);
+  const processes = parsed.routines[0].processes;
+
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.equal(processes.length, 10);
+  assert.deepEqual(
+    processes.map(process => [
+      process.kind,
+      process.library,
+      process.functionName,
+      process.arguments.map(argument => argument.name),
+      process.returnVariable?.name.name,
+      process.returnVariableIsReference
+    ]),
+    [
+      ...Array.from({ length: 4 }, () => [
+        'external', 'kernel32.dll', 'GetTickCount', [], 'status', true
+      ]),
+      ...Array.from({ length: 4 }, () => [
+        'external', 'kernel32.dll', 'GetConsoleMode', ['1', '2'], 'status', true
+      ]),
+      ['external', 'kernel32.dll', 'GetTickCount', [], 'status', true],
+      [
+        'external',
+        'kernel32.dll',
+        'GetConsoleMode',
+        [
+          'O número identificador do fluxo de entrada padrão',
+          'O endereçamento dum número denominado modo do console'
+        ],
+        'status de erro',
+        false
+      ]
+    ]
+  );
+  assert.ok(parsed.routines[0].localVariables.some(variable =>
+    variable.name.name === 'modo do console' &&
+    variable.type.normalizedName === 'número'
+  ));
+});
+
 test('resolves numeric concatenation as one routine argument', () => {
   const declarations = [
     'Um número é uma estrutura.',

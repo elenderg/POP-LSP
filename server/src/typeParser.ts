@@ -1681,6 +1681,7 @@ const reservedStatementKeywordDisplayNames = new Map<string, string>([
   ['preserve', 'Preserve'],
   ['empilhe', 'Empilhe'],
   ['processe', 'Processe'],
+  ['chame', 'Chame'],
   ['itere', 'Itere'],
   ['pare', 'Pare'],
   ['reitere', 'Reitere'],
@@ -4419,7 +4420,10 @@ function processRoutineStatementCore(
     caller.loopInstructions.push(loopInstruction);
     return false;
   }
-  if (firstWord?.value.toLocaleLowerCase('pt-BR') === 'processe') {
+  if (
+    firstWord?.value.toLocaleLowerCase('pt-BR') === 'processe' ||
+    firstWord?.value.toLocaleLowerCase('pt-BR') === 'chame'
+  ) {
     const process = parseRoutineProcess(
       source,
       statement,
@@ -6126,7 +6130,15 @@ function parseRoutineProcess(
     return undefined;
   }
 
-  const returnMarker = findWordOutsideStrings(source, keyword.end, statement.end, 'retornando');
+  const keywordName = keyword.value.toLocaleLowerCase('pt-BR');
+  const isNamedCall = keywordName === 'chame';
+  const keywordDisplay = isNamedCall ? 'Chame' : 'Processe';
+  const returnMarker = findAnyWordOutsideStrings(
+    source,
+    keyword.end,
+    statement.end,
+    new Set(['retornando', 'recebendo', 'obtendo', 'solicitando'])
+  );
   const invocationEnd = returnMarker?.start ?? statement.end;
   const withMarker = findWordOutsideStrings(source, keyword.end, invocationEnd, 'com');
   const targetRange = trimRange(source, keyword.end, withMarker?.start ?? invocationEnd);
@@ -6138,58 +6150,98 @@ function parseRoutineProcess(
   let library: string | undefined;
   let functionName: string | undefined;
 
-  const quotedRanges = findQuotedRanges(source, targetRange);
-  if (quotedRanges.length > 0) {
-    const first = quotedRanges[0];
-    const second = quotedRanges[1];
-    const isExternalTarget = first.start === targetRange.start &&
-      second !== undefined &&
-      trimRange(source, first.end, second.start).start ===
-      trimRange(source, first.end, second.start).end &&
-      trimRange(source, second.end, targetRange.end).start ===
-      trimRange(source, second.end, targetRange.end).end &&
-      isValidStringLiteral(source.slice(first.start, first.end)) &&
-      isValidStringLiteral(source.slice(second.start, second.end));
-    if (!isExternalTarget) {
+  if (isNamedCall) {
+    const quotedRanges = findQuotedRanges(source, targetRange);
+    const [functionRange, libraryRange] = quotedRanges;
+    const functionPrefix = functionRange
+      ? trimRange(source, keyword.end, functionRange.start)
+      : undefined;
+    const libraryPrefix = functionRange && libraryRange
+      ? trimRange(source, functionRange.end, libraryRange.start)
+      : undefined;
+    const librarySuffix = libraryRange
+      ? trimRange(source, libraryRange.end, targetRange.end)
+      : undefined;
+    const hasValidNamedCall = functionRange !== undefined &&
+      libraryRange !== undefined &&
+      quotedRanges.length === 2 &&
+      functionPrefix !== undefined &&
+      source.slice(functionPrefix.start, functionPrefix.end)
+        .toLocaleLowerCase('pt-BR').replace(/\s+/gu, ' ') === 'a função' &&
+      libraryPrefix !== undefined &&
+      source.slice(libraryPrefix.start, libraryPrefix.end)
+        .toLocaleLowerCase('pt-BR').replace(/\s+/gu, ' ') === 'da biblioteca' &&
+      librarySuffix !== undefined &&
+      librarySuffix.start === librarySuffix.end &&
+      isValidStringLiteral(source.slice(functionRange.start, functionRange.end)) &&
+      isValidStringLiteral(source.slice(libraryRange.start, libraryRange.end));
+    if (!hasValidNamedCall) {
       diagnostics.push({
-        message: 'Chamadas externas de "Processe" exigem o nome da biblioteca e o nome da função como literais de texto.',
+        message: 'A instrução "Chame" exige o nome da função e da biblioteca como literais de texto.',
         range: targetRange
       });
       return undefined;
     }
 
     kind = 'external';
-    library = source.slice(first.start + 1, first.end - 1).replace(/""/gu, '"');
-    functionName = source.slice(second.start + 1, second.end - 1).replace(/""/gu, '"');
+    functionName = source.slice(functionRange.start + 1, functionRange.end - 1)
+      .replace(/""/gu, '"');
+    library = source.slice(libraryRange.start + 1, libraryRange.end - 1)
+      .replace(/""/gu, '"');
   } else {
-    kind = 'internal';
-    const article = readWord(source, targetRange.start, targetRange.end);
-    if (!article || !definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))) {
-      diagnostics.push({
-        message: 'Chamadas internas de "Processe" exigem um artigo definido e um identificador de função.',
-        range: targetRange.start < targetRange.end
-          ? targetRange
-          : { start: keyword.start, end: keyword.end }
-      });
-      return undefined;
-    }
-    target = createTypeReference(source, targetRange);
-    if (!resolveRoutineArgumentType(
-      source,
-      targetRange,
-      caller,
-      globalVariables,
-      symbols,
-      fieldAccesses,
-      routines,
-      computedFieldAccesses,
-      variableAccesses
-    )) {
-      diagnostics.push({
-        message: `Ponteiro de função desconhecido "${source.slice(targetRange.start, targetRange.end)}".`,
-        range: targetRange
-      });
-      return undefined;
+    const quotedRanges = findQuotedRanges(source, targetRange);
+    if (quotedRanges.length > 0) {
+      const first = quotedRanges[0];
+      const second = quotedRanges[1];
+      const isExternalTarget = first.start === targetRange.start &&
+        second !== undefined &&
+        trimRange(source, first.end, second.start).start ===
+        trimRange(source, first.end, second.start).end &&
+        trimRange(source, second.end, targetRange.end).start ===
+        trimRange(source, second.end, targetRange.end).end &&
+        isValidStringLiteral(source.slice(first.start, first.end)) &&
+        isValidStringLiteral(source.slice(second.start, second.end));
+      if (!isExternalTarget) {
+        diagnostics.push({
+          message: `Chamadas externas de "${keywordDisplay}" exigem o nome da biblioteca e o nome da função como literais de texto.`,
+          range: targetRange
+        });
+        return undefined;
+      }
+
+      kind = 'external';
+      library = source.slice(first.start + 1, first.end - 1).replace(/""/gu, '"');
+      functionName = source.slice(second.start + 1, second.end - 1).replace(/""/gu, '"');
+    } else {
+      kind = 'internal';
+      const article = readWord(source, targetRange.start, targetRange.end);
+      if (!article || !definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))) {
+        diagnostics.push({
+          message: `Chamadas internas de "${keywordDisplay}" exigem um artigo definido e um identificador de função.`,
+          range: targetRange.start < targetRange.end
+            ? targetRange
+            : { start: keyword.start, end: keyword.end }
+        });
+        return undefined;
+      }
+      target = createTypeReference(source, targetRange);
+      if (!resolveRoutineArgumentType(
+        source,
+        targetRange,
+        caller,
+        globalVariables,
+        symbols,
+        fieldAccesses,
+        routines,
+        computedFieldAccesses,
+        variableAccesses
+      )) {
+        diagnostics.push({
+          message: `Ponteiro de função desconhecido "${source.slice(targetRange.start, targetRange.end)}".`,
+          range: targetRange
+        });
+        return undefined;
+      }
     }
   }
 
@@ -6200,7 +6252,7 @@ function parseRoutineProcess(
     argumentsList.push(...splitProcessArguments(source, argumentsRange));
     if (argumentsList.length === 0) {
       diagnostics.push({
-        message: '"Processe" exige pelo menos um argumento após "com".',
+        message: `"${keywordDisplay}" exige pelo menos um argumento após "com".`,
         range: { start: withMarker.start, end: withMarker.end }
       });
       return undefined;
@@ -6222,7 +6274,8 @@ function parseRoutineProcess(
       source,
       argument,
       symbols,
-      diagnostics
+      diagnostics,
+      keywordDisplay
     );
     if (outputVariable) {
       caller.localVariables.push(outputVariable.variable);
@@ -6244,7 +6297,7 @@ function parseRoutineProcess(
       );
       if (!expressionType) {
         diagnostics.push({
-          message: `Variável ou campo desconhecido "${source.slice(argument.start, argument.end)}" passado para "Processe".`,
+          message: `Variável ou campo desconhecido "${source.slice(argument.start, argument.end)}" passado para "${keywordDisplay}".`,
           range: argument
         });
         return undefined;
@@ -6255,7 +6308,7 @@ function parseRoutineProcess(
     const article = readWord(source, argument.start, argument.end);
     if (!article || !definiteArticles.has(article.value.toLocaleLowerCase('pt-BR'))) {
       diagnostics.push({
-        message: 'Os argumentos de "Processe" devem ser literais ou variáveis precedidas de artigo definido.',
+        message: `Os argumentos de "${keywordDisplay}" devem ser literais ou variáveis precedidas de artigo definido.`,
         range: argument
       });
       return undefined;
@@ -6275,7 +6328,7 @@ function parseRoutineProcess(
     );
     if (!argumentType) {
       diagnostics.push({
-        message: `Variável ou campo desconhecido "${source.slice(argument.start, argument.end)}" passado para "Processe".`,
+        message: `Variável ou campo desconhecido "${source.slice(argument.start, argument.end)}" passado para "${keywordDisplay}".`,
         range: argument
       });
       return undefined;
@@ -6295,7 +6348,8 @@ function parseRoutineProcess(
       variableAccesses,
       computedFieldAccesses,
       routines,
-      diagnostics
+      diagnostics,
+      keywordDisplay
     )
     : undefined;
   if (returnMarker && !parsedReturn) {
@@ -6356,7 +6410,8 @@ function parseProcessAddressOutput(
   source: string,
   argument: SourceRange,
   symbols: TypeSymbolTable,
-  diagnostics: ParserDiagnostic[]
+  diagnostics: ParserDiagnostic[],
+  keywordDisplay = 'Processe'
 ): { variable: RoutineLocalVariable; argumentType: TypeReference } | undefined {
   const outerArticle = readWord(source, argument.start, argument.end);
   if (
@@ -6401,7 +6456,7 @@ function parseProcessAddressOutput(
   const type = findTypeSuffix(source, typeRange, symbols);
   if (!type) {
     diagnostics.push({
-      message: `Tipo de saída de "Processe" desconhecido: "${source.slice(typeRange.start, typeRange.end)}".`,
+      message: `Tipo de saída de "${keywordDisplay}" desconhecido: "${source.slice(typeRange.start, typeRange.end)}".`,
       range: typeRange
     });
     return undefined;
@@ -6412,7 +6467,7 @@ function parseProcessAddressOutput(
     : typeRange;
   if (nameRange.start === nameRange.end) {
     diagnostics.push({
-      message: 'É necessário um nome de variável após o tipo em um argumento de endereço de "Processe".',
+      message: `É necessário um nome de variável após o tipo em um argumento de endereço de "${keywordDisplay}".`,
       range: markers ?? typeRange
     });
     return undefined;
@@ -6441,13 +6496,14 @@ function parseProcessReturnVariable(
   variableAccesses: RoutineVariableAccess[],
   computedFieldAccesses: RoutineComputedFieldAccess[],
   routines: RoutineDeclaration[],
-  diagnostics: ParserDiagnostic[]
+  diagnostics: ParserDiagnostic[],
+  keywordDisplay = 'Processe'
 ): { variable: RoutineLocalVariable; isReference: boolean } | undefined {
   const valueRange = trimRange(source, start, end);
   const article = readWord(source, valueRange.start, valueRange.end);
   if (!article) {
     diagnostics.push({
-      message: 'Valores de retorno de "Processe" exigem uma variável ou um artigo indefinido e um tipo de retorno.',
+      message: `Valores de retorno de "${keywordDisplay}" exigem uma variável ou um artigo indefinido e um tipo de retorno.`,
       range: valueRange
     });
     return undefined;
@@ -6467,7 +6523,7 @@ function parseProcessReturnVariable(
     );
     if (!type) {
       diagnostics.push({
-        message: `Variável ou campo desconhecido "${source.slice(valueRange.start, valueRange.end)}" na cláusula de retorno de "Processe".`,
+        message: `Variável ou campo desconhecido "${source.slice(valueRange.start, valueRange.end)}" na cláusula de retorno de "${keywordDisplay}".`,
         range: valueRange
       });
       return undefined;
@@ -6483,7 +6539,7 @@ function parseProcessReturnVariable(
   }
   if (!indefiniteArticles.has(articleWord)) {
     diagnostics.push({
-      message: 'Valores de retorno de "Processe" exigem uma variável ou um artigo indefinido e um tipo de retorno.',
+      message: `Valores de retorno de "${keywordDisplay}" exigem uma variável ou um artigo indefinido e um tipo de retorno.`,
       range: valueRange
     });
     return undefined;
@@ -6510,7 +6566,7 @@ function parseProcessReturnVariable(
   }
   if (!type) {
     diagnostics.push({
-      message: `Tipo de retorno de "Processe" desconhecido: "${source.slice(typeRange.start, typeRange.end)}".`,
+      message: `Tipo de retorno de "${keywordDisplay}" desconhecido: "${source.slice(typeRange.start, typeRange.end)}".`,
       range: typeRange
     });
     return undefined;
@@ -6521,7 +6577,7 @@ function parseProcessReturnVariable(
     : typeRange;
   if (nameRange.start === nameRange.end) {
     diagnostics.push({
-      message: 'É necessário um nome de variável após "denominado" em uma cláusula de retorno de "Processe".',
+      message: `É necessário um nome de variável após "denominado" em uma cláusula de retorno de "${keywordDisplay}".`,
       range: marker ?? typeRange
     });
     return undefined;
@@ -15206,6 +15262,43 @@ function findWordOutsideStrings(
       match[0].toLocaleLowerCase('pt-BR') === expectedWord
     ) {
       return { start: match.index, end: wordEnd };
+    }
+  }
+  return undefined;
+}
+
+function findAnyWordOutsideStrings(
+  source: string,
+  start: number,
+  end: number,
+  expectedWords: Set<string>
+): { start: number; end: number; value: string } | undefined {
+  const quotedRanges = findQuotedRanges(source, { start, end });
+  let quotedRangeIndex = 0;
+  const words = /\p{L}+/gu;
+  words.lastIndex = start;
+  let match: RegExpExecArray | null;
+  while ((match = words.exec(source)) && match.index < end) {
+    const wordStart = match.index;
+    while (
+      quotedRangeIndex < quotedRanges.length &&
+      quotedRanges[quotedRangeIndex].end <= wordStart
+    ) {
+      quotedRangeIndex++;
+    }
+    const quotedRange = quotedRanges[quotedRangeIndex];
+    if (quotedRange && wordStart >= quotedRange.start && wordStart < quotedRange.end) {
+      words.lastIndex = quotedRange.end;
+      continue;
+    }
+    const wordEnd = match.index + match[0].length;
+    const value = match[0].toLocaleLowerCase('pt-BR');
+    if (
+      !isWordCharacter(match.index > start ? source[match.index - 1] : '') &&
+      !isWordCharacter(wordEnd < end ? source[wordEnd] : '') &&
+      expectedWords.has(value)
+    ) {
+      return { start: match.index, end: wordEnd, value };
     }
   }
   return undefined;
