@@ -487,89 +487,89 @@ interface RegistroDasCaracterísticasDaDeclaração {
 }
 
 function padronizarTextoDaDeclaração(
-  fonte: string,
+  códigoFonte: string,
   intervalo: { start: number; end: number },
   intervalosDoComentário: readonly { start: number; end: number }[]
 ): string {
   const comentários = intervalosDoComentário.filter(comentário =>
     comentário.start < intervalo.end && comentário.end > intervalo.start
   );
-  let padronizado = '';
-  let inString = false;
+  let textoAjustado = '';
+  let dentroDeString = false;
   let espaçoEmBrancoPendente = false;
-  let commentIndex = 0;
-  for (let offset = intervalo.start; offset < intervalo.end; offset++) {
+  let índiceDoComentário = 0;
+  for (let deslocamento = intervalo.start; deslocamento < intervalo.end; deslocamento++) {
     while (
-      commentIndex < comentários.length &&
-      comentários[commentIndex].end <= offset
+      índiceDoComentário < comentários.length &&
+      comentários[índiceDoComentário].end <= deslocamento
     ) {
-      commentIndex++;
+      índiceDoComentário++;
     }
-    const comment = comentários[commentIndex];
-    if (comment && offset >= comment.start && offset < comment.end) {
+    const comentário = comentários[índiceDoComentário];
+    if (comentário && deslocamento >= comentário.start && deslocamento < comentário.end) {
       espaçoEmBrancoPendente = true;
       continue;
     }
-    const character = fonte[offset];
-    if (inString) {
-      padronizado += character;
-      if (character === '"' && fonte[offset + 1] === '"') {
-        padronizado += fonte[++offset];
-      } else if (character === '"') {
-        inString = false;
+    const caractere = códigoFonte[deslocamento];
+    if (dentroDeString) {
+      textoAjustado += caractere;
+      if (caractere === '"' && códigoFonte[deslocamento + 1] === '"') {
+        textoAjustado += códigoFonte[++deslocamento];
+      } else if (caractere === '"') {
+        dentroDeString = false;
       }
       continue;
     }
-    if (character === '"') {
-      if (espaçoEmBrancoPendente && padronizado.length > 0) {
-        padronizado += ' ';
+    if (caractere === '"') {
+      if (espaçoEmBrancoPendente && textoAjustado.length > 0) {
+        textoAjustado += ' ';
       }
       espaçoEmBrancoPendente = false;
-      padronizado += character;
-      inString = true;
-    } else if (/\s/u.test(character)) {
+      textoAjustado += caractere;
+      dentroDeString = true;
+    } else if (/\s/u.test(caractere)) {
       espaçoEmBrancoPendente = true;
     } else {
-      if (espaçoEmBrancoPendente && padronizado.length > 0) {
-        padronizado += ' ';
+      if (espaçoEmBrancoPendente && textoAjustado.length > 0) {
+        textoAjustado += ' ';
       }
       espaçoEmBrancoPendente = false;
-      padronizado += character;
+      textoAjustado += caractere;
     }
   }
-  return padronizado.trim();
+  return textoAjustado.trim();
 }
 
 function getDeclarationSurface(
-  parsed: DocumentoAnalisado | undefined,
-  source: string
+  analisado: DocumentoAnalisado | undefined,
+  códigoFonte: string
 ): Map<string, RegistroDasCaracterísticasDaDeclaração> {
   const declarations = new Map<string, RegistroDasCaracterísticasDaDeclaração>();
-  if (!parsed) {
+  if (!analisado) {
     return declarations;
   }
-  const add = (
-    kind: WorkspaceDeclarationChange['kind'],
-    name: string | undefined,
-    range: { start: number; end: number },
-    semanticShape: unknown,
-    container?: string
+  const adicionar = (
+    categoria: WorkspaceDeclarationChange['kind'],
+    nome: string | undefined,
+    intervalo: { start: number; end: number },
+    formaSemântica: unknown,
+    contêiner?: string
   ): void => {
-    if (!name) {
+    if (!nome) {
       return;
     }
     const change = {
-      kind,
-      normalizedName: normalizeTypeName(name),
-      normalizedContainer: container
-        ? normalizeTypeName(container)
+      kind: categoria,
+      normalizedName: normalizeTypeName(nome),
+      normalizedContainer: contêiner
+        ? normalizeTypeName(contêiner)
         : undefined
     };
     const key = JSON.stringify(change);
     const entry = declarations.get(key) ?? { alteração: change, características: [] };
     entry.características.push(JSON.stringify([
-      padronizarTextoDaDeclaração(source, range, parsed.commentRanges ?? []),
-      semanticShape
+      padronizarTextoDaDeclaração(códigoFonte, intervalo, analisado.commentRanges ?? []),
+      formaSemântica
     ]));
     declarations.set(key, entry);
   };
@@ -581,7 +581,7 @@ function getDeclarationSurface(
       const fieldType = field.kind === 'named'
         ? field.type.normalizedName
         : field.elementType.normalizedName;
-      add(
+      adicionar(
         'field',
         field.name?.normalizedName,
         field.range,
@@ -591,8 +591,8 @@ function getDeclarationSurface(
     }
   };
 
-  for (const declaration of parsed.declarations) {
-    add(
+  for (const declaration of analisado.declarations) {
+    adicionar(
       'type',
       declaration.name.normalizedName,
       declaration.range,
@@ -604,8 +604,8 @@ function getDeclarationSurface(
     );
     addFields(declaration.fields ?? [], declaration.name.normalizedName);
   }
-  for (const declaration of parsed.globalVariables) {
-    add(
+  for (const declaration of analisado.globalVariables) {
+    adicionar(
       'variable',
       declaration.name.normalizedName,
       declaration.range,
@@ -621,7 +621,7 @@ function getDeclarationSurface(
       declaration.type?.normalizedName ?? declaration.inferredTypeName
     );
   }
-  for (const routine of parsed.routines) {
+  for (const routine of analisado.routines) {
     const commonShape = [
       routine.qualifier,
       routine.annotation,
@@ -646,14 +646,14 @@ function getDeclarationSurface(
         parameter.name.normalizedName,
         parameter.type.normalizedName
       ]);
-    add(
+    adicionar(
       'routine',
       routine.name.normalizedName,
       routine.range,
       [commonShape, parameterShape(routine.parameters)]
     );
     for (const [index, alias] of routine.alternateNames.entries()) {
-      add(
+      adicionar(
         'routine',
         alias.normalizedName,
         alias.range,
@@ -665,7 +665,7 @@ function getDeclarationSurface(
       );
     }
     if (routine.computedField) {
-      add(
+      adicionar(
         'field',
         routine.computedField.name.normalizedName,
         routine.computedField.name.range,
