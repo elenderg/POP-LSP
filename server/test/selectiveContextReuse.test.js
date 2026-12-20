@@ -847,10 +847,10 @@ test('provides cached semantic tokens only for simple type declarations', async 
     const legend =
       initialize.result?.capabilities.semanticTokensProvider?.legend;
     assert.deepEqual(legend?.tokenTypes, [
-      'popTypeArticle',
-      'popTypeDeclarationName',
-      'popSimpleTypeOperator',
-      'popTypeTerminator'
+      'tipoDeArtigoPOP',
+      'nomeDaDeclaracaoDeTipoPOP',
+      'operadorDeTipoSimplesPOP',
+      'finalizadorDeTiposPOP'
     ]);
 
     client.send({ jsonrpc: '2.0', method: 'initialized', params: {} });
@@ -913,30 +913,30 @@ test('provides cached semantic tokens only for simple type declarations', async 
       tokensByLine.set(line, lineTokens);
     }
     assert.deepEqual(tokensByLine.get(0), [
-      { text: 'Um', type: 'popTypeArticle' },
-      { text: 'nome', type: 'popTypeDeclarationName' },
-      { text: 'do', type: 'popTypeDeclarationName' },
-      { text: 'tipo', type: 'popTypeDeclarationName' },
-      { text: 'derivado', type: 'popTypeDeclarationName' },
-      { text: 'é', type: 'popSimpleTypeOperator' },
-      { text: 'um', type: 'popTypeArticle' },
-      { text: '.', type: 'popTypeTerminator' }
+      { text: 'Um', type: 'tipoDeArtigoPOP' },
+      { text: 'nome', type: 'nomeDaDeclaracaoDeTipoPOP' },
+      { text: 'do', type: 'nomeDaDeclaracaoDeTipoPOP' },
+      { text: 'tipo', type: 'nomeDaDeclaracaoDeTipoPOP' },
+      { text: 'derivado', type: 'nomeDaDeclaracaoDeTipoPOP' },
+      { text: 'é', type: 'operadorDeTipoSimplesPOP' },
+      { text: 'um', type: 'tipoDeArtigoPOP' },
+      { text: '.', type: 'finalizadorDeTiposPOP' }
     ]);
     assert.deepEqual(tokensByLine.get(1), [
-      { text: 'Uma', type: 'popTypeArticle' }
+      { text: 'Uma', type: 'tipoDeArtigoPOP' }
     ]);
     assert.deepEqual(tokensByLine.get(2), [
-      { text: 'coisa', type: 'popTypeDeclarationName' },
-      { text: 'derivada', type: 'popTypeDeclarationName' }
+      { text: 'coisa', type: 'nomeDaDeclaracaoDeTipoPOP' },
+      { text: 'derivada', type: 'nomeDaDeclaracaoDeTipoPOP' }
     ]);
     assert.deepEqual(tokensByLine.get(3), [
-      { text: 'são', type: 'popSimpleTypeOperator' }
+      { text: 'são', type: 'operadorDeTipoSimplesPOP' }
     ]);
     assert.deepEqual(tokensByLine.get(4), [
-      { text: 'uns', type: 'popTypeArticle' }
+      { text: 'uns', type: 'tipoDeArtigoPOP' }
     ]);
     assert.deepEqual(tokensByLine.get(5), [
-      { text: '.', type: 'popTypeTerminator' }
+      { text: '.', type: 'finalizadorDeTiposPOP' }
     ]);
     for (const excludedLine of [6, 7, 8]) {
       assert.equal(tokensByLine.has(excludedLine), false);

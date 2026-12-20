@@ -24864,10 +24864,10 @@ var workspaceDirectorySnapshots = /* @__PURE__ */ new Map();
 var documentSymbolsCache = /* @__PURE__ */ new WeakMap();
 var semanticTokensCache = /* @__PURE__ */ new WeakMap();
 var semanticTokenTypes = [
-  "popTypeArticle",
-  "popTypeDeclarationName",
-  "popSimpleTypeOperator",
-  "popTypeTerminator"
+  "tipoDeArtigoPOP",
+  "nomeDaDeclaracaoDeTipoPOP",
+  "operadorDeTipoSimplesPOP",
+  "finalizadorDeTiposPOP"
 ];
 var semanticTokenTypeIndex = new Map(
   semanticTokenTypes.map((type, index) => [type, index])
@@ -25889,25 +25889,25 @@ connection.languages.semanticTokens.on(
         tokenRanges.push(
           {
             ...declaration.articleRange,
-            type: "popTypeArticle"
+            type: "tipoDeArtigoPOP"
           },
           ...declaration.baseArticleRange ? [{
             ...declaration.baseArticleRange,
-            type: "popTypeArticle"
+            type: "tipoDeArtigoPOP"
           }] : [],
           {
             ...declaration.operatorRange,
-            type: "popSimpleTypeOperator"
+            type: "operadorDeTipoSimplesPOP"
           },
           {
             start: declaration.range.end - 1,
             end: declaration.range.end,
-            type: "popTypeTerminator"
+            type: "finalizadorDeTiposPOP"
           }
         );
         addNameTokens(
           declaration.name.range,
-          "popTypeDeclarationName"
+          "nomeDaDeclaracaoDeTipoPOP"
         );
       }
       tokenRanges.sort((left, right) => left.start - right.start);

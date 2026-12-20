@@ -117,16 +117,16 @@
       {
         "language": "pop",
         "scopes": {
-          "popTypeArticle": [
+          "tipoDeArtigoPOP": [
             "storage.type.language.article.pop"
           ],
-          "popTypeDeclarationName": [
+          "nomeDaDeclaracaoDeTipoPOP": [
             "entity.name.type.pop"
           ],
-          "popSimpleTypeOperator": [
+          "operadorDeTipoSimplesPOP": [
             "meta.type.declaration.simple.pop"
           ],
-          "popTypeTerminator": [
+          "finalizadorDeTiposPOP": [
             "punctuation.terminator.pop"
           ]
         }

@@ -188,7 +188,7 @@ let índiceDoDocumentoDoEspaçoDeTrabalho: Map<
   string,
   { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
 > | undefined;
-let previousWorkspaceDocumentIndex: Map<
+let índiceAnteriorDoDocumentoDoEspaçoDeTrabalho: Map<
   string,
   { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
 > | undefined;
@@ -196,25 +196,25 @@ const workspaceDocumentSources = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   Map<string, string>
 >();
-let workspaceRefreshPromise: Promise<
+let resultadoDaAtualizaçãoDoEspaçoDeTrabalho: Promise<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>
 > | undefined;
-let workspaceRevision = 0;
-let startupWorkspaceFolders: readonly { uri: string }[] = [];
-let workspaceDirectorySnapshots = new Map<string, {
+let revisãoDoEspaçoDeTrabalho = 0;
+let pastasDeInicializaçãoDoEspaçoDeTrabalho: readonly { uri: string }[] = [];
+let registrosDaSituaçãoDasPastasDoEspaçoDeTrabalho = new Map<string, {
   modificationTime: number;
   changeTime: number;
 }>();
-const documentSymbolsCache = new WeakMap<DocumentoAnalisado, SímboloDoDocumento[]>();
-const semanticTokensCache = new WeakMap<DocumentoAnalisado, TokensSemânticos>();
-const semanticTokenTypes = [
-  'popTypeArticle',
-  'popTypeDeclarationName',
-  'popSimpleTypeOperator',
-  'popTypeTerminator'
+const cacheDosSímbolosDoDocumento = new WeakMap<DocumentoAnalisado, SímboloDoDocumento[]>();
+const cacheDosTokensSemânticos = new WeakMap<DocumentoAnalisado, TokensSemânticos>();
+const tiposDeTokensSemânticos = [
+  'tipoDeArtigoPOP',
+  'nomeDaDeclaracaoDeTipoPOP',
+  'operadorDeTipoSimplesPOP',
+  'finalizadorDeTiposPOP'
 ] as const;
 const semanticTokenTypeIndex = new Map(
-  semanticTokenTypes.map((type, index) => [type, index])
+  tiposDeTokensSemânticos.map((type, index) => [type, index])
 );
 const workspaceAnalysisIndexes = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
@@ -1390,7 +1390,7 @@ conexão.onInitialize((params: ParâmetrosDeInicialização): ResultadoDeInicial
   const workspaceFoldersCapability =
     params.capabilities.workspace?.workspaceFolders;
   const workspaceFoldersSupported = workspaceFoldersCapability === true;
-  startupWorkspaceFolders = params.workspaceFolders?.length
+  pastasDeInicializaçãoDoEspaçoDeTrabalho = params.workspaceFolders?.length
     ? params.workspaceFolders.map(folder => ({ uri: folder.uri }))
     : params.rootUri
       ? [{ uri: params.rootUri }]
@@ -1410,7 +1410,7 @@ conexão.onInitialize((params: ParâmetrosDeInicialização): ResultadoDeInicial
       documentFormattingProvider: true,
       semanticTokensProvider: {
         legend: {
-          tokenTypes: [...semanticTokenTypes],
+          tokenTypes: [...tiposDeTokensSemânticos],
           tokenModifiers: []
         },
         full: true
@@ -1469,7 +1469,7 @@ conexão.languages.semanticTokens.on(params =>
         return { data: [] };
       }
 
-      const cachedTokens = semanticTokensCache.get(parsed);
+      const cachedTokens = cacheDosTokensSemânticos.get(parsed);
       if (cachedTokens) {
         return cachedTokens;
       }
@@ -1477,11 +1477,11 @@ conexão.languages.semanticTokens.on(params =>
       const tokenRanges: {
         start: number;
         end: number;
-        type: typeof semanticTokenTypes[number];
+        type: typeof tiposDeTokensSemânticos[number];
       }[] = [];
       const addNameTokens = (
         range: { start: number; end: number },
-        type: typeof semanticTokenTypes[number]
+        type: typeof tiposDeTokensSemânticos[number]
       ): void => {
         let start = range.start;
         for (const comment of parsed.commentRanges ?? []) {
@@ -1507,7 +1507,7 @@ conexão.languages.semanticTokens.on(params =>
       const addNameTextTokens = (
         start: number,
         end: number,
-        type: typeof semanticTokenTypes[number]
+        type: typeof tiposDeTokensSemânticos[number]
       ): void => {
         const text = source.slice(start, end);
         const words = /\S+/gu;
@@ -1531,27 +1531,27 @@ conexão.languages.semanticTokens.on(params =>
         tokenRanges.push(
           {
             ...declaration.articleRange,
-            type: 'popTypeArticle'
+            type: 'tipoDeArtigoPOP'
           },
           ...(declaration.baseArticleRange
             ? [{
               ...declaration.baseArticleRange,
-              type: 'popTypeArticle' as const
+              type: 'tipoDeArtigoPOP' as const
             }]
             : []),
           {
             ...declaration.operatorRange,
-            type: 'popSimpleTypeOperator'
+            type: 'operadorDeTipoSimplesPOP'
           },
           {
             start: declaration.range.end - 1,
             end: declaration.range.end,
-            type: 'popTypeTerminator'
+            type: 'finalizadorDeTiposPOP'
           }
         );
         addNameTokens(
           declaration.name.range,
-          'popTypeDeclarationName'
+          'nomeDaDeclaracaoDeTipoPOP'
         );
       }
 
@@ -1575,7 +1575,7 @@ conexão.languages.semanticTokens.on(params =>
         );
       }
       const semanticTokens = builder.build();
-      semanticTokensCache.set(parsed, semanticTokens);
+      cacheDosTokensSemânticos.set(parsed, semanticTokens);
       logProfile({
         event: 'semantic-tokens',
         requestId,
@@ -1595,13 +1595,13 @@ conexão.onDocumentFormatting(params => profileRequest('formatting', async reque
     return [];
   }
   await getWorkspaceDocuments(requestId, document.uri);
-  const analysisRevision = workspaceRevision;
+  const analysisRevision = revisãoDoEspaçoDeTrabalho;
   await resolveAllSemanticInDocument(document.uri);
   if (!isCurrentDocumentContent(document)) {
     return [];
   }
   await getWorkspaceDocuments(requestId, document.uri);
-  if (workspaceRevision !== analysisRevision) {
+  if (revisãoDoEspaçoDeTrabalho !== analysisRevision) {
     return [];
   }
   const original = document.getText();
@@ -2458,10 +2458,10 @@ async function publishOpenDocumentDiagnostics(): Promise<void> {
 
 function invalidateWorkspaceDocuments(): void {
   if (índiceDoDocumentoDoEspaçoDeTrabalho) {
-    previousWorkspaceDocumentIndex = índiceDoDocumentoDoEspaçoDeTrabalho;
+    índiceAnteriorDoDocumentoDoEspaçoDeTrabalho = índiceDoDocumentoDoEspaçoDeTrabalho;
   }
   índiceDoDocumentoDoEspaçoDeTrabalho = undefined;
-  workspaceRevision++;
+  revisãoDoEspaçoDeTrabalho++;
 }
 
 function publishDiagnostics(
@@ -2539,7 +2539,7 @@ documentos.onDidOpen(({ document }) => {
   }
   const documentPath = fileURLToPath(document.uri);
   const documentDirectory = nomeDapasta(documentPath);
-  const directoryAlreadyIndexed = [...workspaceDirectorySnapshots.keys()]
+  const directoryAlreadyIndexed = [...registrosDaSituaçãoDasPastasDoEspaçoDeTrabalho.keys()]
     .some(directory =>
       getWorkspacePathKey(directory) === getWorkspacePathKey(documentDirectory)
     );
@@ -2659,7 +2659,7 @@ conexão.onNotification(
   'workspace/didChangeWorkspaceFolders',
   (params: AlterouParâmetrosDePastasDoEspaçoDeTrabalho) => {
     const workspaceFolders = new Map(
-      startupWorkspaceFolders.map(folder => [folder.uri, folder])
+      pastasDeInicializaçãoDoEspaçoDeTrabalho.map(folder => [folder.uri, folder])
     );
     for (const folder of params.event.removed) {
       workspaceFolders.delete(folder.uri);
@@ -2667,7 +2667,7 @@ conexão.onNotification(
     for (const folder of params.event.added) {
       workspaceFolders.set(folder.uri, { uri: folder.uri });
     }
-    startupWorkspaceFolders = [...workspaceFolders.values()];
+    pastasDeInicializaçãoDoEspaçoDeTrabalho = [...workspaceFolders.values()];
     void updateDocumentSymbols(true);
   }
 );
@@ -3215,7 +3215,7 @@ conexão.onReferences(params => profileRequest('references', async requestId => 
   }
 
   const directory = nomeDapasta(fileURLToPath(document.uri));
-  const analysisRevision = workspaceRevision;
+  const analysisRevision = revisãoDoEspaçoDeTrabalho;
   if (target.scope !== undefined) {
     await resolveAllSemanticForRoutine(
       document.uri,
@@ -3231,7 +3231,7 @@ conexão.onReferences(params => profileRequest('references', async requestId => 
     requestId,
     document.uri
   );
-  if (workspaceRevision !== analysisRevision) {
+  if (revisãoDoEspaçoDeTrabalho !== analysisRevision) {
     return undefined;
   }
   const results: ReturnType<typeof Localização.create>[] = [];
@@ -3345,7 +3345,7 @@ conexão.onRenameRequest(params => profileRequest('rename', async (requestId): P
   }
 
   const directory = nomeDapasta(fileURLToPath(document.uri));
-  const analysisRevision = workspaceRevision;
+  const analysisRevision = revisãoDoEspaçoDeTrabalho;
   if (target.scope !== undefined) {
     await resolveAllSemanticForRoutine(
       document.uri,
@@ -3361,7 +3361,7 @@ conexão.onRenameRequest(params => profileRequest('rename', async (requestId): P
     requestId,
     document.uri
   );
-  if (workspaceRevision !== analysisRevision) {
+  if (revisãoDoEspaçoDeTrabalho !== analysisRevision) {
     return undefined;
   }
   const changes: NonNullable<EditarEspaçoDeTrabalho['changes']> = {};
@@ -3396,7 +3396,7 @@ function createDocumentSymbols(
 ): SímboloDoDocumento[] {
   const documentUri = document.uri;
   const cacheLookupStartedAt = mediçãoHabilitada ? desempenho.now() : 0;
-  const cachedSymbols = documentSymbolsCache.get(parsed);
+  const cachedSymbols = cacheDosSímbolosDoDocumento.get(parsed);
   logDocumentSymbolStage(
     requestId,
     documentUri,
@@ -3422,7 +3422,7 @@ function createDocumentSymbols(
       { cacheHit: false, ...metrics }
     );
   }
-  documentSymbolsCache.set(parsed, symbols);
+  cacheDosSímbolosDoDocumento.set(parsed, symbols);
   return symbols;
 }
 
@@ -3435,7 +3435,7 @@ async function getWorkspaceDocuments(
   const validationStartedAt = mediçãoHabilitada ? desempenho.now() : 0;
   const cachedIndex = índiceDoDocumentoDoEspaçoDeTrabalho;
   if (cachedIndex) {
-    const snapshot = workspaceDirectorySnapshots;
+    const snapshot = registrosDaSituaçãoDasPastasDoEspaçoDeTrabalho;
     const directories = [...snapshot.entries()];
     const [changedDirectory, changedOpenSource] = await Promise.all([
       Promise.all(directories.map(async ([directory, stamp]) => {
@@ -3488,7 +3488,7 @@ async function refreshWorkspaceDocuments(
   if (índiceDoDocumentoDoEspaçoDeTrabalho) {
     return índiceDoDocumentoDoEspaçoDeTrabalho;
   }
-  if (workspaceRefreshPromise) {
+  if (resultadoDaAtualizaçãoDoEspaçoDeTrabalho) {
     logDocumentSymbolStage(
       requestId,
       requestDocumentUri,
@@ -3496,19 +3496,19 @@ async function refreshWorkspaceDocuments(
       mediçãoHabilitada ? desempenho.now() : 0,
       { sharedPromise: true }
     );
-    return workspaceRefreshPromise;
+    return resultadoDaAtualizaçãoDoEspaçoDeTrabalho;
   }
 
   const refreshPromise = buildWorkspaceDocumentIndex(
     requestId,
     requestDocumentUri
   );
-  workspaceRefreshPromise = refreshPromise;
+  resultadoDaAtualizaçãoDoEspaçoDeTrabalho = refreshPromise;
   try {
     return await refreshPromise;
   } finally {
-    if (workspaceRefreshPromise === refreshPromise) {
-      workspaceRefreshPromise = undefined;
+    if (resultadoDaAtualizaçãoDoEspaçoDeTrabalho === refreshPromise) {
+      resultadoDaAtualizaçãoDoEspaçoDeTrabalho = undefined;
     }
   }
 }
@@ -3563,7 +3563,7 @@ async function buildWorkspaceDocumentIndex(
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>
 > {
   while (true) {
-    const revision = workspaceRevision;
+    const revision = revisãoDoEspaçoDeTrabalho;
     const startedAt = mediçãoHabilitada ? desempenho.now() : 0;
     const discoveryStartedAt = mediçãoHabilitada ? desempenho.now() : 0;
     logProfile({
@@ -3602,7 +3602,7 @@ async function buildWorkspaceDocumentIndex(
     const folders = await conexão.workspace.getWorkspaceFolders();
     const workspaceFolders = folders?.length
       ? folders
-      : startupWorkspaceFolders;
+      : pastasDeInicializaçãoDoEspaçoDeTrabalho;
     for (const folder of workspaceFolders) {
       addDirectory(fileURLToPath(folder.uri));
     }
@@ -3815,7 +3815,7 @@ async function buildWorkspaceDocumentIndex(
         if (parsed) {
           baseParseCacheHits++;
         } else {
-          const previousIndex = previousWorkspaceDocumentIndex;
+          const previousIndex = índiceAnteriorDoDocumentoDoEspaçoDeTrabalho;
           const previousDocument = previousIndex?.get(entry.uri);
           const previousSource = previousIndex
             ? workspaceDocumentSources.get(previousIndex)?.get(entry.uri)
@@ -3887,9 +3887,9 @@ async function buildWorkspaceDocumentIndex(
             analysis: entry.analysis,
             parsed
           })),
-          previousWorkspaceDocumentIndex,
-          previousWorkspaceDocumentIndex
-            ? workspaceDocumentSources.get(previousWorkspaceDocumentIndex)
+          índiceAnteriorDoDocumentoDoEspaçoDeTrabalho,
+          índiceAnteriorDoDocumentoDoEspaçoDeTrabalho
+            ? workspaceDocumentSources.get(índiceAnteriorDoDocumentoDoEspaçoDeTrabalho)
             : undefined,
           requestId,
           requestDocumentUri
@@ -3904,9 +3904,9 @@ async function buildWorkspaceDocumentIndex(
               source: entry.source,
               parsed
             })),
-            previousWorkspaceDocumentIndex,
-            previousWorkspaceDocumentIndex
-              ? workspaceDocumentSources.get(previousWorkspaceDocumentIndex)
+            índiceAnteriorDoDocumentoDoEspaçoDeTrabalho,
+            índiceAnteriorDoDocumentoDoEspaçoDeTrabalho
+              ? workspaceDocumentSources.get(índiceAnteriorDoDocumentoDoEspaçoDeTrabalho)
               : undefined
           )
           : new Map<string, {
@@ -4031,7 +4031,7 @@ async function buildWorkspaceDocumentIndex(
         event: 'workspace-refresh',
         requestId,
         requestDocumentUri,
-        accepted: revision === workspaceRevision,
+        accepted: revision === revisãoDoEspaçoDeTrabalho,
         startTimeMs: startedAt,
         endTimeMs,
         refreshMs: endTimeMs - startedAt,
@@ -4083,7 +4083,7 @@ async function buildWorkspaceDocumentIndex(
           } ms.`
       });
     }
-    if (revision !== workspaceRevision) {
+    if (revision !== revisãoDoEspaçoDeTrabalho) {
       continue;
     }
     índiceDoDocumentoDoEspaçoDeTrabalho = result;
@@ -4093,8 +4093,8 @@ async function buildWorkspaceDocumentIndex(
         [...result].map(([uri, entry]) => [uri, entry.document.getText()])
       )
     );
-    previousWorkspaceDocumentIndex = undefined;
-    workspaceDirectorySnapshots = directorySnapshots;
+    índiceAnteriorDoDocumentoDoEspaçoDeTrabalho = undefined;
+    registrosDaSituaçãoDasPastasDoEspaçoDeTrabalho = directorySnapshots;
     return result;
   }
 }
@@ -4271,7 +4271,7 @@ function pumpSemanticQueue(): void {
         semantics.unresolvedStatements--;
         invalidateParsedDocumentReferences(parsed);
         invalidateDocumentAnalysis(parsed);
-        documentSymbolsCache.delete(parsed);
+        cacheDosSímbolosDoDocumento.delete(parsed);
         if (documentosAnalisados.has(instrução.uri)) {
           documentosAnalisados.set(instrução.uri, parsed);
         }
@@ -4344,7 +4344,7 @@ async function ensureSemanticAtOffset(
   };
   const entry = cacheDaAnaliseDoCódigoFonte.get(uri);
   const semantics = entry?.semantics;
-  const requestedWorkspaceRevision = workspaceRevision;
+  const requestedWorkspaceRevision = revisãoDoEspaçoDeTrabalho;
   if (!entry || !semantics) {
     return isCurrentRequest();
   }
@@ -4365,7 +4365,7 @@ async function ensureSemanticAtOffset(
   await getWorkspaceDocuments(0, uri);
   return isCurrentRequest() &&
     cacheDaAnaliseDoCódigoFonte.get(uri) === entry &&
-    workspaceRevision === requestedWorkspaceRevision;
+    revisãoDoEspaçoDeTrabalho === requestedWorkspaceRevision;
 }
 
 function enqueueSemanticAtOffset(
