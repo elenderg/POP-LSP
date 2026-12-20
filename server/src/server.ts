@@ -93,17 +93,17 @@ const atrasoDoLoopDeEventos = mediçãoHabilitada
 let IdDaPróximaSolicitaçãoDeMedição = 0;
 let pendingProfileRequests = 0;
 type PrioridadeSemântica =
-  | 'request'
+  | 'solicitação'
   | 'cursor'
-  | 'nearby'
-  | 'visible'
-  | 'idle';
+  | 'proximidades'
+  | 'visível'
+  | 'ociosa';
 type SituaçãoDaResoluçãoSemântica =
-  | 'pending'
-  | 'queued'
-  | 'processing'
-  | 'resolved'
-  | 'invalid';
+  | 'pendente'
+  | 'enfileirada'
+  | 'processando'
+  | 'resolvida'
+  | 'inválida';
 
 interface InstruçãoSemânticaPreguiçosa {
   uri: string;
@@ -163,21 +163,21 @@ interface ParâmetrosSemânticosDaàreaDeVisualização {
     end: { line: number; character: number };
   }[];
 }
-const semanticPriorityValue: Record<PrioridadeSemântica, number> = {
-  request: 0,
+const valorDePrioridadeSemântica: Record<PrioridadeSemântica, number> = {
+  solicitação: 0,
   cursor: 1,
-  nearby: 2,
-  visible: 3,
-  idle: 4
+  proximidades: 2,
+  visível: 3,
+  ociosa: 4
 };
 const MensagemDeDiagnósticoDeCoberturaSemânticaIncompleta =
   'A análise semântica deste documento está incompleta; alguns diagnósticos podem ainda não estar disponíveis.';
 const filaSemântica: InstruçãosemânticaEnfileirada[] = [];
-let semanticQueueSequence = 0;
-let semanticQueueRunning = false;
-let semanticQueueDirty = false;
-let semanticIdleTimer: ReturnType<typeof setTimeout> | undefined;
-const semanticIdleDirectories = new Set<string>();
+let sequênciaDaFilaSemântica = 0;
+let filaSemânticaEmExecução = false;
+let filaSemanticaPrecisaSerAtualizada = false;
+let temporizadorDeInatividadeSemântica: ReturnType<typeof setTimeout> | undefined;
+const pastasAguardandoAnaliseSemântica = new Set<string>();
 const sourceAnalysisCache = new Map<string, InserçãoDeCacheDeAnáliseDeOrigem>();
 let workspaceDuplicateDeclarationsByUri = new Map<
   string,
@@ -1948,7 +1948,7 @@ conexão.onHover(params => profileRequest('hover', async requestId => {
   if (!await ensureSemanticAtOffset(
     document.uri,
     offset,
-    'request',
+    'solicitação',
     document
   )) {
     return undefined;
@@ -2205,7 +2205,7 @@ conexão.onCompletion((params: ParâmetrosDePreenchimento) =>
     if (!await ensureSemanticAtOffset(
       document.uri,
       document.offsetAt(params.position),
-      'request',
+      'solicitação',
       document
     )) {
       return [];
@@ -2707,7 +2707,7 @@ conexão.onDefinition(params => profileRequest('definition', async requestId => 
   if (!await ensureSemanticAtOffset(
     document.uri,
     offset,
-    'request',
+    'solicitação',
     document
   )) {
     return undefined;
@@ -2896,7 +2896,7 @@ conexão.onTypeDefinition(params => profileRequest('type-definition', async requ
   if (!await ensureSemanticAtOffset(
     document.uri,
     document.offsetAt(params.position),
-    'request',
+    'solicitação',
     document
   )) {
     return undefined;
@@ -2960,7 +2960,7 @@ conexão.onImplementation((params: ParâmetrosDeImplementação) =>
     if (!await ensureSemanticAtOffset(
       document.uri,
       document.offsetAt(params.position),
-      'request',
+      'solicitação',
       document
     )) {
       return undefined;
@@ -3190,7 +3190,7 @@ conexão.onReferences(params => profileRequest('references', async requestId => 
   if (!await ensureSemanticAtOffset(
     document.uri,
     offset,
-    'request',
+    'solicitação',
     document
   )) {
     return undefined;
@@ -3274,7 +3274,7 @@ conexão.onPrepareRename(params => profileRequest('prepare-rename', async reques
   if (!await ensureSemanticAtOffset(
     document.uri,
     offset,
-    'request',
+    'solicitação',
     document
   )) {
     return undefined;
@@ -3319,7 +3319,7 @@ conexão.onRenameRequest(params => profileRequest('rename', async (requestId): P
   if (!await ensureSemanticAtOffset(
     document.uri,
     offset,
-    'request',
+    'solicitação',
     document
   )) {
     return undefined;
@@ -4132,56 +4132,56 @@ function isSemanticStatementCurrent(
 }
 
 function enqueueSemanticStatement(
-  statement: InstruçãoSemânticaPreguiçosa,
-  priority: PrioridadeSemântica
+  intrução: InstruçãoSemânticaPreguiçosa,
+  prioridade: PrioridadeSemântica
 ): Promise<void> {
-  if (statement.status === 'resolved') {
+  if (intrução.status === 'resolvida') {
     return Promise.resolve();
   }
-  if (statement.status === 'invalid') {
+  if (intrução.status === 'inválida') {
     return Promise.reject(
-      new Error(`Semantic work is stale for ${statement.uri}.`)
+      new Error(`Semantic work is stale for ${intrução.uri}.`)
     );
   }
-  const priorityValue = semanticPriorityValue[priority];
-  if (statement.status === 'queued') {
-    statement.priority = priorityValue < semanticPriorityValue[statement.priority]
-      ? priority
-      : statement.priority;
-    const queued = filaSemântica.find(entry =>
-      entry.statement === statement
+  const priorityValue = valorDePrioridadeSemântica[prioridade];
+  if (intrução.status === 'enfileirada') {
+    intrução.priority = priorityValue < valorDePrioridadeSemântica[intrução.priority]
+      ? prioridade
+      : intrução.priority;
+    const enfileirada = filaSemântica.find(entry =>
+      entry.statement === intrução
     );
-    if (queued) {
-      queued.priority = Math.min(queued.priority, priorityValue);
-      semanticQueueDirty = true;
+    if (enfileirada) {
+      enfileirada.priority = Math.min(enfileirada.priority, priorityValue);
+      filaSemanticaPrecisaSerAtualizada = true;
     }
-    return statement.promise!;
+    return intrução.promise!;
   }
-  if (statement.status === 'processing') {
-    return statement.promise!;
+  if (intrução.status === 'processando') {
+    return intrução.promise!;
   }
 
-  statement.status = 'queued';
-  statement.priority = priority;
-  statement.promise = new Promise<void>((resolve, reject) => {
-    statement.resolve = resolve;
-    statement.reject = reject;
+  intrução.status = 'enfileirada';
+  intrução.priority = prioridade;
+  intrução.promise = new Promise<void>((resolve, reject) => {
+    intrução.resolve = resolve;
+    intrução.reject = reject;
   });
   filaSemântica.push({
-    statement,
+    statement: intrução,
     priority: priorityValue,
-    sequence: semanticQueueSequence++
+    sequence: sequênciaDaFilaSemântica++
   });
-  semanticQueueDirty = true;
+  filaSemanticaPrecisaSerAtualizada = true;
   pumpSemanticQueue();
-  return statement.promise;
+  return intrução.promise;
 }
 
 function pumpSemanticQueue(): void {
-  if (semanticQueueRunning) {
+  if (filaSemânticaEmExecução) {
     return;
   }
-  semanticQueueRunning = true;
+  filaSemânticaEmExecução = true;
   void (async () => {
     let processedSinceYield = 0;
     let firstItem = true;
@@ -4191,89 +4191,89 @@ function pumpSemanticQueue(): void {
         firstItem = false;
         processedSinceYield = 0;
       }
-      if (semanticQueueDirty) {
+      if (filaSemanticaPrecisaSerAtualizada) {
         filaSemântica.sort((first, second) =>
           second.priority - first.priority ||
           second.sequence - first.sequence
         );
-        semanticQueueDirty = false;
+        filaSemanticaPrecisaSerAtualizada = false;
       }
-      const queued = filaSemântica.pop();
-      if (!queued) {
+      const enfileirada = filaSemântica.pop();
+      if (!enfileirada) {
         continue;
       }
       processedSinceYield++;
-      const statement = queued.statement;
-      if (statement.status !== 'queued') {
+      const instrução = enfileirada.statement;
+      if (instrução.status !== 'enfileirada') {
         continue;
       }
       const previousStatement =
-        statement.routineState.statements[statement.index - 1];
-      if (previousStatement && previousStatement.status !== 'resolved') {
-        if (previousStatement.status === 'invalid') {
-          statement.status = 'invalid';
-          statement.reject?.(
-            new Error(`A semantic dependency is stale for ${statement.uri}.`)
+        instrução.routineState.statements[instrução.index - 1];
+      if (previousStatement && previousStatement.status !== 'resolvida') {
+        if (previousStatement.status === 'inválida') {
+          instrução.status = 'inválida';
+          instrução.reject?.(
+            new Error(`A semantic dependency is stale for ${instrução.uri}.`)
           );
           continue;
         }
         void enqueueSemanticStatement(
           previousStatement,
-          statement.priority
+          instrução.priority
         ).catch(error => conexão.console.error(
-          `Could not schedule a semantic dependency for ${statement.uri}: ${
+          `Não foi possível agendar uma dependência semântica para ${instrução.uri}: ${
             error instanceof Error ? error.message : String(error)
           }`
         ));
         filaSemântica.push({
-          statement,
-          priority: semanticPriorityValue[statement.priority],
-          sequence: semanticQueueSequence++
+          statement: instrução,
+          priority: valorDePrioridadeSemântica[instrução.priority],
+          sequence: sequênciaDaFilaSemântica++
         });
-        semanticQueueDirty = true;
+        filaSemanticaPrecisaSerAtualizada = true;
         continue;
       }
-      if (!isSemanticStatementCurrent(statement)) {
-        statement.status = 'invalid';
-        statement.resolve?.();
+      if (!isSemanticStatementCurrent(instrução)) {
+        instrução.status = 'inválida';
+        instrução.resolve?.();
         continue;
       }
 
-      statement.status = 'processing';
+      instrução.status = 'processando';
       const startedAt = mediçãoHabilitada ? desempenho.now() : 0;
       try {
-        const analysis = statement.sourceAnalysis;
+        const analysis = instrução.sourceAnalysis;
         const parsed = analysis.parsed;
         const semantics = analysis.semantics;
         if (!parsed || !semantics) {
           throw new Error(
-            `Semantic work state is missing for ${statement.uri}.`
+            `Semantic work state is missing for ${instrução.uri}.`
           );
         }
         const result = resolveRoutineStatementWorkItem(
           parsed.parserSource,
-          statement.routineState.declaration,
-          statement.workItem,
+          instrução.routineState.declaration,
+          instrução.workItem,
           semantics.routineCandidates ??=
             semantics.createRoutineCandidates(),
           semantics.globalVariables,
           parsed.symbols,
-          statement.routineState.state,
-          statement.index === statement.routineState.statements.length - 1,
+          instrução.routineState.state,
+          instrução.index === instrução.routineState.statements.length - 1,
           true,
           semantics.globalVariableSymbols
         );
-        statement.routineState.state = result.state;
-        statement.stateAfter = result.state;
-        statement.diagnostics = result.diagnostics;
+        instrução.routineState.state = result.state;
+        instrução.stateAfter = result.state;
+        instrução.diagnostics = result.diagnostics;
         parsed.diagnostics.push(...result.diagnostics);
-        statement.status = 'resolved';
+        instrução.status = 'resolvida';
         semantics.unresolvedStatements--;
         invalidateParsedDocumentReferences(parsed);
         invalidateDocumentAnalysis(parsed);
         documentSymbolsCache.delete(parsed);
-        if (documentosAnalisados.has(statement.uri)) {
-          documentosAnalisados.set(statement.uri, parsed);
+        if (documentosAnalisados.has(instrução.uri)) {
+          documentosAnalisados.set(instrução.uri, parsed);
         }
         if (workspaceDocumentIndex) {
           const previousIndex = workspaceDocumentIndex;
@@ -4291,34 +4291,34 @@ function pumpSemanticQueue(): void {
           result.diagnostics.length > 0 ||
           semantics.unresolvedStatements === 0
         ) {
-          publishLazyDiagnostics(statement.uri);
+          publishLazyDiagnostics(instrução.uri);
         }
         if (mediçãoHabilitada) {
           logProfile({
             event: 'semantic-statement-resolution',
-            documentUri: statement.uri,
-            routineStart: statement.routineState.declaration.range.start,
-            statementStart: statement.workItem.range.start,
-            statementEnd: statement.workItem.range.end,
-            priority: semanticPriorityValue[statement.priority],
+            documentUri: instrução.uri,
+            routineStart: instrução.routineState.declaration.range.start,
+            statementStart: instrução.workItem.range.start,
+            statementEnd: instrução.workItem.range.end,
+            priority: valorDePrioridadeSemântica[instrução.priority],
             elapsedMs: desempenho.now() - startedAt,
             diagnostics: result.diagnostics.length,
             pendingStatements: semantics.unresolvedStatements
           });
         }
-        statement.resolve?.();
+        instrução.resolve?.();
       } catch (error) {
-        statement.status = 'invalid';
-        statement.reject?.(error);
+        instrução.status = 'inválida';
+        instrução.reject?.(error);
         throw error;
       }
     }
   })().catch(error => {
     conexão.console.error(
-      `Semantic queue failed: ${error instanceof Error ? error.message : String(error)}`
+      `Resolução semântica falhou: ${error instanceof Error ? error.message : String(error)}`
     );
   }).finally(() => {
-    semanticQueueRunning = false;
+    filaSemânticaEmExecução = false;
     if (filaSemântica.length > 0) {
       pumpSemanticQueue();
     }
@@ -4328,7 +4328,7 @@ function pumpSemanticQueue(): void {
 async function ensureSemanticAtOffset(
   uri: string,
   offset: number,
-  priority: PrioridadeSemântica = 'request',
+  priority: PrioridadeSemântica = 'solicitação',
   requestedDocument = documentos.get(uri)
 ): Promise<boolean> {
   const requestedVersion = requestedDocument?.version;
@@ -4387,7 +4387,7 @@ function enqueueSemanticAtOffset(
       routine.statements[index],
       priority
     ).catch(error => conexão.console.error(
-      `Could not resolve a queued statement in ${uri}: ${
+      `Não foi possível resolver uma instrução enfileirada em ${uri}: ${
         error instanceof Error ? error.message : String(error)
       }`
     ));
@@ -4419,7 +4419,7 @@ function enqueueSemanticNeighborhood(
     enqueueSemanticAtOffset(
       uri,
       routine.statements[target].workItem.range.start,
-      target === index ? 'cursor' : 'nearby'
+      target === index ? 'cursor' : 'proximidades'
     );
   }
 }
@@ -4439,7 +4439,7 @@ function enqueueSemanticRange(
         enqueueSemanticAtOffset(
           uri,
           statement.workItem.range.start,
-          'visible'
+          'visível'
         );
       }
     }
@@ -4449,7 +4449,7 @@ function enqueueSemanticRange(
 async function resolveAllSemanticForRoutine(
   uri: string,
   routineStart: number,
-  priority: PrioridadeSemântica = 'request'
+  priority: PrioridadeSemântica = 'solicitação'
 ): Promise<void> {
   const routine = sourceAnalysisCache.get(uri)?.semantics?.routines.find(
     candidate => candidate.declaration.range.start === routineStart
@@ -4463,7 +4463,7 @@ async function resolveAllSemanticForRoutine(
 
 async function resolveAllSemanticInDocument(
   uri: string,
-  priority: PrioridadeSemântica = 'request'
+  priority: PrioridadeSemântica = 'solicitação'
 ): Promise<void> {
   const statements = sourceAnalysisCache.get(uri)?.semantics?.routines
     .flatMap(routine => routine.statements) ?? [];
@@ -4474,7 +4474,7 @@ async function resolveAllSemanticInDocument(
 
 async function resolveAllSemanticInDirectory(
   directory: string,
-  priority: PrioridadeSemântica = 'request'
+  priority: PrioridadeSemântica = 'solicitação'
 ): Promise<void> {
   const statements: InstruçãoSemânticaPreguiçosa[] = [];
   for (const [uri, analysis] of sourceAnalysisCache) {
@@ -4491,24 +4491,24 @@ async function resolveAllSemanticInDirectory(
 }
 
 function scheduleIdleSemanticSweep(directory: string): void {
-  semanticIdleDirectories.add(directory);
-  if (semanticIdleTimer) {
+  pastasAguardandoAnaliseSemântica.add(directory);
+  if (temporizadorDeInatividadeSemântica) {
     return;
   }
-  semanticIdleTimer = setTimeout(() => {
-    semanticIdleTimer = undefined;
+  temporizadorDeInatividadeSemântica = setTimeout(() => {
+    temporizadorDeInatividadeSemântica = undefined;
     queueNextIdleSemanticStatement();
   }, 1200);
-  semanticIdleTimer.unref();
+  temporizadorDeInatividadeSemântica.unref();
 }
 
 function queueNextIdleSemanticStatement(): void {
-  if (filaSemântica.length > 0 || semanticQueueRunning) {
-    semanticIdleTimer = setTimeout(queueNextIdleSemanticStatement, 100);
-    semanticIdleTimer.unref();
+  if (filaSemântica.length > 0 || filaSemânticaEmExecução) {
+    temporizadorDeInatividadeSemântica = setTimeout(queueNextIdleSemanticStatement, 100);
+    temporizadorDeInatividadeSemântica.unref();
     return;
   }
-  for (const directory of semanticIdleDirectories) {
+  for (const directory of pastasAguardandoAnaliseSemântica) {
     let nextStatement: InstruçãoSemânticaPreguiçosa | undefined;
     for (const [uri, analysis] of sourceAnalysisCache) {
       if (nomeDapasta(fileURLToPath(uri)) !== directory) {
@@ -4516,22 +4516,22 @@ function queueNextIdleSemanticStatement(): void {
       }
       nextStatement = analysis.semantics?.routines
         .flatMap(routine => routine.statements)
-        .find(statement => statement.status === 'pending');
+        .find(statement => statement.status === 'pendente');
       if (nextStatement) {
         break;
       }
     }
     if (!nextStatement) {
-      semanticIdleDirectories.delete(directory);
+      pastasAguardandoAnaliseSemântica.delete(directory);
       continue;
     }
-    void enqueueSemanticStatement(nextStatement, 'idle')
+    void enqueueSemanticStatement(nextStatement, 'ociosa')
       .then(() => {
-        semanticIdleTimer = setTimeout(queueNextIdleSemanticStatement, 40);
-        semanticIdleTimer.unref();
+        temporizadorDeInatividadeSemântica = setTimeout(queueNextIdleSemanticStatement, 40);
+        temporizadorDeInatividadeSemântica.unref();
       })
       .catch(error => conexão.console.error(
-        `Idle semantic resolution failed: ${
+        `A resolução semântica ociosa falhou: ${
           error instanceof Error ? error.message : String(error)
         }`
       ));
@@ -4583,8 +4583,8 @@ function createLazyDocumentSemantics(
       routineState,
       workItem,
       index,
-      status: 'pending',
-      priority: 'idle',
+      status: 'pendente',
+      priority: 'ociosa',
       diagnostics: []
     }));
     return routineState;
@@ -4636,7 +4636,7 @@ function reuseResolvedSemanticPrefix(
       const prior = oldRoutine.statements[prefixLength];
       if (
         !prior ||
-        prior.status !== 'resolved' ||
+        prior.status !== 'resolvida' ||
         prior.workItem.range.start !== current.workItem.range.start ||
         prior.workItem.range.end !== current.workItem.range.end ||
         previous.source.slice(
@@ -4649,7 +4649,7 @@ function reuseResolvedSemanticPrefix(
       ) {
         break;
       }
-      current.status = 'resolved';
+      current.status = 'resolvida';
       current.diagnostics = [...prior.diagnostics];
       current.stateAfter = prior.stateAfter;
       prefixLength++;
