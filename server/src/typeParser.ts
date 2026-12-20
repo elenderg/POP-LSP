@@ -702,7 +702,7 @@ function isNumberTypeName(name: string): boolean {
   return normalizedName === 'número' || normalizedName === normalizeTypeName(pluralize('número'));
 }
 
-export interface ParsedDocument {
+export interface AnalisarDocumento {
   parserSource: string;
   declarations: TypeDeclaration[];
   globalVariables: GlobalVariableDeclaration[];
@@ -761,12 +761,12 @@ export interface ParseOptions {
   ) => void;
   reusableSemanticRegions?: {
     source: string;
-    parsed: ParsedDocument;
+    parsed: AnalisarDocumento;
     regionKeys: ReadonlySet<string>;
   };
   reusableDeclarationRegions?: {
     source: string;
-    parsed: ParsedDocument;
+    parsed: AnalisarDocumento;
   };
   reusableRoutineRegions?: {
     source: string;
@@ -2286,7 +2286,7 @@ export function parseTypeDeclarations(
   workspaceSymbols?: ParserSymbolCatalog,
   onProfile?: (metrics: ParsePerformanceMetrics) => void,
   options: ParseOptions = {}
-): ParsedDocument {
+): AnalisarDocumento {
   const totalStartedAt = options.onProgress ? performance.now() : 0;
   options.onProgress?.('a análise total do documento', 'start');
   const syntax = parseTypeDeclarationSyntax(
@@ -2318,7 +2318,7 @@ export function resolveTypeDeclarationSyntax(
   workspaceSymbols?: ParserSymbolCatalog,
   onProfile?: (metrics: ParsePerformanceMetrics) => void,
   options: ParseOptions = {}
-): ParsedDocument {
+): AnalisarDocumento {
   const totalStartedAt = options.onProgress ? performance.now() : 0;
   options.onProgress?.('a análise total do documento', 'start');
   const parsed = resolveTypeDeclarationSyntaxCore(
@@ -2346,7 +2346,7 @@ function resolveTypeDeclarationSyntaxCore(
   onProfile: ((metrics: ParsePerformanceMetrics) => void) | undefined,
   options: ParseOptions,
   preserveSyntax: boolean
-): ParsedDocument {
+): AnalisarDocumento {
   if (syntax.source !== source) {
     throw new Error('Syntax snapshot does not match the source document.');
   }
@@ -2648,7 +2648,7 @@ function resolveTypeDeclarationSyntaxCore(
   const routineResolutionFinishedAt = onProfile || options.onProgress
     ? performance.now()
     : 0;
-  const parsedDocument: ParsedDocument = {
+  const parsedDocument: AnalisarDocumento = {
     parserSource,
     declarations,
     globalVariables,
@@ -2677,7 +2677,7 @@ function resolveTypeDeclarationSyntaxCore(
   ] = 'not-requested';
   let routineVerificationStartedAt = 0;
   let routineVerificationMs = 0;
-  let verificationFallback: ParsedDocument | undefined;
+  let verificationFallback: AnalisarDocumento | undefined;
   if (
     options.verifyIncrementalRoutineResolution &&
     (reusedRoutines.size > 0 || reusedSemanticRegionKeys.size > 0)
@@ -2742,7 +2742,7 @@ function resolveTypeDeclarationSyntaxCore(
       ancestors.delete(value);
       return snapshot;
     };
-    const getSnapshot = (parsed: ParsedDocument) => ({
+    const getSnapshot = (parsed: AnalisarDocumento) => ({
       declarations: parsed.declarations,
       globalVariables: parsed.globalVariables,
       routines: parsed.routines.map(routine =>
@@ -12484,7 +12484,7 @@ function trimTrailingWord(source: string, range: SourceRange, word: string): Sou
 }
 
 export function findRoutineDeclarationAtOffset(
-  parsedDocument: ParsedDocument,
+  parsedDocument: AnalisarDocumento,
   offset: number
 ): RoutineDeclaration | undefined {
   for (const routine of parsedDocument.routines) {
@@ -12506,7 +12506,7 @@ export function findRoutineDeclarationAtOffset(
 }
 
 export function findRoutineFieldAtOffset(
-  parsedDocument: ParsedDocument,
+  parsedDocument: AnalisarDocumento,
   offset: number
 ): TypeField | undefined {
   for (const routine of parsedDocument.routines) {
@@ -12551,7 +12551,7 @@ export function findRoutineFieldAtOffset(
 }
 
 export function findTypeDefinitionReferenceAtOffset(
-  parsedDocument: ParsedDocument,
+  parsedDocument: AnalisarDocumento,
   offset: number
 ): TypeReference | undefined {
   for (const declaration of parsedDocument.globalVariables) {
@@ -12614,7 +12614,7 @@ export function findTypeDefinitionReferenceAtOffset(
 }
 
 export function findTypeDeclarationBaseAtOffset(
-  parsedDocument: ParsedDocument,
+  parsedDocument: AnalisarDocumento,
   offset: number
 ): TypeReference | undefined {
   return parsedDocument.declarations.find(declaration =>
@@ -14293,7 +14293,7 @@ function greatestCommonDivisor(first: bigint, second: bigint): bigint {
 }
 
 export function findTypeReferenceAtOffset(
-  parsedDocument: ParsedDocument,
+  parsedDocument: AnalisarDocumento,
   offset: number
 ): TypeReference | undefined {
   for (const declaration of parsedDocument.declarations) {
@@ -14431,21 +14431,21 @@ export function findTypeReferenceAtOffset(
   return undefined;
 }
 
-const parsedReferencesCache = new WeakMap<ParsedDocument, ParsedReference[]>();
+const parsedReferencesCache = new WeakMap<AnalisarDocumento, ParsedReference[]>();
 const fieldOwnersByDocument = new WeakMap<
-  ParsedDocument,
+  AnalisarDocumento,
   WeakMap<TypeField, string>
 >();
 
 export function invalidateParsedDocumentReferences(
-  parsed: ParsedDocument
+  parsed: AnalisarDocumento
 ): void {
   parsedReferencesCache.delete(parsed);
   fieldOwnersByDocument.delete(parsed);
 }
 
 export function getParsedReferences(
-  parsed: ParsedDocument,
+  parsed: AnalisarDocumento,
   onProfile?: (metrics: ParsedReferencesMetrics) => void
 ): ParsedReference[] {
   const startedAt = onProfile ? performance.now() : 0;
@@ -14711,7 +14711,7 @@ export function getParsedReferences(
 }
 
 
-function findFieldOwner(field: TypeField, parsed: ParsedDocument): string | undefined {
+function findFieldOwner(field: TypeField, parsed: AnalisarDocumento): string | undefined {
   let owners = fieldOwnersByDocument.get(parsed);
   if (!owners) {
     owners = new WeakMap();

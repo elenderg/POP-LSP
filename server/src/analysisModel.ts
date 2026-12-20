@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import {
   GlobalVariableDeclaration,
   GlobalVariableLiteral,
-  ParsedDocument,
+  AnalisarDocumento,
   ParsedReference,
   ParserDiagnostic,
   RoutineAssignment,
@@ -265,7 +265,7 @@ export class DeclarationDependencyGraph {
   constructor(documents: Iterable<{
     uri: string;
     directory: string;
-    parsed: ParsedDocument;
+    parsed: AnalisarDocumento;
     analysis?: DocumentAnalysis;
   }>) {
     const workspaceDocuments = [...documents];
@@ -697,7 +697,7 @@ export function getWorkspaceDuplicateDeclarations(
   documents: Iterable<{
     uri: string;
     directory: string;
-    parsed: ParsedDocument;
+    parsed: AnalisarDocumento;
   }>
 ): Map<string, WorkspaceDuplicateDeclaration[]> {
   const declarationsByDirectory = new Map<string, Map<string, {
@@ -831,7 +831,7 @@ export class WorkspaceAnalysisIndex {
     documents: Iterable<{
       uri: string;
       directory: string;
-      parsed?: ParsedDocument;
+      parsed?: AnalisarDocumento;
       analysis?: DocumentAnalysis;
     }>
   ) {
@@ -1445,11 +1445,11 @@ export class WorkspaceAnalysisIndex {
 }
 
 const documentAnalysisCache = new WeakMap<
-  ParsedDocument,
+  AnalisarDocumento,
   Map<number, DocumentAnalysis>
 >();
 
-export function invalidateDocumentAnalysis(parsed: ParsedDocument): void {
+export function invalidateDocumentAnalysis(parsed: AnalisarDocumento): void {
   documentAnalysisCache.delete(parsed);
 }
 
@@ -1780,7 +1780,7 @@ function addExpressionNodes(
 }
 
 export function getDocumentAnalysis(
-  parsed: ParsedDocument,
+  parsed: AnalisarDocumento,
   sourceLength = getDocumentSourceEnd(parsed),
   onProfile?: (metrics: DocumentAnalysisMetrics) => void
 ): DocumentAnalysis {
@@ -2998,7 +2998,7 @@ export function getDocumentAnalysis(
   return analysis;
 }
 
-function getDocumentSourceEnd(parsed: ParsedDocument): number {
+function getDocumentSourceEnd(parsed: AnalisarDocumento): number {
   let end = 0;
   for (const declaration of parsed.declarations) {
     end = Math.max(end, declaration.range.end);
