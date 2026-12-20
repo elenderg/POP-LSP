@@ -57,7 +57,7 @@ import {
 } from './typeParser';
 import {
   DeclarationRegionNode,
-  DeclarationDependencyGraph,
+  DeclarationDependencyGraph as GrafoDeDependênciasDasDeclaracões,
   getWorkspaceDuplicateDeclarations,
   DocumentAnalysisMetrics,
   getDocumentAnalysis,
@@ -65,7 +65,7 @@ import {
   SyntaxNode,
   WorkspaceDuplicateDeclaration,
   WorkspaceDeclarationChange,
-  WorkspaceAnalysisIndex
+  WorkspaceAnalysisIndex as ÍndiceDeAnáliseDoEspaçoDeTrabalho
 } from './analysisModel';
 import { isCurrentDocumentSnapshot } from './documentDiagnostics';
 import { buildDocumentSymbols } from './documentSymbols';
@@ -218,11 +218,11 @@ const índiceDoTipoDeTokenSemântico = new Map(
 );
 const índicesDeAnáliseDoEspaçoDeTrabalho = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
-  WorkspaceAnalysisIndex
+  ÍndiceDeAnáliseDoEspaçoDeTrabalho
 >();
 const gráficosDeDependênciaDasDeclaraçõesDoEspaçoDeTrabalho = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
-  DeclarationDependencyGraph
+  GrafoDeDependênciasDasDeclaracões
 >();
 const itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
@@ -311,18 +311,18 @@ async function interromperAnalisadorDeDesempenhoDaCpu(): Promise<void> {
         profile: object;
       }>(sessão, 'Profiler.stop');
 
-      const filename = juntar(
+      const nomeDoArquivo = juntar(
         pastaTemporária(),
         `pop-lsp-${process.pid}-${Date.now()}.cpuprofile`
       );
 
       gravarDadosDeFormaSíncronaNoArquivo(
-        filename,
+        nomeDoArquivo,
         JSON.stringify(resultado.profile)
       );
 
       console.log(
-        `[POP-LSP CPU PROF] Perfil salvo: ${filename}`
+        `[POP-LSP CPU PROF] Perfil salvo: ${nomeDoArquivo}`
       );
     } catch (erro) {
       console.error(
@@ -366,89 +366,89 @@ process.on('uncaughtExceptionMonitor', (error, origin) => {
 
 
 function medirDeDesempenhoDaAnáliseDoDocumento(
-  requestId: number,
-  requestDocumentUri: string,
-  documentUri = requestDocumentUri
-): ((metrics: DocumentAnalysisMetrics) => void) | undefined {
+  idDaSolicitação: number,
+  uriDoDocumentoSolicitado: string,
+  uriDoDocumento = uriDoDocumentoSolicitado
+): ((métricas: DocumentAnalysisMetrics) => void) | undefined {
   if (!mediçãoHabilitada) {
     return undefined;
   }
-  return metrics => logProfile({
+  return métricas => logProfile({
     event: 'document-analysis-index',
-    requestId,
-    requestDocumentUri,
-    documentUri,
-    ...metrics
+    requestId: idDaSolicitação,
+    requestDocumentUri: uriDoDocumentoSolicitado,
+    documentUri: uriDoDocumento,
+    ...métricas
   });
 }
 
 function encontrarReferênciaNoDocumento(
-  parsed: DocumentoAnalisado,
-  offset: number,
-  requestId: number,
-  documentUri: string,
-  sourceLength?: number,
-  kind?: ParsedReference['kind']
+  analisado: DocumentoAnalisado,
+  deslocamento: number,
+  idDaSolicitação: number,
+  uriDoDocumento: string,
+  tamanhoDoCódigoFonte?: number,
+  categoria?: ParsedReference['kind']
 ) {
   return getDocumentAnalysis(
-    parsed,
-    sourceLength,
-    medirDeDesempenhoDaAnáliseDoDocumento(requestId, documentUri)
-  ).findReferenceAt(offset, kind);
+    analisado,
+    tamanhoDoCódigoFonte,
+    medirDeDesempenhoDaAnáliseDoDocumento(idDaSolicitação, uriDoDocumento)
+  ).findReferenceAt(deslocamento, categoria);
 }
 
-function getWorkspaceAnalysisIndex(
-  workspaceDocuments: Map<
+function obterÍndiceDeAnáliseDoEspaçoDeTrabalho(
+  documentosoEspaçoDeTrabalho: Map<
     string,
     { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
   >,
-  requestId = 0,
-  requestDocumentUri = ''
-): WorkspaceAnalysisIndex {
-  const cachedIndex = índicesDeAnáliseDoEspaçoDeTrabalho.get(workspaceDocuments);
-  if (cachedIndex) {
+  idDaSolicitação = 0,
+  uriDoDocumentoSolicitado = ''
+): ÍndiceDeAnáliseDoEspaçoDeTrabalho {
+  const índiceEmCache = índicesDeAnáliseDoEspaçoDeTrabalho.get(documentosoEspaçoDeTrabalho);
+  if (índiceEmCache) {
     logProfile({
       event: 'workspace-reference-index',
-      requestId,
-      requestDocumentUri,
+      requestId: idDaSolicitação,
+      requestDocumentUri: uriDoDocumentoSolicitado,
       durationMs: 0,
-      documents: cachedIndex.documentCount,
-      references: cachedIndex.referenceCount,
-      dependencyEdges: cachedIndex.dependencyCount,
+      documents: índiceEmCache.documentCount,
+      references: índiceEmCache.referenceCount,
+      dependencyEdges: índiceEmCache.dependencyCount,
       cacheHit: true
     });
-    return cachedIndex;
+    return índiceEmCache;
   }
-  const startedAt = mediçãoHabilitada ? desempenho.now() : 0;
-  const index = new WorkspaceAnalysisIndex(
-    [...workspaceDocuments.values()].map(({ document, parsed }) => ({
-      uri: document.uri,
-      directory: nomeDapasta(fileURLToPath(document.uri)),
-      parsed
+  const iniciadoÀs = mediçãoHabilitada ? desempenho.now() : 0;
+  const índice = new ÍndiceDeAnáliseDoEspaçoDeTrabalho(
+    [...documentosoEspaçoDeTrabalho.values()].map(({ document: documento, parsed: analisado                                        }) => ({
+      uri: documento.uri,
+      directory: nomeDapasta(fileURLToPath(documento.uri)),
+      parsed: analisado
     }))
   );
-  índicesDeAnáliseDoEspaçoDeTrabalho.set(workspaceDocuments, index);
+  índicesDeAnáliseDoEspaçoDeTrabalho.set(documentosoEspaçoDeTrabalho, índice);
   logProfile({
     event: 'workspace-reference-index',
-    requestId,
-    requestDocumentUri,
-    durationMs: mediçãoHabilitada ? desempenho.now() - startedAt : 0,
-    documents: index.documentCount,
-    references: index.referenceCount,
-    dependencyEdges: index.dependencyCount,
+    requestId: idDaSolicitação,
+    requestDocumentUri: uriDoDocumentoSolicitado,
+    durationMs: mediçãoHabilitada ? desempenho.now() - iniciadoÀs : 0,
+    documents: índice.documentCount,
+    references: índice.referenceCount,
+    dependencyEdges: índice.dependencyCount,
     cacheHit: false
   });
-  return index;
+  return índice;
 }
 
-function getWorkspaceDeclarationDependencyGraph(
-  workspaceDocuments: Map<
+function obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(
+  documentosDoEspaçoDeTrabalho: Map<
     string,
     { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
   >
-): DeclarationDependencyGraph {
+): GrafoDeDependênciasDasDeclaracões {
   const cachedGraph = gráficosDeDependênciaDasDeclaraçõesDoEspaçoDeTrabalho.get(
-    workspaceDocuments
+    documentosDoEspaçoDeTrabalho
   );
   if (cachedGraph) {
     logProfile({
@@ -461,90 +461,90 @@ function getWorkspaceDeclarationDependencyGraph(
     });
     return cachedGraph;
   }
-  const startedAt = mediçãoHabilitada ? desempenho.now() : 0;
-  const graph = new DeclarationDependencyGraph(
-    [...workspaceDocuments.values()].map(({ document, parsed }) => ({
-      uri: document.uri,
-      directory: nomeDapasta(fileURLToPath(document.uri)),
-      parsed
+  const iniciadoÀs = mediçãoHabilitada ? desempenho.now() : 0;
+  const grafo = new GrafoDeDependênciasDasDeclaracões(
+    [...documentosDoEspaçoDeTrabalho.values()].map(({ document: documento, parsed: analisado }) => ({
+      uri: documento.uri,
+      directory: nomeDapasta(fileURLToPath(documento.uri)),
+      parsed: analisado
     }))
   );
-  gráficosDeDependênciaDasDeclaraçõesDoEspaçoDeTrabalho.set(workspaceDocuments, graph);
+  gráficosDeDependênciaDasDeclaraçõesDoEspaçoDeTrabalho.set(documentosDoEspaçoDeTrabalho, grafo);
   logProfile({
     event: 'declaration-region-graph',
-    durationMs: mediçãoHabilitada ? desempenho.now() - startedAt : 0,
-    regions: graph.nodes.length,
-    dependencyEdges: graph.edges.length,
-    unresolvedReferences: graph.unresolvedReferenceCount,
+    durationMs: mediçãoHabilitada ? desempenho.now() - iniciadoÀs : 0,
+    regions: grafo.nodes.length,
+    dependencyEdges: grafo.edges.length,
+    unresolvedReferences: grafo.unresolvedReferenceCount,
     cacheHit: false
   });
-  return graph;
+  return grafo;
 }
 
-interface DeclarationSurfaceEntry {
-  change: WorkspaceDeclarationChange;
-  fingerprints: string[];
+interface RegistroDasCaracterísticasDaDeclaração {
+  alteração: WorkspaceDeclarationChange;
+  características: string[];
 }
 
-function normalizeDeclarationText(
-  source: string,
-  range: { start: number; end: number },
-  commentRanges: readonly { start: number; end: number }[]
+function padronizarTextoDaDeclaração(
+  fonte: string,
+  intervalo: { start: number; end: number },
+  intervalosDoComentário: readonly { start: number; end: number }[]
 ): string {
-  const comments = commentRanges.filter(comment =>
-    comment.start < range.end && comment.end > range.start
+  const comentários = intervalosDoComentário.filter(comentário =>
+    comentário.start < intervalo.end && comentário.end > intervalo.start
   );
-  let normalized = '';
+  let padronizado = '';
   let inString = false;
-  let pendingWhitespace = false;
+  let espaçoEmBrancoPendente = false;
   let commentIndex = 0;
-  for (let offset = range.start; offset < range.end; offset++) {
+  for (let offset = intervalo.start; offset < intervalo.end; offset++) {
     while (
-      commentIndex < comments.length &&
-      comments[commentIndex].end <= offset
+      commentIndex < comentários.length &&
+      comentários[commentIndex].end <= offset
     ) {
       commentIndex++;
     }
-    const comment = comments[commentIndex];
+    const comment = comentários[commentIndex];
     if (comment && offset >= comment.start && offset < comment.end) {
-      pendingWhitespace = true;
+      espaçoEmBrancoPendente = true;
       continue;
     }
-    const character = source[offset];
+    const character = fonte[offset];
     if (inString) {
-      normalized += character;
-      if (character === '"' && source[offset + 1] === '"') {
-        normalized += source[++offset];
+      padronizado += character;
+      if (character === '"' && fonte[offset + 1] === '"') {
+        padronizado += fonte[++offset];
       } else if (character === '"') {
         inString = false;
       }
       continue;
     }
     if (character === '"') {
-      if (pendingWhitespace && normalized.length > 0) {
-        normalized += ' ';
+      if (espaçoEmBrancoPendente && padronizado.length > 0) {
+        padronizado += ' ';
       }
-      pendingWhitespace = false;
-      normalized += character;
+      espaçoEmBrancoPendente = false;
+      padronizado += character;
       inString = true;
     } else if (/\s/u.test(character)) {
-      pendingWhitespace = true;
+      espaçoEmBrancoPendente = true;
     } else {
-      if (pendingWhitespace && normalized.length > 0) {
-        normalized += ' ';
+      if (espaçoEmBrancoPendente && padronizado.length > 0) {
+        padronizado += ' ';
       }
-      pendingWhitespace = false;
-      normalized += character;
+      espaçoEmBrancoPendente = false;
+      padronizado += character;
     }
   }
-  return normalized.trim();
+  return padronizado.trim();
 }
 
 function getDeclarationSurface(
   parsed: DocumentoAnalisado | undefined,
   source: string
-): Map<string, DeclarationSurfaceEntry> {
-  const declarations = new Map<string, DeclarationSurfaceEntry>();
+): Map<string, RegistroDasCaracterísticasDaDeclaração> {
+  const declarations = new Map<string, RegistroDasCaracterísticasDaDeclaração>();
   if (!parsed) {
     return declarations;
   }
@@ -566,9 +566,9 @@ function getDeclarationSurface(
         : undefined
     };
     const key = JSON.stringify(change);
-    const entry = declarations.get(key) ?? { change, fingerprints: [] };
-    entry.fingerprints.push(JSON.stringify([
-      normalizeDeclarationText(source, range, parsed.commentRanges ?? []),
+    const entry = declarations.get(key) ?? { alteração: change, características: [] };
+    entry.características.push(JSON.stringify([
+      padronizarTextoDaDeclaração(source, range, parsed.commentRanges ?? []),
       semanticShape
     ]));
     declarations.set(key, entry);
@@ -678,7 +678,7 @@ function getDeclarationSurface(
     }
   }
   for (const entry of declarations.values()) {
-    entry.fingerprints.sort();
+    entry.características.sort();
   }
   return declarations;
 }
@@ -786,22 +786,22 @@ function getSelectiveContextReuseUris(
       if (
         previousDeclaration &&
         currentDeclaration &&
-        JSON.stringify(previousDeclaration.fingerprints) ===
-        JSON.stringify(currentDeclaration.fingerprints)
+        JSON.stringify(previousDeclaration.características) ===
+        JSON.stringify(currentDeclaration.características)
       ) {
         continue;
       }
       if (previousDeclaration) {
-        declarationChangesByKey.set(key, previousDeclaration.change);
+        declarationChangesByKey.set(key, previousDeclaration.alteração);
       }
       if (currentDeclaration) {
-        declarationChangesByKey.set(key, currentDeclaration.change);
+        declarationChangesByKey.set(key, currentDeclaration.alteração);
       }
     }
   }
   const declarationChanges = [...declarationChangesByKey.values()];
-  const previousIndex = getWorkspaceAnalysisIndex(previous);
-  const regionGraph = getWorkspaceDeclarationDependencyGraph(previous);
+  const previousIndex = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(previous);
+  const regionGraph = obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(previous);
   const affected = new Set<string>();
   const regionAffected = new Set<string>();
   const changedRegionIds = declarationChanges.length > 0
@@ -943,22 +943,22 @@ function getReusableSemanticRegionSnapshots(
       if (
         oldDeclaration &&
         newDeclaration &&
-        JSON.stringify(oldDeclaration.fingerprints) ===
-        JSON.stringify(newDeclaration.fingerprints)
+        JSON.stringify(oldDeclaration.características) ===
+        JSON.stringify(newDeclaration.características)
       ) {
         continue;
       }
       if (oldDeclaration) {
-        changesByKey.set(key, oldDeclaration.change);
+        changesByKey.set(key, oldDeclaration.alteração);
       }
       if (newDeclaration) {
-        changesByKey.set(key, newDeclaration.change);
+        changesByKey.set(key, newDeclaration.alteração);
       }
     }
   }
 
   const graph = previous.size > 0
-    ? getWorkspaceDeclarationDependencyGraph(previous)
+    ? obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(previous)
     : undefined;
   if (!graph) {
     return snapshots;
@@ -2007,7 +2007,7 @@ conexão.onHover(params => profileRequest('hover', async requestId => {
       document.uri
     );
     const directory = nomeDapasta(fileURLToPath(document.uri));
-    const declaration = getWorkspaceAnalysisIndex(
+    const declaration = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(
       refreshedWorkspaceDocuments,
       requestId,
       document.uri
@@ -2720,7 +2720,7 @@ conexão.onDefinition(params => profileRequest('definition', async requestId => 
     return undefined;
   }
   const documentDirectory = nomeDapasta(fileURLToPath(document.uri));
-  const workspaceAnalysis = getWorkspaceAnalysisIndex(
+  const workspaceAnalysis = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(
     workspaceDocuments,
     requestId,
     document.uri
@@ -2922,7 +2922,7 @@ conexão.onTypeDefinition(params => profileRequest('type-definition', async requ
   }
 
   const documentDirectory = nomeDapasta(fileURLToPath(document.uri));
-  const workspaceAnalysis = getWorkspaceAnalysisIndex(
+  const workspaceAnalysis = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(
     workspaceDocuments,
     requestId,
     document.uri
@@ -2984,7 +2984,7 @@ conexão.onImplementation((params: ParâmetrosDeImplementação) =>
     }
 
     const directory = nomeDapasta(fileURLToPath(document.uri));
-    const declarations = getWorkspaceAnalysisIndex(
+    const declarations = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(
       currentWorkspaceDocuments,
       requestId,
       document.uri
@@ -3236,7 +3236,7 @@ conexão.onReferences(params => profileRequest('references', async requestId => 
   }
   const results: ReturnType<typeof Localização.create>[] = [];
   const seen = new Set<string>();
-  for (const { uri, reference } of getWorkspaceAnalysisIndex(
+  for (const { uri, reference } of obterÍndiceDeAnáliseDoEspaçoDeTrabalho(
     workspaceDocuments,
     requestId,
     document.uri
@@ -3366,7 +3366,7 @@ conexão.onRenameRequest(params => profileRequest('rename', async (requestId): P
   }
   const changes: NonNullable<EditarEspaçoDeTrabalho['changes']> = {};
   const seen = new Set<string>();
-  for (const { uri, reference } of getWorkspaceAnalysisIndex(
+  for (const { uri, reference } of obterÍndiceDeAnáliseDoEspaçoDeTrabalho(
     workspaceDocuments,
     requestId,
     document.uri
