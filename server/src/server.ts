@@ -35,7 +35,7 @@ import {
 import { dirname as nomeDapasta, extname as nomeDaExtensão, join as concatenar, resolve as encontrarLocalização } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  AnalisarDocumento,
+  DocumentoAnalisado,
   ParsedReference,
   ParseOptions,
   ParsePerformanceMetrics,
@@ -113,7 +113,7 @@ interface InstruçãoSemânticaPreguiçosa {
   index: number;
   status: SituaçãoDaResoluçãoSemântica;
   priority: PrioridadeSemântica;
-  diagnostics: AnalisarDocumento['diagnostics'];
+  diagnostics: DocumentoAnalisado['diagnostics'];
   stateAfter?: SituaçãoDeResoluçãoDeDeclaraçãodeRotina;
   promise?: Promise<void>;
   resolve?: () => void;
@@ -134,7 +134,7 @@ interface SemânticaPreguiçosaDeDocumento {
   routines: RotinaSemânticaPreguiçosa[];
   routineCandidates?: DeclaraçãoDeRotina[];
   createRoutineCandidates: () => DeclaraçãoDeRotina[];
-  globalVariables: AnalisarDocumento['globalVariables'];
+  globalVariables: DocumentoAnalisado['globalVariables'];
   globalVariableSymbols: GlobalVariableSymbolTable;
   unresolvedStatements: number;
 }
@@ -143,8 +143,8 @@ interface InserçãoDeCacheDeAnáliseDeOrigem {
   source: string;
   version: number;
   revision: number;
-  baseParsed?: AnalisarDocumento;
-  parsed?: AnalisarDocumento;
+  baseParsed?: DocumentoAnalisado;
+  parsed?: DocumentoAnalisado;
   catalogKey?: string;
   semantics?: SemânticaPreguiçosaDeDocumento;
   previousSemantics?: SemânticaPreguiçosaDeDocumento;
@@ -178,26 +178,26 @@ let filaSemânticaEmExecução = false;
 let filaSemanticaPrecisaSerAtualizada = false;
 let temporizadorDeInatividadeSemântica: ReturnType<typeof setTimeout> | undefined;
 const pastasAguardandoAnaliseSemântica = new Set<string>();
-const sourceAnalysisCache = new Map<string, InserçãoDeCacheDeAnáliseDeOrigem>();
-let workspaceDuplicateDeclarationsByUri = new Map<
+const cacheDaAnaliseDoCódigoFonte = new Map<string, InserçãoDeCacheDeAnáliseDeOrigem>();
+let declaraçõesDuplicadasDoEspaçoDeTrabalhoPorUri = new Map<
   string,
   WorkspaceDuplicateDeclaration[]
 >();
-let nextSourceRevision = 0;
-let workspaceDocumentIndex: Map<
+let próximaRevisãoDoCódigoFonte = 0;
+let índiceDoDocumentoDoEspaçoDeTrabalho: Map<
   string,
-  { document: DocumentoDeTexto; parsed: AnalisarDocumento }
+  { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
 > | undefined;
 let previousWorkspaceDocumentIndex: Map<
   string,
-  { document: DocumentoDeTexto; parsed: AnalisarDocumento }
+  { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
 > | undefined;
 const workspaceDocumentSources = new WeakMap<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>,
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   Map<string, string>
 >();
 let workspaceRefreshPromise: Promise<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>
 > | undefined;
 let workspaceRevision = 0;
 let startupWorkspaceFolders: readonly { uri: string }[] = [];
@@ -205,8 +205,8 @@ let workspaceDirectorySnapshots = new Map<string, {
   modificationTime: number;
   changeTime: number;
 }>();
-const documentSymbolsCache = new WeakMap<AnalisarDocumento, SímboloDoDocumento[]>();
-const semanticTokensCache = new WeakMap<AnalisarDocumento, TokensSemânticos>();
+const documentSymbolsCache = new WeakMap<DocumentoAnalisado, SímboloDoDocumento[]>();
+const semanticTokensCache = new WeakMap<DocumentoAnalisado, TokensSemânticos>();
 const semanticTokenTypes = [
   'popTypeArticle',
   'popTypeDeclarationName',
@@ -217,15 +217,15 @@ const semanticTokenTypeIndex = new Map(
   semanticTokenTypes.map((type, index) => [type, index])
 );
 const workspaceAnalysisIndexes = new WeakMap<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>,
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   WorkspaceAnalysisIndex
 >();
 const workspaceDeclarationDependencyGraphs = new WeakMap<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>,
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   DeclarationDependencyGraph
 >();
 const workspaceCompletionItems = new WeakMap<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>,
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   Map<string, ItemDePreenchimentoAutomático[]>
 >();
 let documentSymbolsUpdatePromise: Promise<void> | undefined;
@@ -383,7 +383,7 @@ function documentAnalysisProfiler(
 }
 
 function findDocumentReference(
-  parsed: AnalisarDocumento,
+  parsed: DocumentoAnalisado,
   offset: number,
   requestId: number,
   documentUri: string,
@@ -400,7 +400,7 @@ function findDocumentReference(
 function getWorkspaceAnalysisIndex(
   workspaceDocuments: Map<
     string,
-    { document: DocumentoDeTexto; parsed: AnalisarDocumento }
+    { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
   >,
   requestId = 0,
   requestDocumentUri = ''
@@ -444,7 +444,7 @@ function getWorkspaceAnalysisIndex(
 function getWorkspaceDeclarationDependencyGraph(
   workspaceDocuments: Map<
     string,
-    { document: DocumentoDeTexto; parsed: AnalisarDocumento }
+    { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
   >
 ): DeclarationDependencyGraph {
   const cachedGraph = workspaceDeclarationDependencyGraphs.get(
@@ -541,7 +541,7 @@ function normalizeDeclarationText(
 }
 
 function getDeclarationSurface(
-  parsed: AnalisarDocumento | undefined,
+  parsed: DocumentoAnalisado | undefined,
   source: string
 ): Map<string, DeclarationSurfaceEntry> {
   const declarations = new Map<string, DeclarationSurfaceEntry>();
@@ -574,7 +574,7 @@ function getDeclarationSurface(
     declarations.set(key, entry);
   };
   const addFields = (
-    fields: NonNullable<AnalisarDocumento['declarations'][number]['fields']>,
+    fields: NonNullable<DocumentoAnalisado['declarations'][number]['fields']>,
     container: string | undefined
   ): void => {
     for (const field of fields) {
@@ -690,11 +690,11 @@ function getSelectiveContextReuseUris(
     document: DocumentoDeTexto;
     source: string;
     analysis: InserçãoDeCacheDeAnáliseDeOrigem;
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
   }[],
   previous: Map<string, {
     document: DocumentoDeTexto;
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
   }> | undefined,
   previousSources: Map<string, string> | undefined,
   requestId: number,
@@ -887,21 +887,21 @@ function getReusableSemanticRegionSnapshots(
   current: {
     uri: string;
     source: string;
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
   }[],
   previous: Map<string, {
     document: DocumentoDeTexto;
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
   }> | undefined,
   previousSources: Map<string, string> | undefined
 ): Map<string, {
   source: string;
-  parsed: AnalisarDocumento;
+  parsed: DocumentoAnalisado;
   regionKeys: ReadonlySet<string>;
 }> {
   const snapshots = new Map<string, {
     source: string;
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
     regionKeys: ReadonlySet<string>;
   }>();
   if (!previous || !previousSources) {
@@ -1037,7 +1037,7 @@ function getReusableSemanticRegionSnapshots(
 }
 
 function getParserRegionKeys(
-  regions: readonly AnalisarDocumento['regions'][number][]
+  regions: readonly DocumentoAnalisado['regions'][number][]
 ): string[] {
   const occurrences = new Map<string, number>();
   return regions.map(region => {
@@ -1051,7 +1051,7 @@ function getParserRegionKeys(
 function getWorkspaceCompletions(
   workspaceDocuments: Map<
     string,
-    { document: DocumentoDeTexto; parsed: AnalisarDocumento }
+    { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
   >,
   directory: string
 ): ItemDePreenchimentoAutomático[] {
@@ -1438,12 +1438,12 @@ conexão.languages.semanticTokens.on(params =>
 
       const source = document.getText();
       const cachedParse = documentosAnalisados.get(document.uri);
-      const cachedAnalysis = sourceAnalysisCache.get(document.uri);
+      const cachedAnalysis = cacheDaAnaliseDoCódigoFonte.get(document.uri);
       let parsed = cachedAnalysis?.source === source &&
         cachedAnalysis.parsed === cachedParse
         ? cachedParse
         : undefined;
-      let indexedDocument = workspaceDocumentIndex?.get(document.uri);
+      let indexedDocument = índiceDoDocumentoDoEspaçoDeTrabalho?.get(document.uri);
       if (!parsed || !indexedDocument) {
         const workspaceDocuments = await getWorkspaceDocuments(
           requestId,
@@ -1605,7 +1605,7 @@ conexão.onDocumentFormatting(params => profileRequest('formatting', async reque
     return [];
   }
   const original = document.getText();
-  const analysis = sourceAnalysisCache.get(document.uri);
+  const analysis = cacheDaAnaliseDoCódigoFonte.get(document.uri);
   const cachedParse = analysis?.source === original
     ? analysis.parsed
     : undefined;
@@ -1807,7 +1807,7 @@ const listFieldOperatorHover =
   'Os operadores *primeiro*, *primeira*, *próximo*, *próxima*, *anterior*, *último* e *última* são utilizados para se acessar campos de listas.\n\n**Exemplos**\n\n```pop\nA primeira aba destas abas.\nO primeiro item destes itens.\nA próxima aba destas abas.\nA última aba destas abas.\nA aba anterior destas abas.\n```';
 
 function getLanguageKeywordHover(
-  parsedDocument: AnalisarDocumento,
+  parsedDocument: DocumentoAnalisado,
   source: string,
   offset: number
 ): { value: string; start: number; end: number } | undefined {
@@ -1875,7 +1875,7 @@ function getLanguageKeywordHover(
 
 function getDerivedTypeHoverDetails(
   type: TypeSymbol,
-  symbols: AnalisarDocumento['symbols']
+  symbols: DocumentoAnalisado['symbols']
 ): string[] {
   const details = [
     type.kind === 'scalar' ? 'Tipo escalar derivado.' : 'Tipo derivado.',
@@ -1907,7 +1907,7 @@ function formatTypeHoverFields(
 
 function getTypeHoverFields(
   type: TypeSymbol,
-  symbols: AnalisarDocumento['symbols']
+  symbols: DocumentoAnalisado['symbols']
 ): string[] {
   const fields: string[] = [];
   const visited = new Set<TypeSymbol>();
@@ -1924,7 +1924,7 @@ function getTypeHoverFields(
 
 function getVariableHoverFieldDetails(
   typeName: string,
-  symbols: AnalisarDocumento['symbols'],
+  symbols: DocumentoAnalisado['symbols'],
   ownFields?: TypeSymbol['fields']
 ): string[] {
   const fields = ownFields ? formatTypeHoverFields(ownFields) : [];
@@ -1953,7 +1953,7 @@ conexão.onHover(params => profileRequest('hover', async requestId => {
   )) {
     return undefined;
   }
-  const parsedDocument = workspaceDocumentIndex?.get(document.uri)?.parsed ??
+  const parsedDocument = índiceDoDocumentoDoEspaçoDeTrabalho?.get(document.uri)?.parsed ??
     workspaceDocuments.get(document.uri)?.parsed ??
     documentosAnalisados.get(document.uri);
   if (!parsedDocument) {
@@ -2210,7 +2210,7 @@ conexão.onCompletion((params: ParâmetrosDePreenchimento) =>
     )) {
       return [];
     }
-    const currentWorkspaceDocuments = workspaceDocumentIndex ??
+    const currentWorkspaceDocuments = índiceDoDocumentoDoEspaçoDeTrabalho ??
       workspaceDocuments;
     const parsedDocument = currentWorkspaceDocuments.get(document.uri)?.parsed;
     if (!parsedDocument) {
@@ -2264,7 +2264,7 @@ conexão.onCompletion((params: ParâmetrosDePreenchimento) =>
 function hasOpenDocumentSourceChanges(): boolean {
   for (const document of documentos.all()) {
     const source = document.getText();
-    const analysis = sourceAnalysisCache.get(document.uri);
+    const analysis = cacheDaAnaliseDoCódigoFonte.get(document.uri);
     if (analysis) {
       if (analysis.source !== source) {
         return true;
@@ -2272,7 +2272,7 @@ function hasOpenDocumentSourceChanges(): boolean {
       continue;
     }
 
-    const indexedDocument = workspaceDocumentIndex?.get(document.uri)?.document;
+    const indexedDocument = índiceDoDocumentoDoEspaçoDeTrabalho?.get(document.uri)?.document;
     if (!indexedDocument || indexedDocument.getText() !== source) {
       return true;
     }
@@ -2407,7 +2407,7 @@ async function publishOpenDocumentDiagnostics(): Promise<void> {
       parsed
     }))
   );
-  workspaceDuplicateDeclarationsByUri = duplicateDeclarations;
+  declaraçõesDuplicadasDoEspaçoDeTrabalhoPorUri = duplicateDeclarations;
   for (const document of openDocuments) {
     const currentDocument = documentos.get(document.uri);
     const indexedDocument = workspaceDocuments.get(document.uri);
@@ -2440,7 +2440,7 @@ async function publishOpenDocumentDiagnostics(): Promise<void> {
       currentDocument,
       parsedDocument,
       duplicateDeclarations.get(currentDocument.uri) ?? [],
-      (sourceAnalysisCache.get(currentDocument.uri)?.semantics
+      (cacheDaAnaliseDoCódigoFonte.get(currentDocument.uri)?.semantics
         ?.unresolvedStatements ?? 0) > 0
     );
   }
@@ -2457,16 +2457,16 @@ async function publishOpenDocumentDiagnostics(): Promise<void> {
 }
 
 function invalidateWorkspaceDocuments(): void {
-  if (workspaceDocumentIndex) {
-    previousWorkspaceDocumentIndex = workspaceDocumentIndex;
+  if (índiceDoDocumentoDoEspaçoDeTrabalho) {
+    previousWorkspaceDocumentIndex = índiceDoDocumentoDoEspaçoDeTrabalho;
   }
-  workspaceDocumentIndex = undefined;
+  índiceDoDocumentoDoEspaçoDeTrabalho = undefined;
   workspaceRevision++;
 }
 
 function publishDiagnostics(
   document: DocumentoDeTexto,
-  parsedDocument: AnalisarDocumento,
+  parsedDocument: DocumentoAnalisado,
   duplicateDeclarations: WorkspaceDuplicateDeclaration[] = [],
   semanticIncomplete = false
 ): void {
@@ -2689,7 +2689,7 @@ conexão.onInitialized(async () => {
     endTimeMs: desempenho.now(),
     durationMs: desempenho.now() - initializationStartedAt,
     openDocuments: documentos.all().length,
-    indexedDocuments: workspaceDocumentIndex?.size ?? 0
+    indexedDocuments: índiceDoDocumentoDoEspaçoDeTrabalho?.size ?? 0
   });
 });
 
@@ -2712,7 +2712,7 @@ conexão.onDefinition(params => profileRequest('definition', async requestId => 
   )) {
     return undefined;
   }
-  const workspaceDocuments = workspaceDocumentIndex ??
+  const workspaceDocuments = índiceDoDocumentoDoEspaçoDeTrabalho ??
     initialWorkspaceDocuments;
   const parsedDocument = workspaceDocuments.get(document.uri)?.parsed ??
     documentosAnalisados.get(document.uri);
@@ -2901,7 +2901,7 @@ conexão.onTypeDefinition(params => profileRequest('type-definition', async requ
   )) {
     return undefined;
   }
-  const workspaceDocuments = workspaceDocumentIndex ??
+  const workspaceDocuments = índiceDoDocumentoDoEspaçoDeTrabalho ??
     initialWorkspaceDocuments;
   const parsedDocument = workspaceDocuments.get(document.uri)?.parsed ??
     documentosAnalisados.get(document.uri);
@@ -2965,7 +2965,7 @@ conexão.onImplementation((params: ParâmetrosDeImplementação) =>
     )) {
       return undefined;
     }
-    const currentWorkspaceDocuments = workspaceDocumentIndex ??
+    const currentWorkspaceDocuments = índiceDoDocumentoDoEspaçoDeTrabalho ??
       workspaceDocuments;
     const parsedDocument = currentWorkspaceDocuments.get(document.uri)?.parsed;
     if (!parsedDocument) {
@@ -3008,7 +3008,7 @@ async function getCurrentDocumentSymbolAnalysis(
   requestId: number
 ): Promise<{
   document: DocumentoDeTexto;
-  parsedDocument: AnalisarDocumento;
+  parsedDocument: DocumentoAnalisado;
   parsedCacheHit: boolean;
 } | undefined> {
   while (true) {
@@ -3044,7 +3044,7 @@ async function getCurrentDocumentSymbolAnalysis(
     }
 
     const indexedDocument = workspaceDocuments.get(documentUri);
-    const indexedAnalysis = sourceAnalysisCache.get(documentUri);
+    const indexedAnalysis = cacheDaAnaliseDoCódigoFonte.get(documentUri);
     if (
       !indexedDocument ||
       indexedDocument.document.version !== requestedVersion ||
@@ -3195,7 +3195,7 @@ conexão.onReferences(params => profileRequest('references', async requestId => 
   )) {
     return undefined;
   }
-  let workspaceDocuments = workspaceDocumentIndex ??
+  let workspaceDocuments = índiceDoDocumentoDoEspaçoDeTrabalho ??
     initialWorkspaceDocuments;
   const parsedDocument = document &&
     (workspaceDocuments.get(document.uri)?.parsed ?? documentosAnalisados.get(document.uri));
@@ -3279,7 +3279,7 @@ conexão.onPrepareRename(params => profileRequest('prepare-rename', async reques
   )) {
     return undefined;
   }
-  const workspaceDocuments = workspaceDocumentIndex ??
+  const workspaceDocuments = índiceDoDocumentoDoEspaçoDeTrabalho ??
     initialWorkspaceDocuments;
   const parsed = workspaceDocuments.get(document.uri)?.parsed ??
     documentosAnalisados.get(document.uri);
@@ -3324,7 +3324,7 @@ conexão.onRenameRequest(params => profileRequest('rename', async (requestId): P
   )) {
     return undefined;
   }
-  let workspaceDocuments = workspaceDocumentIndex ??
+  let workspaceDocuments = índiceDoDocumentoDoEspaçoDeTrabalho ??
     initialWorkspaceDocuments;
   const parsed = workspaceDocuments.get(document.uri)?.parsed ??
     documentosAnalisados.get(document.uri);
@@ -3390,7 +3390,7 @@ conexão.onRenameRequest(params => profileRequest('rename', async (requestId): P
 }));
 
 function createDocumentSymbols(
-  parsed: AnalisarDocumento,
+  parsed: DocumentoAnalisado,
   document: DocumentoDeTexto,
   requestId = 0
 ): SímboloDoDocumento[] {
@@ -3430,10 +3430,10 @@ async function getWorkspaceDocuments(
   requestId = 0,
   requestDocumentUri = ''
 ): Promise<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>
 > {
   const validationStartedAt = mediçãoHabilitada ? desempenho.now() : 0;
-  const cachedIndex = workspaceDocumentIndex;
+  const cachedIndex = índiceDoDocumentoDoEspaçoDeTrabalho;
   if (cachedIndex) {
     const snapshot = workspaceDirectorySnapshots;
     const directories = [...snapshot.entries()];
@@ -3448,7 +3448,7 @@ async function getWorkspaceDocuments(
     if (
       !changedDirectory &&
       !changedOpenSource &&
-      workspaceDocumentIndex === cachedIndex
+      índiceDoDocumentoDoEspaçoDeTrabalho === cachedIndex
     ) {
       logDocumentSymbolStage(
         requestId,
@@ -3464,7 +3464,7 @@ async function getWorkspaceDocuments(
       );
       return cachedIndex;
     }
-    if (workspaceDocumentIndex === cachedIndex) {
+    if (índiceDoDocumentoDoEspaçoDeTrabalho === cachedIndex) {
       invalidateWorkspaceDocuments();
     }
   } else {
@@ -3483,10 +3483,10 @@ async function refreshWorkspaceDocuments(
   requestId = 0,
   requestDocumentUri = ''
 ): Promise<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>
 > {
-  if (workspaceDocumentIndex) {
-    return workspaceDocumentIndex;
+  if (índiceDoDocumentoDoEspaçoDeTrabalho) {
+    return índiceDoDocumentoDoEspaçoDeTrabalho;
   }
   if (workspaceRefreshPromise) {
     logDocumentSymbolStage(
@@ -3523,7 +3523,7 @@ function getWorkspacePathKey(filePath: string): string {
 function getWorkspaceCatalogKey(
   entries: {
     entry: { uri: string; source: string };
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
   }[]
 ): string {
   let hash = 2166136261;
@@ -3560,7 +3560,7 @@ async function buildWorkspaceDocumentIndex(
   requestId = 0,
   requestDocumentUri = ''
 ): Promise<
-  Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>
+  Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>
 > {
   while (true) {
     const revision = workspaceRevision;
@@ -3771,7 +3771,7 @@ async function buildWorkspaceDocumentIndex(
     for (const [uri, { document, directory }] of sourceDocuments) {
       const source = document.getText();
       activeUris.add(uri);
-      let analysis = sourceAnalysisCache.get(uri);
+      let analysis = cacheDaAnaliseDoCódigoFonte.get(uri);
       const previousAnalysis = analysis;
       if (analysis && analysis.source === source) {
         analysis.version = document.version;
@@ -3784,10 +3784,10 @@ async function buildWorkspaceDocumentIndex(
         analysis = {
           source,
           version: document.version,
-          revision: ++nextSourceRevision,
+          revision: ++próximaRevisãoDoCódigoFonte,
           previousSemantics: previousAnalysis?.semantics
         };
-        sourceAnalysisCache.set(uri, analysis);
+        cacheDaAnaliseDoCódigoFonte.set(uri, analysis);
       }
 
       const groupKey = getWorkspacePathKey(directory);
@@ -3796,13 +3796,13 @@ async function buildWorkspaceDocumentIndex(
       groups.set(groupKey, group);
     }
 
-    for (const uri of sourceAnalysisCache.keys()) {
+    for (const uri of cacheDaAnaliseDoCódigoFonte.keys()) {
       if (!activeUris.has(uri)) {
-        sourceAnalysisCache.delete(uri);
+        cacheDaAnaliseDoCódigoFonte.delete(uri);
       }
     }
 
-    const result = new Map<string, { document: DocumentoDeTexto; parsed: AnalisarDocumento }>();
+    const result = new Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>();
     let baseParseCount = 0;
     let baseParseCacheHits = 0;
     let contextualParseCount = 0;
@@ -3911,7 +3911,7 @@ async function buildWorkspaceDocumentIndex(
           )
           : new Map<string, {
             source: string;
-            parsed: AnalisarDocumento;
+            parsed: DocumentoAnalisado;
             regionKeys: ReadonlySet<string>;
           }>();
       for (const { entry } of baseParses) {
@@ -4086,7 +4086,7 @@ async function buildWorkspaceDocumentIndex(
     if (revision !== workspaceRevision) {
       continue;
     }
-    workspaceDocumentIndex = result;
+    índiceDoDocumentoDoEspaçoDeTrabalho = result;
     workspaceDocumentSources.set(
       result,
       new Map(
@@ -4123,7 +4123,7 @@ function findSemanticStatementIndex(
 function isSemanticStatementCurrent(
   statement: InstruçãoSemânticaPreguiçosa
 ): boolean {
-  const analysis = sourceAnalysisCache.get(statement.uri);
+  const analysis = cacheDaAnaliseDoCódigoFonte.get(statement.uri);
   const document = documentos.get(statement.uri);
   return analysis === statement.sourceAnalysis &&
     analysis.semantics?.revision === analysis.revision &&
@@ -4275,10 +4275,10 @@ function pumpSemanticQueue(): void {
         if (documentosAnalisados.has(instrução.uri)) {
           documentosAnalisados.set(instrução.uri, parsed);
         }
-        if (workspaceDocumentIndex) {
-          const previousIndex = workspaceDocumentIndex;
+        if (índiceDoDocumentoDoEspaçoDeTrabalho) {
+          const previousIndex = índiceDoDocumentoDoEspaçoDeTrabalho;
           const nextIndex = new Map(previousIndex);
-          workspaceDocumentIndex = nextIndex;
+          índiceDoDocumentoDoEspaçoDeTrabalho = nextIndex;
           const sourceSnapshot = workspaceDocumentSources.get(previousIndex);
           workspaceDocumentSources.set(nextIndex, sourceSnapshot ?? new Map(
             [...nextIndex].map(([uri, entry]) => [
@@ -4342,7 +4342,7 @@ async function ensureSemanticAtOffset(
       currentDocument.version === requestedVersion &&
       currentDocument.getText() === requestedSource;
   };
-  const entry = sourceAnalysisCache.get(uri);
+  const entry = cacheDaAnaliseDoCódigoFonte.get(uri);
   const semantics = entry?.semantics;
   const requestedWorkspaceRevision = workspaceRevision;
   if (!entry || !semantics) {
@@ -4353,18 +4353,18 @@ async function ensureSemanticAtOffset(
     offset <= candidate.declaration.bodyRange.end
   );
   if (!routine || routine.statements.length === 0) {
-    return isCurrentRequest() && sourceAnalysisCache.get(uri) === entry;
+    return isCurrentRequest() && cacheDaAnaliseDoCódigoFonte.get(uri) === entry;
   }
   const targetIndex = findSemanticStatementIndex(routine, offset);
   if (targetIndex < 0) {
-    return isCurrentRequest() && sourceAnalysisCache.get(uri) === entry;
+    return isCurrentRequest() && cacheDaAnaliseDoCódigoFonte.get(uri) === entry;
   }
   await Promise.all(routine.statements
     .slice(0, targetIndex + 1)
     .map(statement => enqueueSemanticStatement(statement, priority)));
   await getWorkspaceDocuments(0, uri);
   return isCurrentRequest() &&
-    sourceAnalysisCache.get(uri) === entry &&
+    cacheDaAnaliseDoCódigoFonte.get(uri) === entry &&
     workspaceRevision === requestedWorkspaceRevision;
 }
 
@@ -4373,7 +4373,7 @@ function enqueueSemanticAtOffset(
   offset: number,
   priority: PrioridadeSemântica
 ): void {
-  const semantics = sourceAnalysisCache.get(uri)?.semantics;
+  const semantics = cacheDaAnaliseDoCódigoFonte.get(uri)?.semantics;
   const routine = semantics?.routines.find(candidate =>
     offset >= candidate.declaration.bodyRange.start &&
     offset <= candidate.declaration.bodyRange.end
@@ -4399,7 +4399,7 @@ function enqueueSemanticNeighborhood(
   offset: number,
   radius: number
 ): void {
-  const semantics = sourceAnalysisCache.get(uri)?.semantics;
+  const semantics = cacheDaAnaliseDoCódigoFonte.get(uri)?.semantics;
   const routine = semantics?.routines.find(candidate =>
     offset >= candidate.declaration.bodyRange.start &&
     offset <= candidate.declaration.bodyRange.end
@@ -4429,7 +4429,7 @@ function enqueueSemanticRange(
   start: number,
   end: number
 ): void {
-  const semantics = sourceAnalysisCache.get(uri)?.semantics;
+  const semantics = cacheDaAnaliseDoCódigoFonte.get(uri)?.semantics;
   for (const routine of semantics?.routines ?? []) {
     for (const statement of routine.statements) {
       if (
@@ -4451,7 +4451,7 @@ async function resolveAllSemanticForRoutine(
   routineStart: number,
   priority: PrioridadeSemântica = 'solicitação'
 ): Promise<void> {
-  const routine = sourceAnalysisCache.get(uri)?.semantics?.routines.find(
+  const routine = cacheDaAnaliseDoCódigoFonte.get(uri)?.semantics?.routines.find(
     candidate => candidate.declaration.range.start === routineStart
   );
   if (routine) {
@@ -4465,7 +4465,7 @@ async function resolveAllSemanticInDocument(
   uri: string,
   priority: PrioridadeSemântica = 'solicitação'
 ): Promise<void> {
-  const statements = sourceAnalysisCache.get(uri)?.semantics?.routines
+  const statements = cacheDaAnaliseDoCódigoFonte.get(uri)?.semantics?.routines
     .flatMap(routine => routine.statements) ?? [];
   await Promise.all(statements.map(statement =>
     enqueueSemanticStatement(statement, priority)
@@ -4477,7 +4477,7 @@ async function resolveAllSemanticInDirectory(
   priority: PrioridadeSemântica = 'solicitação'
 ): Promise<void> {
   const statements: InstruçãoSemânticaPreguiçosa[] = [];
-  for (const [uri, analysis] of sourceAnalysisCache) {
+  for (const [uri, analysis] of cacheDaAnaliseDoCódigoFonte) {
     if (nomeDapasta(fileURLToPath(uri)) !== directory) {
       continue;
     }
@@ -4510,7 +4510,7 @@ function queueNextIdleSemanticStatement(): void {
   }
   for (const directory of pastasAguardandoAnaliseSemântica) {
     let nextStatement: InstruçãoSemânticaPreguiçosa | undefined;
-    for (const [uri, analysis] of sourceAnalysisCache) {
+    for (const [uri, analysis] of cacheDaAnaliseDoCódigoFonte) {
       if (nomeDapasta(fileURLToPath(uri)) !== directory) {
         continue;
       }
@@ -4541,7 +4541,7 @@ function queueNextIdleSemanticStatement(): void {
 
 function publishLazyDiagnostics(uri: string): void {
   const document = documentos.get(uri);
-  const analysis = sourceAnalysisCache.get(uri);
+  const analysis = cacheDaAnaliseDoCódigoFonte.get(uri);
   if (!document || !analysis?.parsed || analysis.source !== document.getText()) {
     return;
   }
@@ -4549,7 +4549,7 @@ function publishLazyDiagnostics(uri: string): void {
   publishDiagnostics(
     document,
     analysis.parsed,
-    workspaceDuplicateDeclarationsByUri.get(uri) ?? [],
+    declaraçõesDuplicadasDoEspaçoDeTrabalhoPorUri.get(uri) ?? [],
     incomplete
   );
 }
@@ -4558,7 +4558,7 @@ function createLazyDocumentSemantics(
   uri: string,
   sourceAnalysis: InserçãoDeCacheDeAnáliseDeOrigem,
   createRoutineCandidates: () => DeclaraçãoDeRotina[],
-  globalVariables: AnalisarDocumento['globalVariables'],
+  globalVariables: DocumentoAnalisado['globalVariables'],
   globalVariableSymbols: GlobalVariableSymbolTable
 ): SemânticaPreguiçosaDeDocumento {
   const parsed = sourceAnalysis.parsed;

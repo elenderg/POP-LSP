@@ -1,6 +1,6 @@
 import {
   GlobalVariableDeclaration,
-  AnalisarDocumento,
+  DocumentoAnalisado,
   RoutineExpression,
   RoutineDeclaration,
   SourceRange,
@@ -60,7 +60,7 @@ const processReturnMarkers = new Set([
 
 export function formatDocument(
   source: string,
-  parsedDocument?: AnalisarDocumento
+  parsedDocument?: DocumentoAnalisado
 ): string {
   const parsed = parsedDocument ?? parseTypeDeclarations(source);
   const masked = maskProtectedText(source);

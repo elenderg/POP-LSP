@@ -7,7 +7,7 @@ import {
   ByteArrayField,
   GlobalVariableDeclaration,
   NamedTypeField,
-  AnalisarDocumento,
+  DocumentoAnalisado,
   RoutineDeclaration
 } from './typeParser';
 import { performance } from 'node:perf_hooks';
@@ -35,7 +35,7 @@ export interface DocumentSymbolBuildResult {
 }
 
 export function buildDocumentSymbols(
-  parsed: AnalisarDocumento,
+  parsed: DocumentoAnalisado,
   document: TextDocument,
   measureTimings = false
 ): DocumentSymbolBuildResult {

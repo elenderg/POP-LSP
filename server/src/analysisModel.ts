@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import {
   GlobalVariableDeclaration,
   GlobalVariableLiteral,
-  AnalisarDocumento,
+  DocumentoAnalisado,
   ParsedReference,
   ParserDiagnostic,
   RoutineAssignment,
@@ -265,7 +265,7 @@ export class DeclarationDependencyGraph {
   constructor(documents: Iterable<{
     uri: string;
     directory: string;
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
     analysis?: DocumentAnalysis;
   }>) {
     const workspaceDocuments = [...documents];
@@ -697,7 +697,7 @@ export function getWorkspaceDuplicateDeclarations(
   documents: Iterable<{
     uri: string;
     directory: string;
-    parsed: AnalisarDocumento;
+    parsed: DocumentoAnalisado;
   }>
 ): Map<string, WorkspaceDuplicateDeclaration[]> {
   const declarationsByDirectory = new Map<string, Map<string, {
@@ -831,7 +831,7 @@ export class WorkspaceAnalysisIndex {
     documents: Iterable<{
       uri: string;
       directory: string;
-      parsed?: AnalisarDocumento;
+      parsed?: DocumentoAnalisado;
       analysis?: DocumentAnalysis;
     }>
   ) {
@@ -1445,11 +1445,11 @@ export class WorkspaceAnalysisIndex {
 }
 
 const documentAnalysisCache = new WeakMap<
-  AnalisarDocumento,
+  DocumentoAnalisado,
   Map<number, DocumentAnalysis>
 >();
 
-export function invalidateDocumentAnalysis(parsed: AnalisarDocumento): void {
+export function invalidateDocumentAnalysis(parsed: DocumentoAnalisado): void {
   documentAnalysisCache.delete(parsed);
 }
 
@@ -1780,7 +1780,7 @@ function addExpressionNodes(
 }
 
 export function getDocumentAnalysis(
-  parsed: AnalisarDocumento,
+  parsed: DocumentoAnalisado,
   sourceLength = getDocumentSourceEnd(parsed),
   onProfile?: (metrics: DocumentAnalysisMetrics) => void
 ): DocumentAnalysis {
@@ -2998,7 +2998,7 @@ export function getDocumentAnalysis(
   return analysis;
 }
 
-function getDocumentSourceEnd(parsed: AnalisarDocumento): number {
+function getDocumentSourceEnd(parsed: DocumentoAnalisado): number {
   let end = 0;
   for (const declaration of parsed.declarations) {
     end = Math.max(end, declaration.range.end);
