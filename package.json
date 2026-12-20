@@ -145,7 +145,7 @@
           "scope": "resource",
           "type": "number",
           "default": 100,
-          "description": "Controls the maximum number of problems produced by the server."
+          "description": "Controla o número máximo de erros reproduzidos pelo servidor."
         },
         "languageServerExample.trace.server": {
           "scope": "window",
@@ -156,7 +156,7 @@
             "verbose"
           ],
           "default": "off",
-          "description": "Traces the communication between VS Code and the language server."
+          "description": "Rastreia a comunicação entre o VS Code e o servidor de linguagem."
         }
       }
     }

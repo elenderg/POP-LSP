@@ -213,132 +213,132 @@ const tiposDeTokensSemânticos = [
   'operadorDeTipoSimplesPOP',
   'finalizadorDeTiposPOP'
 ] as const;
-const semanticTokenTypeIndex = new Map(
+const índiceDoTipoDeTokenSemântico = new Map(
   tiposDeTokensSemânticos.map((type, index) => [type, index])
 );
-const workspaceAnalysisIndexes = new WeakMap<
+const índicesDeAnáliseDoEspaçoDeTrabalho = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   WorkspaceAnalysisIndex
 >();
-const workspaceDeclarationDependencyGraphs = new WeakMap<
+const gráficosDeDependênciaDasDeclaraçõesDoEspaçoDeTrabalho = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   DeclarationDependencyGraph
 >();
-const workspaceCompletionItems = new WeakMap<
+const itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho = new WeakMap<
   Map<string, { document: DocumentoDeTexto; parsed: DocumentoAnalisado }>,
   Map<string, ItemDePreenchimentoAutomático[]>
 >();
-let documentSymbolsUpdatePromise: Promise<void> | undefined;
-let documentSymbolsUpdatePending = false;
-let workspaceInvalidationPending = false;
-let documentChangeUpdateTimer: ReturnType<typeof setTimeout> | undefined;
-const utf8EncodingPromptsSent = new Set<string>();
-const windows1252EncodedFiles = new Set<string>();
+let expectativaDeAtualizaçãoDosSímbolosDoDocumento: Promise<void> | undefined;
+let atualizaçãoPendenteDosSímbolosDoDocumento = false;
+let invalidaçãoPendenteDoEspaçoDeTrabalho = false;
+let temporizadorDeAtualizaçãoApósAlteraçõesNoDocumento: ReturnType<typeof setTimeout> | undefined;
+const documentosQueReceberamSolicitaçãoDeConversãoUtf8 = new Set<string>();
+const arquivosCodificadosEmWindows1252 = new Set<string>();
 
 
 // início
-import * as inspector from 'node:inspector';
-import { writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import * as inspetor from 'node:inspector';
+import { writeFileSync as gravarDadosDeFormaSíncronaNoArquivo } from 'node:fs';
+import { tmpdir as pastaTemporária } from 'node:os';
 import { join as juntar } from 'node:path';
 
-const cpuProfileEnabled = process.env.POP_LSP_CPU_PROFILE === '1';
+const perfilDeDesempenhoDaCpuHabilitado = process.env.POP_LSP_CPU_PROFILE === '1';
 
-let cpuProfilerSession: inspector.Session | undefined;
-let cpuProfilerStarted = false;
-let cpuProfilerStopPromise: Promise<void> | undefined;
+let sessãoDoAnalisadorDeDesempenhoDaCpu: inspetor.Session | undefined;
+let analisadorDeDesempenhoDaCpuIniciado = false;
+let consegueInterromperAnalisadorDeDesempenhoDaCpu: Promise<void> | undefined;
 
-function postInspector<T>(
-  session: inspector.Session,
-  method: string
+function executarMétodoDoInspetor<T>(
+  sessão: inspetor.Session,
+  método: string
 ): Promise<T> {
   return new Promise((resolve, reject) => {
-    session.post(method, (error, parameters) => {
-      if (error) {
-        reject(error);
+    sessão.post(método, (erro, parâmetros) => {
+      if (erro) {
+        reject(erro);
         return;
       }
 
-      resolve(parameters as T);
+      resolve(parâmetros as T);
     });
   });
 }
 
-async function startCpuProfiler(): Promise<void> {
-  if (!cpuProfileEnabled) {
+async function iniciarAnalisadorDeDesempenhoDaCpu(): Promise<void> {
+  if (!perfilDeDesempenhoDaCpuHabilitado) {
     return;
   }
 
-  const session = new inspector.Session();
+  const sessão = new inspetor.Session();
 
   try {
-    session.connect();
+    sessão.connect();
 
-    await postInspector(session, 'Profiler.enable');
-    await postInspector(session, 'Profiler.start');
+    await executarMétodoDoInspetor(sessão, 'Profiler.enable');
+    await executarMétodoDoInspetor(sessão, 'Profiler.start');
 
-    cpuProfilerSession = session;
-    cpuProfilerStarted = true;
+    sessãoDoAnalisadorDeDesempenhoDaCpu = sessão;
+    analisadorDeDesempenhoDaCpuIniciado = true;
 
     console.log(
       '[POP-LSP CPU PROF] Captura iniciada.'
     );
-  } catch (error) {
-    session.disconnect();
+  } catch (erro) {
+    sessão.disconnect();
 
     console.error(
-      `[POP-LSP CPU PROF] Falha ao iniciar: ${String(error)}`
+      `[POP-LSP CPU PROF] Falha ao iniciar: ${String(erro)}`
     );
   }
 }
 
-async function stopCpuProfiler(): Promise<void> {
-  if (cpuProfilerStopPromise) {
-    return cpuProfilerStopPromise;
+async function interromperAnalisadorDeDesempenhoDaCpu(): Promise<void> {
+  if (consegueInterromperAnalisadorDeDesempenhoDaCpu) {
+    return consegueInterromperAnalisadorDeDesempenhoDaCpu;
   }
 
-  if (!cpuProfilerSession || !cpuProfilerStarted) {
+  if (!sessãoDoAnalisadorDeDesempenhoDaCpu || !analisadorDeDesempenhoDaCpuIniciado) {
     return;
   }
 
-  cpuProfilerStopPromise = (async () => {
-    const session = cpuProfilerSession!;
+  consegueInterromperAnalisadorDeDesempenhoDaCpu = (async () => {
+    const sessão = sessãoDoAnalisadorDeDesempenhoDaCpu!;
 
-    cpuProfilerStarted = false;
+    analisadorDeDesempenhoDaCpuIniciado = false;
 
     try {
-      const result = await postInspector<{
+      const resultado = await executarMétodoDoInspetor<{
         profile: object;
-      }>(session, 'Profiler.stop');
+      }>(sessão, 'Profiler.stop');
 
       const filename = juntar(
-        tmpdir(),
+        pastaTemporária(),
         `pop-lsp-${process.pid}-${Date.now()}.cpuprofile`
       );
 
-      writeFileSync(
+      gravarDadosDeFormaSíncronaNoArquivo(
         filename,
-        JSON.stringify(result.profile)
+        JSON.stringify(resultado.profile)
       );
 
       console.log(
         `[POP-LSP CPU PROF] Perfil salvo: ${filename}`
       );
-    } catch (error) {
+    } catch (erro) {
       console.error(
-        `[POP-LSP CPU PROF] Falha ao salvar: ${String(error)}`
+        `[POP-LSP CPU PROF] Falha ao salvar: ${String(erro)}`
       );
     } finally {
-      session.disconnect();
-      cpuProfilerSession = undefined;
+      sessão.disconnect();
+      sessãoDoAnalisadorDeDesempenhoDaCpu = undefined;
     }
   })();
 
-  return cpuProfilerStopPromise;
+  return consegueInterromperAnalisadorDeDesempenhoDaCpu;
 }
 
 
-if (cpuProfileEnabled) {
+if (perfilDeDesempenhoDaCpuHabilitado) {
 /*
 console.error('[POP-LSP startup]', JSON.stringify({
   execPath: process.execPath,
@@ -365,7 +365,7 @@ process.on('uncaughtExceptionMonitor', (error, origin) => {
 }
 
 
-function documentAnalysisProfiler(
+function medirDeDesempenhoDaAnáliseDoDocumento(
   requestId: number,
   requestDocumentUri: string,
   documentUri = requestDocumentUri
@@ -382,7 +382,7 @@ function documentAnalysisProfiler(
   });
 }
 
-function findDocumentReference(
+function encontrarReferênciaNoDocumento(
   parsed: DocumentoAnalisado,
   offset: number,
   requestId: number,
@@ -393,7 +393,7 @@ function findDocumentReference(
   return getDocumentAnalysis(
     parsed,
     sourceLength,
-    documentAnalysisProfiler(requestId, documentUri)
+    medirDeDesempenhoDaAnáliseDoDocumento(requestId, documentUri)
   ).findReferenceAt(offset, kind);
 }
 
@@ -405,7 +405,7 @@ function getWorkspaceAnalysisIndex(
   requestId = 0,
   requestDocumentUri = ''
 ): WorkspaceAnalysisIndex {
-  const cachedIndex = workspaceAnalysisIndexes.get(workspaceDocuments);
+  const cachedIndex = índicesDeAnáliseDoEspaçoDeTrabalho.get(workspaceDocuments);
   if (cachedIndex) {
     logProfile({
       event: 'workspace-reference-index',
@@ -427,7 +427,7 @@ function getWorkspaceAnalysisIndex(
       parsed
     }))
   );
-  workspaceAnalysisIndexes.set(workspaceDocuments, index);
+  índicesDeAnáliseDoEspaçoDeTrabalho.set(workspaceDocuments, index);
   logProfile({
     event: 'workspace-reference-index',
     requestId,
@@ -447,7 +447,7 @@ function getWorkspaceDeclarationDependencyGraph(
     { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
   >
 ): DeclarationDependencyGraph {
-  const cachedGraph = workspaceDeclarationDependencyGraphs.get(
+  const cachedGraph = gráficosDeDependênciaDasDeclaraçõesDoEspaçoDeTrabalho.get(
     workspaceDocuments
   );
   if (cachedGraph) {
@@ -469,7 +469,7 @@ function getWorkspaceDeclarationDependencyGraph(
       parsed
     }))
   );
-  workspaceDeclarationDependencyGraphs.set(workspaceDocuments, graph);
+  gráficosDeDependênciaDasDeclaraçõesDoEspaçoDeTrabalho.set(workspaceDocuments, graph);
   logProfile({
     event: 'declaration-region-graph',
     durationMs: mediçãoHabilitada ? desempenho.now() - startedAt : 0,
@@ -1055,7 +1055,7 @@ function getWorkspaceCompletions(
   >,
   directory: string
 ): ItemDePreenchimentoAutomático[] {
-  let itemsByDirectory = workspaceCompletionItems.get(workspaceDocuments);
+  let itemsByDirectory = itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho.get(workspaceDocuments);
   const cachedItems = itemsByDirectory?.get(directory);
   if (cachedItems) {
     return cachedItems;
@@ -1175,7 +1175,7 @@ function getWorkspaceCompletions(
 
   if (!itemsByDirectory) {
     itemsByDirectory = new Map();
-    workspaceCompletionItems.set(workspaceDocuments, itemsByDirectory);
+    itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho.set(workspaceDocuments, itemsByDirectory);
   }
   itemsByDirectory.set(directory, items);
   return items;
@@ -1570,7 +1570,7 @@ conexão.languages.semanticTokens.on(params =>
           position.line,
           position.character,
           token.end - token.start,
-          semanticTokenTypeIndex.get(token.type)!,
+          índiceDoTipoDeTokenSemântico.get(token.type)!,
           0
         );
       }
@@ -1962,7 +1962,7 @@ conexão.onHover(params => profileRequest('hover', async requestId => {
   const analysis = getDocumentAnalysis(
     parsedDocument,
     document.getText().length,
-    documentAnalysisProfiler(requestId, document.uri)
+    medirDeDesempenhoDaAnáliseDoDocumento(requestId, document.uri)
   );
   const instructionHover = getReservedInstructionHover(
     analysis.getNodeAt(offset),
@@ -2018,7 +2018,7 @@ conexão.onHover(params => profileRequest('hover', async requestId => {
       const ownerAnalysis = getDocumentAnalysis(
         owner.parsed,
         owner.document.getText().length,
-        documentAnalysisProfiler(requestId, document.uri, owner.document.uri)
+        medirDeDesempenhoDaAnáliseDoDocumento(requestId, document.uri, owner.document.uri)
       );
       declarationNodes = ownerAnalysis.getDeclarationNodes(
         declaration.reference
@@ -2220,7 +2220,7 @@ conexão.onCompletion((params: ParâmetrosDePreenchimento) =>
     const analysis = getDocumentAnalysis(
       parsedDocument,
       document.getText().length,
-      documentAnalysisProfiler(requestId, document.uri)
+      medirDeDesempenhoDaAnáliseDoDocumento(requestId, document.uri)
     );
     const directory = nomeDapasta(fileURLToPath(document.uri));
     const items = [...getWorkspaceCompletions(workspaceDocuments, directory)];
@@ -2287,24 +2287,24 @@ function isCurrentDocumentContent(document: DocumentoDeTexto): boolean {
 }
 
 function updateDocumentSymbols(forceWorkspaceRefresh = false): Promise<void> {
-  documentSymbolsUpdatePending = true;
-  workspaceInvalidationPending ||= forceWorkspaceRefresh;
-  if (documentSymbolsUpdatePromise) {
-    return documentSymbolsUpdatePromise;
+  atualizaçãoPendenteDosSímbolosDoDocumento = true;
+  invalidaçãoPendenteDoEspaçoDeTrabalho ||= forceWorkspaceRefresh;
+  if (expectativaDeAtualizaçãoDosSímbolosDoDocumento) {
+    return expectativaDeAtualizaçãoDosSímbolosDoDocumento;
   }
 
   const updatePromise = (async () => {
-    while (documentSymbolsUpdatePending) {
-      documentSymbolsUpdatePending = false;
-      const forceRefresh = workspaceInvalidationPending;
-      workspaceInvalidationPending = false;
+    while (atualizaçãoPendenteDosSímbolosDoDocumento) {
+      atualizaçãoPendenteDosSímbolosDoDocumento = false;
+      const forceRefresh = invalidaçãoPendenteDoEspaçoDeTrabalho;
+      invalidaçãoPendenteDoEspaçoDeTrabalho = false;
       if (forceRefresh || hasOpenDocumentSourceChanges()) {
         invalidateWorkspaceDocuments();
       }
       await publishOpenDocumentDiagnostics();
     }
   })();
-  documentSymbolsUpdatePromise = updatePromise;
+  expectativaDeAtualizaçãoDosSímbolosDoDocumento = updatePromise;
   void updatePromise.then(
     () => finishDocumentSymbolsUpdate(updatePromise),
     () => finishDocumentSymbolsUpdate(updatePromise)
@@ -2313,21 +2313,21 @@ function updateDocumentSymbols(forceWorkspaceRefresh = false): Promise<void> {
 }
 
 function scheduleDocumentChangeUpdate(): void {
-  if (documentChangeUpdateTimer) {
-    clearTimeout(documentChangeUpdateTimer);
+  if (temporizadorDeAtualizaçãoApósAlteraçõesNoDocumento) {
+    clearTimeout(temporizadorDeAtualizaçãoApósAlteraçõesNoDocumento);
   }
-  documentChangeUpdateTimer = setTimeout(() => {
-    documentChangeUpdateTimer = undefined;
+  temporizadorDeAtualizaçãoApósAlteraçõesNoDocumento = setTimeout(() => {
+    temporizadorDeAtualizaçãoApósAlteraçõesNoDocumento = undefined;
     void updateDocumentSymbols();
   }, 120);
 }
 
 function finishDocumentSymbolsUpdate(updatePromise: Promise<void>): void {
-  if (documentSymbolsUpdatePromise !== updatePromise) {
+  if (expectativaDeAtualizaçãoDosSímbolosDoDocumento !== updatePromise) {
     return;
   }
-  documentSymbolsUpdatePromise = undefined;
-  if (documentSymbolsUpdatePending) {
+  expectativaDeAtualizaçãoDosSímbolosDoDocumento = undefined;
+  if (atualizaçãoPendenteDosSímbolosDoDocumento) {
     void updateDocumentSymbols();
   }
 }
@@ -2377,12 +2377,12 @@ function decodePopSource(
 }
 
 function promptForWindows1252Conversion(uri: string): void {
-  if (utf8EncodingPromptsSent.has(uri)) {
+  if (documentosQueReceberamSolicitaçãoDeConversãoUtf8.has(uri)) {
     return;
   }
-  utf8EncodingPromptsSent.add(uri);
+  documentosQueReceberamSolicitaçãoDeConversãoUtf8.add(uri);
   void conexão.sendNotification('pop/utf8FileDetected', { uri }).catch(error => {
-    utf8EncodingPromptsSent.delete(uri);
+    documentosQueReceberamSolicitaçãoDeConversãoUtf8.delete(uri);
     conexão.console.error(
       `Could not ask the client to convert "${uri}" to Windows-1252: ${error instanceof Error ? error.message : String(error)
       }`
@@ -2583,8 +2583,8 @@ documentos.onDidSave(({ document }) => {
     });
   }
   const uri = document.uri.toString();
-  if (windows1252EncodedFiles.delete(uri)) {
-    utf8EncodingPromptsSent.delete(uri);
+  if (arquivosCodificadosEmWindows1252.delete(uri)) {
+    documentosQueReceberamSolicitaçãoDeConversãoUtf8.delete(uri);
   }
   void updateDocumentSymbols();
 });
@@ -2650,7 +2650,7 @@ conexão.onNotification(
 conexão.onNotification(
   'pop/encodingConverted',
   (params: { uri: string }) => {
-    windows1252EncodedFiles.add(params.uri);
+    arquivosCodificadosEmWindows1252.add(params.uri);
     void updateDocumentSymbols(true);
   }
 );
@@ -2728,9 +2728,9 @@ conexão.onDefinition(params => profileRequest('definition', async requestId => 
   const analysis = getDocumentAnalysis(
     parsedDocument,
     document.getText().length,
-    documentAnalysisProfiler(requestId, document.uri)
+    medirDeDesempenhoDaAnáliseDoDocumento(requestId, document.uri)
   );
-  const parsedReference = findDocumentReference(
+  const parsedReference = encontrarReferênciaNoDocumento(
     parsedDocument,
     offset,
     requestId,
@@ -2912,7 +2912,7 @@ conexão.onTypeDefinition(params => profileRequest('type-definition', async requ
   const analysis = getDocumentAnalysis(
     parsedDocument,
     document.getText().length,
-    documentAnalysisProfiler(requestId, document.uri)
+    medirDeDesempenhoDaAnáliseDoDocumento(requestId, document.uri)
   );
   const typeName = analysis.findTypeDefinitionAt(
     document.offsetAt(params.position)
@@ -2971,7 +2971,7 @@ conexão.onImplementation((params: ParâmetrosDeImplementação) =>
     if (!parsedDocument) {
       return undefined;
     }
-    const reference = findDocumentReference(
+    const reference = encontrarReferênciaNoDocumento(
       parsedDocument,
       document.offsetAt(params.position),
       requestId,
@@ -3018,7 +3018,7 @@ async function getCurrentDocumentSymbolAnalysis(
     }
     const requestedSource = requestedDocument.getText();
     const requestedVersion = requestedDocument.version;
-    if (documentSymbolsUpdatePending || workspaceInvalidationPending) {
+    if (atualizaçãoPendenteDosSímbolosDoDocumento || invalidaçãoPendenteDoEspaçoDeTrabalho) {
       await updateDocumentSymbols();
       continue;
     }
@@ -3038,7 +3038,7 @@ async function getCurrentDocumentSymbolAnalysis(
       await updateDocumentSymbols(true);
       continue;
     }
-    if (documentSymbolsUpdatePending || workspaceInvalidationPending) {
+    if (atualizaçãoPendenteDosSímbolosDoDocumento || invalidaçãoPendenteDoEspaçoDeTrabalho) {
       await updateDocumentSymbols();
       continue;
     }
@@ -3202,7 +3202,7 @@ conexão.onReferences(params => profileRequest('references', async requestId => 
   if (!parsedDocument) {
     return undefined;
   }
-  const target = findDocumentReference(
+  const target = encontrarReferênciaNoDocumento(
     parsedDocument,
     offset,
     requestId,
@@ -3286,7 +3286,7 @@ conexão.onPrepareRename(params => profileRequest('prepare-rename', async reques
   if (!parsed) {
     return undefined;
   }
-  const reference = findDocumentReference(
+  const reference = encontrarReferênciaNoDocumento(
     parsed,
     offset,
     requestId,
@@ -3332,7 +3332,7 @@ conexão.onRenameRequest(params => profileRequest('rename', async (requestId): P
   if (!parsed || !newName) {
     return undefined;
   }
-  const target = findDocumentReference(
+  const target = encontrarReferênciaNoDocumento(
     parsed,
     offset,
     requestId,
@@ -3632,7 +3632,7 @@ async function buildWorkspaceDocumentIndex(
           sourceByteLengths.set(existingUri, contentBytes.byteLength);
           const decoded = decodePopSource(
             contentBytes,
-            windows1252EncodedFiles.has(existingUri)
+            arquivosCodificadosEmWindows1252.has(existingUri)
           );
           if (decoded.requiresWindows1252Conversion) {
             promptForWindows1252Conversion(existingUri);
@@ -3643,7 +3643,7 @@ async function buildWorkspaceDocumentIndex(
         sourceByteLengths.set(uri, contentBytes.byteLength);
         const decoded = decodePopSource(
           contentBytes,
-          windows1252EncodedFiles.has(uri)
+          arquivosCodificadosEmWindows1252.has(uri)
         );
         if (decoded.requiresWindows1252Conversion) {
           promptForWindows1252Conversion(uri);
@@ -4722,7 +4722,7 @@ function reuseResolvedSemanticPrefix(
 }
 
 conexão.onShutdown(async () => {
-  await stopCpuProfiler();
+  await interromperAnalisadorDeDesempenhoDaCpu();
 });
 
 documentos.listen(conexão);
@@ -4732,12 +4732,12 @@ void startCpuProfiler().finally(() => {
   connection.listen();
 }
 );*/
-void (cpuProfileEnabled ? startCpuProfiler() : Promise.resolve()).finally(() => {
+void (perfilDeDesempenhoDaCpuHabilitado ? iniciarAnalisadorDeDesempenhoDaCpu() : Promise.resolve()).finally(() => {
   conexão.listen();
 });
 
 conexão.onRequest('pop/profile/stop', async () => {
-  await stopCpuProfiler();
+  await interromperAnalisadorDeDesempenhoDaCpu();
 
   return {
     success: true
