@@ -540,13 +540,13 @@ function padronizarTextoDaDeclaração(
   return textoAjustado.trim();
 }
 
-function getDeclarationSurface(
+function obterCaracterísticasDaDeclaração(
   analisado: DocumentoAnalisado | undefined,
   códigoFonte: string
 ): Map<string, RegistroDasCaracterísticasDaDeclaração> {
-  const declarations = new Map<string, RegistroDasCaracterísticasDaDeclaração>();
+  const declarações = new Map<string, RegistroDasCaracterísticasDaDeclaração>();
   if (!analisado) {
-    return declarations;
+    return declarações;
   }
   const adicionar = (
     categoria: WorkspaceDeclarationChange['kind'],
@@ -558,147 +558,147 @@ function getDeclarationSurface(
     if (!nome) {
       return;
     }
-    const change = {
+    const alteração = {
       kind: categoria,
-      normalizedName: normalizeTypeName(nome),
-      normalizedContainer: contêiner
+      nomeAjustado: normalizeTypeName(nome),
+      contêinerAjustado: contêiner
         ? normalizeTypeName(contêiner)
         : undefined
     };
-    const key = JSON.stringify(change);
-    const entry = declarations.get(key) ?? { alteração: change, características: [] };
-    entry.características.push(JSON.stringify([
+    const chave = JSON.stringify(alteração);
+    const registroEfetuado = declarações.get(chave) ?? { alteração: alteração, características: [] };
+    registroEfetuado.características.push(JSON.stringify([
       padronizarTextoDaDeclaração(códigoFonte, intervalo, analisado.commentRanges ?? []),
       formaSemântica
     ]));
-    declarations.set(key, entry);
+    declarações.set(chave, registroEfetuado);
   };
-  const addFields = (
-    fields: NonNullable<DocumentoAnalisado['declarations'][number]['fields']>,
-    container: string | undefined
+  const adicionarCampos = (
+    campos: NonNullable<DocumentoAnalisado['declarations'][number]['fields']>,
+    contêiner: string | undefined
   ): void => {
-    for (const field of fields) {
-      const fieldType = field.kind === 'named'
-        ? field.type.normalizedName
-        : field.elementType.normalizedName;
+    for (const campo of campos) {
+      const tipoDeCampo = campo.kind === 'nomeado'
+        ? campo.type.nomeAjustado
+        : campo.elementType.nomeAjustado;
       adicionar(
         'field',
-        field.name?.normalizedName,
-        field.range,
-        [field.kind, fieldType],
-        container
+        campo.name?.nomeAjustado,
+        campo.range,
+        [campo.kind, tipoDeCampo],
+        contêiner
       );
     }
   };
 
-  for (const declaration of analisado.declarations) {
+  for (const declaração of analisado.declarations) {
     adicionar(
       'type',
-      declaration.name.normalizedName,
-      declaration.range,
+      declaração.name.nomeAjustado,
+      declaração.range,
       [
-        declaration.baseType.normalizedName,
-        declaration.pointedType?.normalizedName,
-        declaration.scalarFactor
+        declaração.baseType.nomeAjustado,
+        declaração.pointedType?.nomeAjustado,
+        declaração.scalarFactor
       ]
     );
-    addFields(declaration.fields ?? [], declaration.name.normalizedName);
+    adicionarCampos(declaração.fields ?? [], declaração.name.nomeAjustado);
   }
-  for (const declaration of analisado.globalVariables) {
+  for (const declaração of analisado.globalVariables) {
     adicionar(
       'variable',
-      declaration.name.normalizedName,
-      declaration.range,
+      declaração.name.nomeAjustado,
+      declaração.range,
       [
-        declaration.type?.normalizedName,
-        declaration.inferredTypeName,
-        declaration.initializer?.kind,
-        declaration.initializer?.text
+        declaração.type?.nomeAjustado,
+        declaração.inferredTypeName,
+        declaração.initializer?.kind,
+        declaração.initializer?.text
       ]
     );
-    addFields(
-      declaration.fields ?? [],
-      declaration.type?.normalizedName ?? declaration.inferredTypeName
+    adicionarCampos(
+      declaração.fields ?? [],
+      declaração.type?.nomeAjustado ?? declaração.inferredTypeName
     );
   }
-  for (const routine of analisado.routines) {
-    const commonShape = [
-      routine.qualifier,
-      routine.annotation,
-      routine.isBooleanFunction,
-      routine.isCompatible,
-      routine.returnParameter
+  for (const rotina of analisado.routines) {
+    const formaComum = [
+      rotina.qualifier,
+      rotina.annotation,
+      rotina.isBooleanFunction,
+      rotina.isCompatible,
+      rotina.returnParameter
         ? [
-          routine.returnParameter.name.normalizedName,
-          routine.returnParameter.type.normalizedName
+          rotina.returnParameter.name.nomeAjustado,
+          rotina.returnParameter.type.nomeAjustado
         ]
         : undefined,
-      routine.computedField
+      rotina.computedField
         ? [
-          routine.computedField.name.normalizedName,
-          routine.computedField.structureType.normalizedName,
-          routine.computedField.valueType?.normalizedName
+          rotina.computedField.name.nomeAjustado,
+          rotina.computedField.structureType.nomeAjustado,
+          rotina.computedField.valueType?.nomeAjustado
         ]
         : undefined
     ];
-    const parameterShape = (parameters: RoutineParameter[]) =>
-      parameters.map(parameter => [
-        parameter.name.normalizedName,
-        parameter.type.normalizedName
+    const formaDoParâmetro = (parâmetros: RoutineParameter[]) =>
+      parâmetros.map(parâmetro => [
+        parâmetro.name.nomeAjustado,
+        parâmetro.type.nomeAjustado
       ]);
     adicionar(
-      'routine',
-      routine.name.normalizedName,
-      routine.range,
-      [commonShape, parameterShape(routine.parameters)]
+      'rotina',
+      rotina.name.nomeAjustado,
+      rotina.range,
+      [formaComum, formaDoParâmetro(rotina.parameters)]
     );
-    for (const [index, alias] of routine.alternateNames.entries()) {
+    for (const [índice, nomeAlternativo] of rotina.alternateNames.entries()) {
       adicionar(
-        'routine',
-        alias.normalizedName,
-        alias.range,
+        'rotina',
+        nomeAlternativo.nomeAjustado,
+        nomeAlternativo.range,
         [
-          alias.qualifier,
-          commonShape,
-          parameterShape(routine.alternateParameters[index] ?? [])
+          nomeAlternativo.qualifier,
+          formaComum,
+          formaDoParâmetro(rotina.alternateParameters[índice] ?? [])
         ]
       );
     }
-    if (routine.computedField) {
+    if (rotina.computedField) {
       adicionar(
         'field',
-        routine.computedField.name.normalizedName,
-        routine.computedField.name.range,
+        rotina.computedField.name.nomeAjustado,
+        rotina.computedField.name.range,
         [
-          routine.computedField.structureType.normalizedName,
-          routine.computedField.valueType?.normalizedName
+          rotina.computedField.structureType.nomeAjustado,
+          rotina.computedField.valueType?.nomeAjustado
         ],
-        routine.computedField.structureType.normalizedName
+        rotina.computedField.structureType.nomeAjustado
       );
     }
   }
-  for (const entry of declarations.values()) {
-    entry.características.sort();
+  for (const registroEfetuado of declarações.values()) {
+    registroEfetuado.características.sort();
   }
-  return declarations;
+  return declarações;
 }
 
-function getSelectiveContextReuseUris(
-  directory: string,
-  current: {
+function obterUrisParaReutilizaçãoSeletivaDeContexto(
+  pasta: string,
+  atual: {
     uri: string;
     document: DocumentoDeTexto;
     source: string;
     analysis: InserçãoDeCacheDeAnáliseDeOrigem;
     parsed: DocumentoAnalisado;
   }[],
-  previous: Map<string, {
+  anterior: Map<string, {
     document: DocumentoDeTexto;
     parsed: DocumentoAnalisado;
   }> | undefined,
-  previousSources: Map<string, string> | undefined,
-  requestId: number,
-  requestDocumentUri: string
+  códigosAnteriores: Map<string, string> | undefined,
+  idDaRequisição: number,
+  uriDoDocumentoDaSolicitação: string
 ): Set<string> | undefined {
   const selectionStartedAt = mediçãoHabilitada ? desempenho.now() : 0;
   const logSelection = (
@@ -706,37 +706,37 @@ function getSelectiveContextReuseUris(
   ): void => {
     logProfile({
       event: 'workspace-context-dependency-analysis',
-      requestId,
-      requestDocumentUri,
-      directory,
+      requestId: idDaRequisição,
+      requestDocumentUri: uriDoDocumentoDaSolicitação,
+      directory: pasta,
       durationMs: mediçãoHabilitada
         ? desempenho.now() - selectionStartedAt
         : 0,
       ...metrics
     });
   };
-  if (!previous) {
+  if (!anterior) {
     logSelection({
       dependencyAnalysisComplete: false,
       reason: 'no-previous-snapshot',
-      currentDocuments: current.length
+      currentDocuments: atual.length
     });
     return undefined;
   }
-  if (!previousSources) {
+  if (!códigosAnteriores) {
     logSelection({
       dependencyAnalysisComplete: false,
       reason: 'previous-source-snapshot-unavailable',
-      currentDocuments: current.length
+      currentDocuments: atual.length
     });
     return undefined;
   }
   const oldEntries = new Map(
-    [...previous].filter(([uri]) =>
-      nomeDapasta(fileURLToPath(uri)) === directory
+    [...anterior].filter(([uri]) =>
+      nomeDapasta(fileURLToPath(uri)) === pasta
     )
   );
-  const currentByUri = new Map(current.map(entry => [entry.uri, entry]));
+  const currentByUri = new Map(atual.map(entry => [entry.uri, entry]));
   const changedUris = new Set<string>();
   const allUris = new Set([...oldEntries.keys(), ...currentByUri.keys()]);
   for (const uri of allUris) {
@@ -745,7 +745,7 @@ function getSelectiveContextReuseUris(
     if (
       oldEntry &&
       currentEntry &&
-      previousSources.get(uri) === currentEntry.source
+      códigosAnteriores.get(uri) === currentEntry.source
     ) {
       continue;
     }
@@ -756,7 +756,7 @@ function getSelectiveContextReuseUris(
       dependencyAnalysisComplete: false,
       reason: 'no-source-changes',
       previousDocuments: oldEntries.size,
-      currentDocuments: current.length
+      currentDocuments: atual.length
     });
     return new Set();
   }
@@ -768,11 +768,11 @@ function getSelectiveContextReuseUris(
   for (const uri of changedUris) {
     const oldEntry = oldEntries.get(uri);
     const currentEntry = currentByUri.get(uri);
-    const previousSurface = getDeclarationSurface(
+    const previousSurface = obterCaracterísticasDaDeclaração(
       oldEntry?.parsed,
-      previousSources.get(uri) ?? ''
+      códigosAnteriores.get(uri) ?? ''
     );
-    const currentSurface = getDeclarationSurface(
+    const currentSurface = obterCaracterísticasDaDeclaração(
       currentEntry?.parsed,
       currentEntry?.source ?? ''
     );
@@ -800,8 +800,8 @@ function getSelectiveContextReuseUris(
     }
   }
   const declarationChanges = [...declarationChangesByKey.values()];
-  const previousIndex = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(previous);
-  const regionGraph = obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(previous);
+  const previousIndex = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(anterior);
+  const regionGraph = obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(anterior);
   const affected = new Set<string>();
   const regionAffected = new Set<string>();
   const changedRegionIds = declarationChanges.length > 0
@@ -810,7 +810,7 @@ function getSelectiveContextReuseUris(
     )
     : [];
   const affectedRegionIds = regionGraph.getAffectedRegionsForDeclarationChanges(
-    directory,
+    pasta,
     declarationChanges,
     changedRegionIds
   );
@@ -832,7 +832,7 @@ function getSelectiveContextReuseUris(
     for (const affectedUri of
       previousIndex.getAffectedDocumentsForDeclarationChanges(
         uri,
-        directory,
+        pasta,
         declarationChanges
       )) {
       affected.add(affectedUri);
@@ -846,7 +846,7 @@ function getSelectiveContextReuseUris(
       dependencyAnalysisComplete: false,
       reason: 'region-graph-missed-document-dependency',
       previousDocuments: oldEntries.size,
-      currentDocuments: current.length,
+      currentDocuments: atual.length,
       changedDocuments: changedUris.size,
       declarationChanges: declarationChanges.length,
       affectedDocuments: affected.size,
@@ -860,7 +860,7 @@ function getSelectiveContextReuseUris(
     affected.add(uri);
   }
   const reusableUris = new Set(
-    current
+    atual
       .filter(entry =>
         !affected.has(entry.uri) &&
         entry.analysis.parsed !== undefined
@@ -871,7 +871,7 @@ function getSelectiveContextReuseUris(
     dependencyAnalysisComplete: true,
     reason: 'dependency-closure',
     previousDocuments: oldEntries.size,
-    currentDocuments: current.length,
+    currentDocuments: atual.length,
     changedDocuments: changedUris.size,
     declarationChanges: declarationChanges.length,
     affectedDocuments: affected.size,
@@ -931,11 +931,11 @@ function getReusableSemanticRegionSnapshots(
     if (previousSource !== entry.source) {
       changedUris.add(uri);
     }
-    const previousSurface = getDeclarationSurface(
+    const previousSurface = obterCaracterísticasDaDeclaração(
       previousEntry.parsed,
       previousSource
     );
-    const currentSurface = getDeclarationSurface(entry.parsed, entry.source);
+    const currentSurface = obterCaracterísticasDaDeclaração(entry.parsed, entry.source);
     const keys = new Set([...previousSurface.keys(), ...currentSurface.keys()]);
     for (const key of keys) {
       const oldDeclaration = previousSurface.get(key);
@@ -1009,7 +1009,7 @@ function getReusableSemanticRegionSnapshots(
     const reusableRegionKeys = new Set<string>();
     for (const [key, region] of getParserRegionKeys(entry.parsed.regions)
       .map((key, index) => [key, entry.parsed.regions[index]] as const)) {
-      if (region.kind === 'routine' || !region.syntacticallyComplete) {
+      if (region.kind === 'rotina' || !region.syntacticallyComplete) {
         continue;
       }
       const previousNode = oldRegionsByKey.get(key);
@@ -1094,7 +1094,7 @@ function getWorkspaceCompletions(
       )
     )) {
       add(
-        `type:${type.normalizedName}`,
+        `type:${type.nomeAjustado}`,
         type.name,
         CategoriaDeItemDePreenchimento.Class,
         type.kind === 'primitive' ? 'Tipo primitivo' : 'Tipo',
@@ -1114,7 +1114,7 @@ function getWorkspaceCompletions(
       parsed.globalVariables.includes(symbol.declaration)
     )) {
       add(
-        `variable:${variable.normalizedName}`,
+        `variable:${variable.nomeAjustado}`,
         variable.name,
         CategoriaDeItemDePreenchimento.Variable,
         variable.typeName ? `Variável: ${variable.typeName}` : 'Variável global',
@@ -1123,7 +1123,7 @@ function getWorkspaceCompletions(
     }
     for (const routine of parsed.routines) {
       const bindingId = routine.bindingId ??
-        `${routine.name.normalizedName}:${routine.range.start}:${routine.range.end}`;
+        `${routine.name.nomeAjustado}:${routine.range.start}:${routine.range.end}`;
       const parameters = routine.parameters
         .map(parameter => parameter.type.name)
         .join(', ');
@@ -1163,10 +1163,10 @@ function getWorkspaceCompletions(
           continue;
         }
         add(
-          `field:${type.normalizedName}:${field.name.normalizedName}`,
+          `field:${type.nomeAjustado}:${field.name.nomeAjustado}`,
           field.name.name,
           CategoriaDeItemDePreenchimento.Field,
-          `${type.name}: ${field.kind === 'named' ? field.type.name : field.elementType.name}`,
+          `${type.name}: ${field.kind === 'nomeado' ? field.type.name : field.elementType.name}`,
           '3'
         );
       }
@@ -1899,7 +1899,7 @@ function formatTypeHoverFields(
   fields: NonNullable<TypeSymbol['fields']>
 ): string[] {
   return fields.map(field =>
-    field.kind === 'named'
+    field.kind === 'nomeado'
       ? `- \`${field.type.name}\`${field.name.name !== field.type.name ? ` ${field.name.name}` : ''}`
       : `- \`${field.elementType.name}\` ${field.count}${field.name ? ` ${field.name.name}` : ''}`
   );
@@ -2028,10 +2028,10 @@ conexão.onHover(params => profileRequest('hover', async requestId => {
 
   let contents: string | undefined;
   if (reference.kind === 'type') {
-    const normalizedName = normalizeTypeName(reference.name);
-    const primitiveName = normalizedName === 'byte' || normalizedName === 'bytes'
+    const nomeAjustado = normalizeTypeName(reference.name);
+    const primitiveName = nomeAjustado === 'byte' || nomeAjustado === 'bytes'
       ? 'byte'
-      : normalizedName === 'estrutura' || normalizedName === 'estruturas'
+      : nomeAjustado === 'estrutura' || nomeAjustado === 'estruturas'
         ? 'estrutura'
         : undefined;
     if (primitiveName === 'byte') {
@@ -2124,7 +2124,7 @@ conexão.onHover(params => profileRequest('hover', async requestId => {
       ].join('\n');
     } else if (declarationNode?.fieldDeclaration) {
       const field = declarationNode.fieldDeclaration;
-      contents = field.kind === 'named'
+      contents = field.kind === 'nomeado'
         ? [
           `**${field.name.name}**`,
           '',
@@ -2225,7 +2225,7 @@ conexão.onCompletion((params: ParâmetrosDePreenchimento) =>
     const directory = nomeDapasta(fileURLToPath(document.uri));
     const items = [...getWorkspaceCompletions(workspaceDocuments, directory)];
     const scope = analysis.getScopeAt(document.offsetAt(params.position));
-    const routine = scope?.kind === 'routine'
+    const routine = scope?.kind === 'rotina'
       ? analysis.nodes.get(scope.ownerNodeId)?.routineDeclaration
       : undefined;
     if (routine) {
@@ -2844,7 +2844,7 @@ conexão.onDefinition(params => profileRequest('definition', async requestId => 
       }
     }
   }
-  if (parsedReference?.kind === 'routine') {
+  if (parsedReference?.kind === 'rotina') {
     const declaration = resolveReferenceDeclaration(parsedReference);
     if (declaration) {
       return declaration;
@@ -2876,7 +2876,7 @@ conexão.onDefinition(params => profileRequest('definition', async requestId => 
     }
   }
 
-  if (parsedReference?.kind === 'routine') {
+  if (parsedReference?.kind === 'rotina') {
     return resolveReferenceDeclaration(parsedReference);
   }
 
@@ -2928,7 +2928,7 @@ conexão.onTypeDefinition(params => profileRequest('type-definition', async requ
     document.uri
   );
   const normalizedTypeName = normalizeTypeName(typeName);
-  const resolvedTypeName = parsedDocument.symbols.lookup(typeName)?.normalizedName;
+  const resolvedTypeName = parsedDocument.symbols.lookup(typeName)?.nomeAjustado;
   const declaration = workspaceAnalysis.getTypeDeclaration(
     documentDirectory,
     normalizedTypeName
@@ -2977,7 +2977,7 @@ conexão.onImplementation((params: ParâmetrosDeImplementação) =>
       requestId,
       document.uri,
       document.getText().length,
-      'routine'
+      'rotina'
     );
     if (!reference) {
       return undefined;
@@ -3536,7 +3536,7 @@ function getWorkspaceCatalogKey(
   for (const { entry, parsed } of entries) {
     updateHash(entry.uri);
     for (const region of parsed.regions) {
-      if (region.kind === 'routine') {
+      if (region.kind === 'rotina') {
         continue;
       }
       updateHash(
@@ -3545,7 +3545,7 @@ function getWorkspaceCatalogKey(
     }
     for (const routine of parsed.routines) {
       updateHash(
-        `${routine.name.normalizedName}:${routine.range.start}:${routine.bodyRange.start}:`
+        `${routine.name.nomeAjustado}:${routine.range.start}:${routine.bodyRange.start}:`
       );
       updateHash(entry.source.slice(
         routine.range.start,
@@ -3878,7 +3878,7 @@ async function buildWorkspaceDocumentIndex(
       }
       const directory = nomeDapasta(fileURLToPath(group[0].uri));
       if (mediçãoHabilitada) {
-        getSelectiveContextReuseUris(
+        obterUrisParaReutilizaçãoSeletivaDeContexto(
           directory,
           baseParses.map(({ entry, parsed }) => ({
             uri: entry.uri,
@@ -4623,8 +4623,8 @@ function reuseResolvedSemanticPrefix(
       candidate.declaration.range.start === routine.declaration.range.start &&
       candidate.declaration.bodyRange.start ===
         routine.declaration.bodyRange.start &&
-      candidate.declaration.name.normalizedName ===
-        routine.declaration.name.normalizedName &&
+      candidate.declaration.name.nomeAjustado ===
+        routine.declaration.name.nomeAjustado &&
       candidate.declaration.qualifier === routine.declaration.qualifier
     );
     if (!oldRoutine) {

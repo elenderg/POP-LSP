@@ -5,12 +5,12 @@ export interface SourceRange {
 export declare function getParserRegionKey(region: ParserRegion, occurrence?: number): string;
 export interface TypeReference {
     name: string;
-    normalizedName: string;
+    nomeAjustado: string;
     range: SourceRange;
     qualifier?: string;
 }
 export interface NamedTypeField {
-    kind: 'named';
+    kind: 'nomeado';
     type: TypeReference;
     name: TypeReference;
     range: SourceRange;
@@ -256,7 +256,7 @@ export declare class RoutineSymbolTable {
 }
 export interface GlobalVariableSymbol {
     name: string;
-    normalizedName: string;
+    nomeAjustado: string;
     typeName?: string;
     type?: TypeReference;
     declaration: GlobalVariableDeclaration;
@@ -269,7 +269,7 @@ export declare class GlobalVariableSymbolTable {
 }
 export interface TypeSymbol {
     name: string;
-    normalizedName: string;
+    nomeAjustado: string;
     pluralName: string;
     kind: 'primitive' | 'derived' | 'scalar';
     isScalar: boolean;
@@ -315,7 +315,7 @@ export interface ParsedDocument {
     diagnostics: ParserDiagnostic[];
 }
 export interface ParserRegion {
-    kind: 'type' | 'global-variable' | 'routine';
+    kind: 'type' | 'global-variable' | 'rotina';
     name: string;
     range: SourceRange;
     headerRange?: SourceRange;
@@ -395,7 +395,7 @@ export type ParsedSyntaxRegion = {
     region: ParserRegion;
     declaration: GlobalVariableDeclaration;
 } | {
-    kind: 'routine';
+    kind: 'rotina';
     region: ParserRegion;
     declaration: RoutineDeclaration;
 };
@@ -526,7 +526,7 @@ export interface RoutineResolutionProfileMetrics {
 export interface RoutineCallResolutionProfile {
     rangeStart: number;
     rangeEnd: number;
-    normalizedName: string;
+    nomeAjustado: string;
     durationMs: number;
     resolved: boolean;
     candidatesExamined: number;
@@ -570,7 +570,7 @@ export interface ParsedReferencesMetrics {
     cacheHit: boolean;
 }
 export interface ParsedReference {
-    kind: 'type' | 'routine' | 'variable' | 'field';
+    kind: 'type' | 'rotina' | 'variable' | 'field';
     name: string;
     range: SourceRange;
     symbolId?: string;

@@ -116,7 +116,7 @@ export function formatDocument(
       })),
     ...parsed.routines.map(routine => ({
       start: routine.range.start,
-      kind: 'routine' as const
+      kind: 'rotina' as const
     }))
   ].sort((first, second) => first.start - second.start);
   for (let index = 0; index < topLevelBlocks.length - 1; index++) {

@@ -51,11 +51,11 @@ class GlobalVariableSymbolTable {
     symbols = new Map();
     constructor(declarations = []) {
         for (const declaration of declarations) {
-            const key = declaration.name.normalizedName;
+            const key = declaration.name.nomeAjustado;
             if (!this.symbols.has(key)) {
                 this.symbols.set(key, {
                     name: declaration.name.name,
-                    normalizedName: key,
+                    nomeAjustado: key,
                     typeName: declaration.type?.name ?? declaration.inferredTypeName,
                     type: declaration.type,
                     declaration
@@ -85,11 +85,11 @@ class TypeSymbolTable {
         this.addPrimitive('byte', false);
         this.addPrimitive('estrutura', false);
         for (const declaration of declarations) {
-            const key = declaration.name.normalizedName;
+            const key = declaration.name.nomeAjustado;
             if (!this.symbols.has(key)) {
                 const symbol = {
                     name: declaration.name.name,
-                    normalizedName: key,
+                    nomeAjustado: key,
                     pluralName: pluralizeTypeName(declaration.name.name),
                     kind: 'derived',
                     isScalar: false,
@@ -104,7 +104,7 @@ class TypeSymbolTable {
             }
         }
         for (const symbol of this.symbols.values()) {
-            this.names.set(symbol.normalizedName, symbol);
+            this.names.set(symbol.nomeAjustado, symbol);
         }
         for (const symbol of this.symbols.values()) {
             this.addName(symbol.pluralName, symbol);
@@ -179,14 +179,14 @@ class TypeSymbolTable {
     addPrimitive(name, isScalar) {
         const symbol = {
             name,
-            normalizedName: normalizeTypeName(name),
+            nomeAjustado: normalizeTypeName(name),
             pluralName: pluralizeTypeName(name),
             kind: 'primitive',
             isScalar,
             scale: isScalar ? '1/1' : '0/1'
         };
-        this.symbols.set(symbol.normalizedName, symbol);
-        this.addName(symbol.normalizedName, symbol);
+        this.symbols.set(symbol.nomeAjustado, symbol);
+        this.addName(symbol.nomeAjustado, symbol);
         this.addName(symbol.pluralName, symbol);
     }
     addName(name, symbol) {
@@ -328,8 +328,8 @@ class TypeSymbolTable {
 }
 exports.TypeSymbolTable = TypeSymbolTable;
 function isNumberTypeName(name) {
-    const normalizedName = normalizeTypeName(name);
-    return normalizedName === 'número' || normalizedName === normalizeTypeName((0, plural_1.default)('número'));
+    const nomeAjustado = normalizeTypeName(name);
+    return nomeAjustado === 'número' || nnomeAjustado== normalizeTypeName((0, plural_1.default)('número'));
 }
 let activeRoutineResolutionProfileCounters;
 let activeRoutineCallResolutionCaches;
@@ -488,7 +488,7 @@ function createRoutineCallResolutionProfileCounters(range) {
     return {
         rangeStart: range.start,
         rangeEnd: range.end,
-        normalizedName: '',
+        nomeAjustado: '',
         durationMs: 0,
         resolved: false,
         candidatesExamined: 0,
@@ -534,7 +534,7 @@ function summarizeRoutineCallResolutionProfile(counters) {
     return {
         rangeStart: counters.rangeStart,
         rangeEnd: counters.rangeEnd,
-        normalizedName: counters.normalizedName,
+        nomeAjustado: counters.nomeAjustado,
         durationMs: counters.durationMs,
         resolved: counters.resolved,
         candidatesExamined: counters.candidatesExamined,
@@ -1054,7 +1054,7 @@ function parseTypeDeclarationRegion(source, region, onProfile) {
             throw new Error('Declaration region did not parse as exactly one type.');
         }
         const declaration = rebaseParsedRegion(syntax.declarations[0], region.range.start);
-        if (declaration.name.normalizedName !== region.name) {
+        if (declaration.name.nomeAjustado !== region.name) {
             throw new Error('Parsed type name does not match its declaration region.');
         }
         reportProfile();
@@ -1065,7 +1065,7 @@ function parseTypeDeclarationRegion(source, region, onProfile) {
             throw new Error('Declaration region did not parse as exactly one global variable.');
         }
         const declaration = rebaseParsedRegion(syntax.globalVariables[0], region.range.start);
-        if (declaration.name.normalizedName !== region.name) {
+        if (declaration.name.nomeAjustado !== region.name) {
             throw new Error('Parsed variable name does not match its declaration region.');
         }
         reportProfile();
@@ -1075,11 +1075,11 @@ function parseTypeDeclarationRegion(source, region, onProfile) {
         throw new Error('Declaration region did not parse as exactly one routine.');
     }
     const declaration = rebaseParsedRegion(syntax.routines[0], region.range.start, { from: 0, to: region.range.start });
-    if (declaration.name.normalizedName !== region.name) {
+    if (declaration.name.nomeAjustado !== region.name) {
         throw new Error('Parsed routine name does not match its declaration region.');
     }
     reportProfile();
-    return { kind: 'routine', region, declaration };
+    return { kind: 'rotina', region, declaration };
 }
 function resolveRoutineSyntaxRegions(source, syntax, regions, workspaceSymbols, onProfile) {
     const startedAt = onProfile ? node_perf_hooks_1.performance.now() : 0;
@@ -1087,13 +1087,13 @@ function resolveRoutineSyntaxRegions(source, syntax, regions, workspaceSymbols, 
         throw new Error('Syntax snapshot does not match the source document.');
     }
     const syntaxRoutinesByRegion = new Map(syntax.regions
-        .filter(region => region.kind === 'routine')
+        .filter(region => region.kind === 'rotina')
         .map(region => [
         `${region.range.start}:${region.range.end}:${region.fingerprint}`,
         region
     ]));
     const requestedRoutines = regions.map(region => {
-        if (region.kind !== 'routine' || !region.syntacticallyComplete) {
+        if (region.kind !== 'rotina' || !region.syntacticallyComplete) {
             throw new Error('Routine resolution worklists require syntactically complete routine regions.');
         }
         const key = `${region.range.start}:${region.range.end}:${region.fingerprint}`;
@@ -1101,7 +1101,7 @@ function resolveRoutineSyntaxRegions(source, syntax, regions, workspaceSymbols, 
             throw new Error('Routine region does not belong to the syntax snapshot.');
         }
         const parsedRegion = parseTypeDeclarationRegion(source, region);
-        if (parsedRegion.kind !== 'routine') {
+        if (parsedRegion.kind !== 'rotina') {
             throw new Error('Routine region parser returned a non-routine declaration.');
         }
         return parsedRegion.declaration;
@@ -1125,7 +1125,7 @@ function resolveRoutineSyntaxRegions(source, syntax, regions, workspaceSymbols, 
         requestedRoutines[index]
     ]));
     const routineRegionsByRange = new Map(syntax.regions
-        .filter(region => region.kind === 'routine')
+        .filter(region => region.kind === 'rotina')
         .map(region => [
         `${region.range.start}:${region.range.end}`,
         region
@@ -1453,7 +1453,7 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
                 const routine = value;
                 return {
                     routineTarget: routine.bindingId,
-                    name: routine.name.normalizedName,
+                    name: routine.name.nomeAjustado,
                     range: routine.range,
                     bodyRange: routine.bodyRange
                 };
@@ -1745,9 +1745,9 @@ function setRoutineBodyRanges(source, routines, declarationRanges) {
 }
 function getRoutineRegionKey(routine) {
     return routine.bindingId ?? JSON.stringify([
-        routine.name.normalizedName,
+        routine.name.nomeAjustado,
         routine.qualifier,
-        routine.parameters.map(parameter => parameter.type.normalizedName)
+        routine.parameters.map(parameter => parameter.type.nomeAjustado)
     ]);
 }
 function routineHasResolvedFieldTargets(routine) {
@@ -1774,7 +1774,7 @@ function routineHasExternalTypeReferenceRanges(routine) {
         }
         const object = value;
         if (typeof object.name === 'string' &&
-            typeof object.normalizedName === 'string' &&
+            typeof object.nomeAjustado === 'string' &&
             object.range !== null &&
             typeof object.range === 'object') {
             const range = object.range;
@@ -1789,7 +1789,7 @@ function routineHasExternalTypeReferenceRanges(routine) {
                 typeof child === 'object' &&
                 ('bodyRange' in child ||
                     (('kind' in child) &&
-                        (child.kind === 'named' ||
+                        (child.kind === 'nomeado' ||
                             child.kind === 'byte-array')))) {
                 return false;
             }
@@ -1928,17 +1928,17 @@ function createParserRegions(source, parserSource, declarations, globalVariables
     const regions = [
         ...declarations.map(declaration => ({
             kind: 'type',
-            name: declaration.name.normalizedName,
+            name: declaration.name.nomeAjustado,
             range: { ...declaration.range }
         })),
         ...globalVariables.map(declaration => ({
             kind: 'global-variable',
-            name: declaration.name.normalizedName,
+            name: declaration.name.nomeAjustado,
             range: { ...declaration.range }
         })),
         ...routines.map(routine => ({
-            kind: 'routine',
-            name: routine.name.normalizedName,
+            kind: 'rotina',
+            name: routine.name.nomeAjustado,
             range: {
                 start: routine.range.start,
                 end: routine.bodyRange.end
@@ -1974,7 +1974,7 @@ function createParserRegions(source, parserSource, declarations, globalVariables
             sortedSyntaxDiagnostics[syntaxDiagnosticIndex].range.start <
                 region.range.end;
         const text = source.slice(region.range.start, region.range.end);
-        const hasCompleteTerminatedBody = region.kind !== 'routine' ||
+        const hasCompleteTerminatedBody = region.kind !== 'rotina' ||
             hasCompleteRoutineBody(parserSource, region.bodyRange);
         const syntacticallyComplete = lexicallyComplete &&
             !hasSyntaxDiagnostic &&
@@ -2002,7 +2002,7 @@ function createReusableDeclarationIndex(previous) {
         variablesByRange.set(`${declaration.range.start}:${declaration.range.end}`, declaration);
     }
     for (const region of previous.parsed.regions) {
-        if (!region.complete || region.kind === 'routine') {
+        if (!region.complete || region.kind === 'rotina') {
             continue;
         }
         const key = fingerprintRegion(region.kind, '', previous.source.slice(region.range.start, region.range.end));
@@ -2155,7 +2155,7 @@ function reuseSemanticDeclarationRegions(source, currentRegions, declarations, g
 }
 function resetTypeAliasFields(source, fields) {
     for (const field of fields ?? []) {
-        if (field.kind === 'named' && field.usesTypeAlias) {
+        if (field.kind === 'nomeado' && field.usesTypeAlias) {
             field.type = createTypeReference(source, field.name.range);
         }
     }
@@ -2402,13 +2402,13 @@ function validateRoutineVariableNames(routines, diagnostics) {
                 continue;
             }
             seenRanges.add(rangeKey);
-            const previousDeclaration = names.get(name.normalizedName);
+            const previousDeclaration = names.get(name.nomeAjustado);
             if (previousDeclaration &&
                 'implicit' in previousDeclaration &&
                 previousDeclaration.implicit &&
                 'implicit' in declaration &&
                 declaration.implicit &&
-                previousDeclaration.type.normalizedName === declaration.type.normalizedName) {
+                previousDeclaration.type.nomeAjustado === declaration.type.nomeAjustado) {
                 continue;
             }
             if (previousDeclaration) {
@@ -2418,7 +2418,7 @@ function validateRoutineVariableNames(routines, diagnostics) {
                 });
             }
             else {
-                names.set(name.normalizedName, declaration);
+                names.set(name.nomeAjustado, declaration);
             }
         }
     }
@@ -2433,9 +2433,9 @@ function processRoutineStatementCore(source, statement, caller, routines, global
     const statementDiagnosticStart = diagnostics.length;
     const statementKeyword = readWord(source, statement.start, statement.end);
     for (const localVariable of parseRoutineStatementLocalVariables(source, statement, symbols, routines)) {
-        const existingVariable = findRoutineVariable(caller, localVariable.name.normalizedName);
+        const existingVariable = findRoutineVariable(caller, localVariable.name.nomeAjustado);
         if (existingVariable &&
-            existingVariable.type.normalizedName === localVariable.type.normalizedName) {
+            existingVariable.type.nomeAjustado === localVariable.type.nomeAjustado) {
             continue;
         }
         caller.localVariables.push(localVariable);
@@ -3294,7 +3294,7 @@ function validatePreserveStatement(source, statement, routine, globalVariables, 
         });
         return true;
     }
-    if (!routine.preservedParameters.some(preserved => preserved.parameter.name.normalizedName === variable.name.normalizedName)) {
+    if (!routine.preservedParameters.some(preserved => preserved.parameter.name.nomeAjustado === variable.name.nomeAjustado)) {
         routine.preservedParameters.push({
             parameter: variable,
             copyName: variable.name.name,
@@ -4189,7 +4189,7 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
         ? filterRoutineNameMatchesByKnownArguments(source, statementRange, orderedCandidateMatches, caller, globalVariables, symbols, routines)
         : orderedCandidateMatches;
     if (activeRoutineResolutionProfileCounters?.currentCall) {
-        activeRoutineResolutionProfileCounters.currentCall.normalizedName =
+        activeRoutineResolutionProfileCounters.currentCall.nomeAjustado =
             nameMatches[0]?.name.name ?? statement;
     }
     if (activeRoutineResolutionProfileCounters?.currentCall) {
@@ -4766,11 +4766,11 @@ function getRoutineArgumentNumber(source, argument, parameter, symbols) {
     if (type) {
         const argumentName = normalizeTypeName(source.slice(argument.start, argument.end));
         const pluralName = normalizeTypeName(type.pluralName);
-        if (pluralName !== type.normalizedName &&
+        if (pluralName !== type.nomeAjustado &&
             argumentName.endsWith(pluralName)) {
             return 'plural';
         }
-        if (argumentName.endsWith(type.normalizedName)) {
+        if (argumentName.endsWith(type.nomeAjustado)) {
             return 'singular';
         }
     }
@@ -4785,11 +4785,11 @@ function getRoutineParameterNumber(parameter, symbols) {
         return undefined;
     }
     const pluralName = normalizeTypeName(type.pluralName);
-    if (pluralName !== type.normalizedName &&
+    if (pluralName !== type.nomeAjustado &&
         normalizeTypeName(parameter.type.name) === pluralName) {
         return 'plural';
     }
-    if (normalizeTypeName(parameter.type.name) === type.normalizedName) {
+    if (normalizeTypeName(parameter.type.name) === type.nomeAjustado) {
         return 'singular';
     }
     return undefined;
@@ -5318,13 +5318,13 @@ function getRoutineNameIndex(routines) {
             }))
         ];
         for (const { name, parameters, trailingNameSuffix } of variants) {
-            const normalizedName = normalizeRoutineName(name.name);
-            const firstWord = normalizedName.split(/\s+/u)[0];
+            const nomeAjustado = normalizeRoutineName(name.name);
+            const firstWord = nomeAjustado.split(/\s+/u)[0];
             if (firstWord) {
                 firstWords.add(firstWord);
             }
-            maximumNameWords = Math.max(maximumNameWords, normalizedName.split(/\s+/u).filter(Boolean).length);
-            const candidates = byNormalizedName.get(normalizedName) ?? [];
+            maximumNameWords = Math.max(maximumNameWords, nomeAjustado.split(/\s+/u).filter(Boolean).length);
+            const candidates = byNormalizedName.get(nomeAjustado) ?? [];
             const candidate = {
                 routine,
                 name,
@@ -5333,8 +5333,8 @@ function getRoutineNameIndex(routines) {
                 order: order++
             };
             candidates.push(candidate);
-            byNormalizedName.set(normalizedName, candidates);
-            const qualifierKey = routineNameQualifierKey(normalizedName, name.qualifier);
+            byNormalizedName.set(nomeAjustado, candidates);
+            const qualifierKey = routineNameQualifierKey(nomeAjustado, name.qualifier);
             const qualifiedCandidates = byNormalizedNameAndQualifier.get(qualifierKey) ?? [];
             qualifiedCandidates.push(candidate);
             byNormalizedNameAndQualifier.set(qualifierKey, qualifiedCandidates);
@@ -5359,13 +5359,13 @@ function findRoutineNameMatches(source, range, routines, searchAnyStart = false)
     if (maximumNameWords === 0) {
         return matches;
     }
-    const addCandidates = (normalizedName, nameStart, nameEnd, implicitDefiniteArticle, matchedCandidates) => {
-        const allCandidates = byNormalizedName.get(normalizedName);
+    const addCandidates = (nomeAjustado, nameStart, nameEnd, implicitDefiniteArticle, matchedCandidates) => {
+        const allCandidates = byNormalizedName.get(nomeAjustado);
         if (!allCandidates) {
             return;
         }
         const callQualifier = findTrailingParentheticalQualifier(source, nameEnd, range.end)?.text;
-        const candidates = byNormalizedNameAndQualifier.get(routineNameQualifierKey(normalizedName, callQualifier));
+        const candidates = byNormalizedNameAndQualifier.get(routineNameQualifierKey(nomeAjustado, callQualifier));
         if (profileCounters) {
             profileCounters.nameCandidatesSkippedByQualifier +=
                 allCandidates.length - (candidates?.length ?? 0);
@@ -5422,10 +5422,10 @@ function findRoutineNameMatches(source, range, routines, searchAnyStart = false)
             if (!hasParentheses) {
                 appendNormalizedRoutineWord(normalizedWords, sourceWord);
             }
-            const normalizedName = hasParentheses
+            const nomeAjustado = hasParentheses
                 ? normalizeRoutineName(source.slice(nameStart, nameEnd))
                 : normalizedWords.join(' ');
-            addCandidates(normalizedName, nameStart, nameEnd, false, matchedCandidates);
+            addCandidates(nomeAjustado, nameStart, nameEnd, false, matchedCandidates);
             let finalWordMatch;
             routineNameWordPattern.lastIndex = 0;
             let wordMatch;
@@ -5620,8 +5620,8 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
                     type: firstArgumentType
                 });
             }
-            else if (knownFirstArgumentAnchors.get(candidate.nameEnd)?.type.type.normalizedName !==
-                firstArgumentType.type.normalizedName) {
+            else if (knownFirstArgumentAnchors.get(candidate.nameEnd)?.type.type.nomeAjustado !==
+                firstArgumentType.type.nomeAjustado) {
                 knownFirstArgumentAnchors.set(candidate.nameEnd, null);
             }
         }
@@ -6215,7 +6215,7 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
         if (literal.kind === 'null') {
             return {
                 name: 'nulo',
-                normalizedName: 'nulo',
+                nomeAjustado: 'nulo',
                 range: argument
             };
         }
@@ -6223,7 +6223,7 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
         if (!name) {
             return undefined;
         }
-        return { name, normalizedName: normalizeTypeName(name), range: argument };
+        return { name, nomeAjustado: normalizeTypeName(name), range: argument };
     }
     const firstWord = readWord(source, argument.start, argument.end);
     if (firstWord &&
@@ -6365,7 +6365,7 @@ function resolveScalarLiteralType(source, argument, symbols) {
     if (!actualType ||
         !actualType.isScalar ||
         ![
-            actualType.normalizedName,
+            actualType.nomeAjustado,
             normalizeTypeName(actualType.pluralName)
         ].includes(normalizeTypeName(source.slice(typeRange.start, typeRange.end)))) {
         return undefined;
@@ -6532,7 +6532,7 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
                     reference: createTypeReference(source, fieldRange),
                     target: member
                 });
-                currentType = member.kind === 'named' ? member.type : member.elementType;
+                currentType = member.kind === 'nomeado' ? member.type : member.elementType;
                 const operatorType = resolveTypeOperator(operator[1], currentType, symbols);
                 if (operatorType) {
                     currentType = operatorType;
@@ -6592,7 +6592,7 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
             nestedFields.length > 1 &&
             expectedTypeName) {
             const compatibleFields = nestedFields.filter(field => getRoutineArgumentTypeDistance(field.type, expectedTypeName, symbols) !== undefined);
-            const compatibleTypes = new Set(compatibleFields.map(field => field.type.normalizedName));
+            const compatibleTypes = new Set(compatibleFields.map(field => field.type.nomeAjustado));
             if (compatibleTypes.size === 1) {
                 field = compatibleFields[0];
                 nestedFields = [];
@@ -6605,8 +6605,8 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
                 diagnostic.range.end === fieldRange.end)) {
                 diagnostics?.push({ message, range: fieldRange, severity: 'hint' });
             }
-            const commonTypeName = nestedFields[0].type.normalizedName;
-            if (nestedFields.every(field => field.type.normalizedName === commonTypeName)) {
+            const commonTypeName = nestedFields[0].type.nomeAjustado;
+            if (nestedFields.every(field => field.type.nomeAjustado === commonTypeName)) {
                 currentType = nestedFields[0].type;
                 continue;
             }
@@ -6635,7 +6635,7 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
                 ? globalVariable?.typeName
                 : undefined
         });
-        currentType = field.kind === 'named' ? field.type : field.elementType;
+        currentType = field.kind === 'nomeado' ? field.type : field.elementType;
     }
     fieldAccesses.push(...resolvedAccesses);
     return currentType;
@@ -6719,7 +6719,7 @@ function resolveTypeOperator(operator, type, symbols) {
 function createSyntheticTypeReference(name, range) {
     return {
         name,
-        normalizedName: normalizeTypeName(name),
+        nomeAjustado: normalizeTypeName(name),
         range
     };
 }
@@ -6801,7 +6801,7 @@ function getNestedComputedFieldOwnerTypeDistance(structureType, expectedTypeName
     const visited = new Set();
     let bestDistance;
     for (const field of additionalFields) {
-        if (field.kind !== 'named') {
+        if (field.kind !== 'nomeado') {
             continue;
         }
         const distance = getRoutineArgumentTypeDistance(field.type, expectedTypeName, symbols);
@@ -6812,7 +6812,7 @@ function getNestedComputedFieldOwnerTypeDistance(structureType, expectedTypeName
     while (structure && !visited.has(structure)) {
         visited.add(structure);
         for (const field of structure.fields ?? []) {
-            if (field.kind !== 'named') {
+            if (field.kind !== 'nomeado') {
                 continue;
             }
             const distance = getRoutineArgumentTypeDistance(field.type, expectedTypeName, symbols);
@@ -6853,9 +6853,9 @@ function getComputedFieldRoutineIndex(routines) {
         if (!routine.computedField) {
             continue;
         }
-        const candidates = index.get(routine.computedField.name.normalizedName) ?? [];
+        const candidates = index.get(routine.computedField.name.nomeAjustado) ?? [];
         candidates.push(routine);
-        index.set(routine.computedField.name.normalizedName, candidates);
+        index.set(routine.computedField.name.nomeAjustado, candidates);
     }
     computedFieldRoutineIndexes.set(routines, index);
     return index;
@@ -6906,8 +6906,8 @@ function findStructureField(typeName, fieldName, symbols) {
 function findStructureFieldThroughPointers(type, fieldName, symbols) {
     let currentType = type;
     const visited = new Set();
-    while (!visited.has(currentType.normalizedName)) {
-        visited.add(currentType.normalizedName);
+    while (!visited.has(currentType.nomeAjustado)) {
+        visited.add(currentType.nomeAjustado);
         const field = findStructureField(currentType.name, fieldName, symbols);
         if (field) {
             return field;
@@ -6923,12 +6923,12 @@ function findStructureFieldThroughPointers(type, fieldName, symbols) {
 function findGlobalVariableField(variable, fieldName, symbols) {
     return variable?.declaration.fields?.find(field => field.name &&
         (normalizeTypeName(field.name.name) === fieldName ||
-            field.kind === 'named' && isSingularListFieldAlias(field, fieldName, symbols)));
+            field.kind === 'nomeado' && isSingularListFieldAlias(field, fieldName, symbols)));
 }
 function findNestedGlobalVariableFields(variable, fieldName, symbols) {
     const nestedFields = [];
     for (const field of variable?.declaration.fields ?? []) {
-        if (field.kind === 'named') {
+        if (field.kind === 'nomeado') {
             nestedFields.push(...findNestedStructureFields(field.type.name, fieldName, symbols));
         }
     }
@@ -6962,11 +6962,11 @@ function findNestedStructureFields(typeName, fieldName, symbols, ancestors = new
 }
 function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors = new Set()) {
     const symbol = symbols.lookup(typeName);
-    if (!symbol || ancestors.has(symbol.normalizedName)) {
+    if (!symbol || ancestors.has(symbol.nomeAjustado)) {
         return [];
     }
     const nestedAncestors = new Set(ancestors);
-    nestedAncestors.add(symbol.normalizedName);
+    nestedAncestors.add(symbol.nomeAjustado);
     const visibleFields = [];
     const visibleNames = new Set();
     const visited = new Set();
@@ -6974,12 +6974,12 @@ function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors =
     while (currentSymbol && !visited.has(currentSymbol)) {
         visited.add(currentSymbol);
         for (const field of currentSymbol.fields ?? []) {
-            if (field.kind !== 'named') {
+            if (field.kind !== 'nomeado') {
                 continue;
             }
-            const normalizedName = normalizeTypeName(field.name.name);
-            if (!visibleNames.has(normalizedName)) {
-                visibleNames.add(normalizedName);
+            const nomeAjustado = normalizeTypeName(field.name.name);
+            if (!visibleNames.has(nomeAjustado)) {
+                visibleNames.add(nomeAjustado);
                 visibleFields.push(field);
             }
         }
@@ -7017,7 +7017,7 @@ function resolveVariableType(routine, globalVariables, name) {
     return typeName
         ? {
             name: typeName,
-            normalizedName: normalizeTypeName(typeName),
+            nomeAjustado: normalizeTypeName(typeName),
             range: globalVariable.type?.range ?? globalVariable.declaration.name.range
         }
         : undefined;
@@ -7025,15 +7025,15 @@ function resolveVariableType(routine, globalVariables, name) {
 function findRoutineVariable(routine, name) {
     const localVariable = [...routine.localVariables]
         .reverse()
-        .find(variable => variable.name.normalizedName === name);
+        .find(variable => variable.name.nomeAjustado === name);
     if (localVariable) {
         return localVariable;
     }
-    const parameter = routine.parameters.find(parameter => parameter.name.normalizedName === name);
+    const parameter = routine.parameters.find(parameter => parameter.name.nomeAjustado === name);
     if (parameter) {
         return parameter;
     }
-    if (routine.returnParameter?.name.normalizedName === name) {
+    if (routine.returnParameter?.name.nomeAjustado === name) {
         return routine.returnParameter;
     }
     return routine.preservedParameters
@@ -7041,12 +7041,12 @@ function findRoutineVariable(routine, name) {
         .find(parameter => normalizeTypeName(`${parameter.name.name} original`) === name);
 }
 function isCompatibleType(actual, expected, symbols) {
-    return nullLiteralWords.has(actual.normalizedName) ||
+    return nullLiteralWords.has(actual.nomeAjustado) ||
         getRoutineArgumentTypeDistance(actual, expected.name, symbols) !== undefined ||
-        actual.normalizedName === expected.normalizedName;
+        actual.nomeAjustado === expected.nomeAjustado;
 }
 function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
-    if (nullLiteralWords.has(actual.normalizedName)) {
+    if (nullLiteralWords.has(actual.nomeAjustado)) {
         return 0;
     }
     const exactDistance = symbols.getBaseTypeDistance(actual.name, expectedName);
@@ -7054,7 +7054,7 @@ function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
         return exactDistance;
     }
     const expectedSymbol = symbols.lookup(expectedName);
-    if (expectedSymbol?.normalizedName === 'ponteiro') {
+    if (expectedSymbol?.nomeAjustado === 'ponteiro') {
         const pointerDistance = getPointerTypeDistance(actual.name, symbols);
         if (pointerDistance !== undefined) {
             return pointerDistance + 1;
@@ -7065,7 +7065,7 @@ function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
         .find((distance) => distance !== undefined);
 }
 function getGenericListArgumentTypeContext(source, argument, expectedTypeName, symbols) {
-    const expectedType = symbols.lookup(expectedTypeName)?.normalizedName;
+    const expectedType = symbols.lookup(expectedTypeName)?.nomeAjustado;
     return expectedType &&
         ['elemento', 'listagem'].includes(expectedType) &&
         findStructureAccessMarkers(source, argument).length > 0
@@ -7238,7 +7238,7 @@ function resolveRoutineExpressionTypeCore(source, argument, caller, globalVariab
                 .filter(candidate => candidate.leftDistance !== undefined &&
                 candidate.rightDistance !== undefined &&
                 candidate.symbol.fields?.length === 2 &&
-                candidate.symbol.fields.every(field => field.kind === 'named' && getNumericBase(field.type) !== undefined))
+                candidate.symbol.fields.every(field => field.kind === 'nomeado' && getNumericBase(field.type) !== undefined))
                 .sort((first, second) => (first.leftDistance ?? Number.MAX_SAFE_INTEGER) +
                 (first.rightDistance ?? Number.MAX_SAFE_INTEGER) -
                 (second.leftDistance ?? Number.MAX_SAFE_INTEGER) -
@@ -7545,7 +7545,7 @@ function findTypeDefinitionReferenceAtOffset(parsedDocument, offset) {
     }
     const field = findRoutineFieldAtOffset(parsedDocument, offset);
     if (field) {
-        return field.kind === 'named' ? field.type : field.elementType;
+        return field.kind === 'nomeado' ? field.type : field.elementType;
     }
     for (const routine of parsedDocument.routines) {
         const allocationAccess = routine.memoryAllocations
@@ -7875,7 +7875,7 @@ function parseRoutineDeclarations(source, diagnostics) {
             ? {
                 ...createTypeReference(headerSyntaxSource, nameRange),
                 name: contractedParameterName,
-                normalizedName: normalizeRoutineName(contractedParameterName)
+                nomeAjustado: normalizeRoutineName(contractedParameterName)
             }
             : createTypeReference(headerSyntaxSource, nameRange);
         const implicitSubjectRange = isBooleanFunction && predicateMarker && !parameterArticle
@@ -8062,7 +8062,7 @@ function hasEquivalentRoutineSignature(source, alternate, primary) {
     return normalizeRoutineName(alternate.name.name) === normalizeRoutineName(primary.name.name) &&
         alternate.qualifier === primary.qualifier &&
         alternate.parameters.length === primary.parameters.length &&
-        alternate.parameters.every((parameter, index) => parameter.type.normalizedName === primary.parameters[index].type.normalizedName) &&
+        alternate.parameters.every((parameter, index) => parameter.type.nomeAjustado === primary.parameters[index].type.nomeAjustado) &&
         normalizeRoutineName(alternateSuffix) === normalizeRoutineName(primarySuffix) &&
         areEquivalentRoutineParameterSeparators(getHeaderRoutineParameterSeparators(source, alternate.parameters), getHeaderRoutineParameterSeparators(source, primary.parameters));
 }
@@ -8730,7 +8730,7 @@ function resolveFields(source, declarations, symbols, diagnostics) {
             : declaration.type?.name;
         const isListType = ownerTypeName !== undefined &&
             symbols.getBaseTypeDistance(ownerTypeName, 'lista') !== undefined;
-        const fields = declaration.fields?.filter((field) => field.kind === 'named') ?? [];
+        const fields = declaration.fields?.filter((field) => field.kind === 'nomeado') ?? [];
         const fieldNames = new Map();
         for (const field of fields) {
             let resolvedType;
@@ -8810,7 +8810,7 @@ function validateUnionTargets(declarations, diagnostics) {
             }
         }
         for (const field of fields) {
-            if (field.kind !== 'named' || !field.unionTarget) {
+            if (field.kind !== 'nomeado' || !field.unionTarget) {
                 continue;
             }
             if (fieldNames.has(normalizeTypeName(field.unionTarget.name))) {
@@ -9017,7 +9017,7 @@ function getParsedReferences(parsed, onProfile) {
             return;
         }
         const symbol = parsed.symbols.lookup(reference.name);
-        add('type', symbol?.normalizedName ?? reference.name, reference.range, { declaration });
+        add('type', symbol?.nomeAjustado ?? reference.name, reference.range, { declaration });
     };
     const addFields = (fields, ownerTypeName) => {
         for (const field of fields ?? []) {
@@ -9045,9 +9045,9 @@ function getParsedReferences(parsed, onProfile) {
     };
     const addVariableAccesses = (accesses, routine) => {
         for (const access of accesses ?? []) {
-            const variable = findRoutineVariable(routine, access.reference.normalizedName);
+            const variable = findRoutineVariable(routine, access.reference.nomeAjustado);
             const preserved = routine.preservedParameters.find(candidate => normalizeTypeName(candidate.originalName) ===
-                access.reference.normalizedName);
+                access.reference.nomeAjustado);
             const canonicalName = variable?.name.name ?? access.reference.name;
             add('variable', canonicalName, access.reference.range, {
                 scope: preserved
@@ -9095,21 +9095,21 @@ function getParsedReferences(parsed, onProfile) {
         addFields(declaration.fields, declaration.type?.name ?? declaration.inferredTypeName ?? '');
     }
     const routineSymbolId = (routine) => routine.bindingId ?? `routine:${JSON.stringify([
-        routine.name.normalizedName,
+        routine.name.nomeAjustado,
         normalizeTypeName(routine.qualifier ?? ''),
-        routine.parameters.map(parameter => parameter.type.normalizedName),
+        routine.parameters.map(parameter => parameter.type.nomeAjustado),
         routine.range.start,
         routine.range.end
     ])}`;
     for (const routine of parsed.routines) {
         const routineName = normalizeTypeName(routine.name.name);
         const symbolId = routineSymbolId(routine);
-        add('routine', routineName, routine.name.range, {
+        add('rotina', routineName, routine.name.range, {
             declaration: true,
             symbolId
         });
         for (const alias of routine.alternateNames) {
-            add('routine', routineName, alias.range, {
+            add('rotina', routineName, alias.range, {
                 declaration: true,
                 symbolId
             });
@@ -9161,7 +9161,7 @@ function getParsedReferences(parsed, onProfile) {
         }
         for (const call of routine.calls) {
             if (call.target) {
-                add('routine', call.target.name.name, call.name.range, {
+                add('rotina', call.target.name.name, call.name.range, {
                     symbolId: routineSymbolId(call.target)
                 });
             }
@@ -9290,7 +9290,7 @@ function parseDeclaration(source, segmentStart, periodIndex, diagnostics) {
     const baseType = createTypeReference(source, baseNameRange);
     const normalizedScalarFactor = scalarFactor?.value
         ?? (isNumberTypeName(baseType.name) ? '1' : undefined);
-    if (!name.normalizedName || !baseType.normalizedName || (pointedType && !pointedType.normalizedName)) {
+    if (!name.nomeAjustado || !baseType.nomeAjustado || (pointedType && !pointedType.nomeAjustado)) {
         return undefined;
     }
     return {
@@ -9349,7 +9349,7 @@ function parseFields(source, start, end) {
                     : undefined,
                 range: { start: count.start, end: (separator?.start ?? end) }
             });
-            if (!['byte', 'bytes'].includes(elementType.normalizedName)) {
+            if (!['byte', 'bytes'].includes(elementType.nomeAjustado)) {
                 diagnostics.push({
                     message: 'Apenas vetores contíguos de byte são suportados.',
                     range: typeRange
@@ -9387,7 +9387,7 @@ function parseFields(source, start, end) {
             return undefined;
         }
         fields.push({
-            kind: 'named',
+            kind: 'nomeado',
             type: createTypeReference(source, typeRange),
             name: createTypeReference(source, nameRange),
             range: { start: article.start, end: fieldEnd },
@@ -9720,7 +9720,7 @@ function createTypeReference(source, range) {
     const name = source.slice(range.start, range.end).replace(/\s+/gu, ' ');
     return {
         name,
-        normalizedName: normalizeTypeName(name),
+        nomeAjustado: normalizeTypeName(name),
         range
     };
 }

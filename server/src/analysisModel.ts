@@ -136,7 +136,7 @@ export interface ExpressionOperandPart {
 
 export interface SemanticScope {
   id: string;
-  kind: 'document' | 'type' | 'routine';
+  kind: 'document' | 'type' | 'rotina';
   range: SourceRange;
   parentId?: string;
   ownerNodeId: number;
@@ -219,8 +219,8 @@ export interface WorkspaceReference {
 
 export interface WorkspaceDeclarationChange {
   kind: WorkspaceDependencyKind;
-  normalizedName: string;
-  normalizedContainer?: string;
+  nomeAjustado: string;
+  contêinerAjustado?: string;
 }
 
 export interface WorkspaceRoutineDeclaration {
@@ -229,7 +229,7 @@ export interface WorkspaceRoutineDeclaration {
 }
 
 export interface WorkspaceDuplicateDeclaration {
-  kind: 'type' | 'variable' | 'routine' | 'field';
+  kind: 'type' | 'variable' | 'rotina' | 'field';
   name: string;
   range: SourceRange;
 }
@@ -371,11 +371,11 @@ export class DeclarationDependencyGraph {
 
       const analysisReferences = references;
       for (const regionNode of documentNodes) {
-        if (regionNode.region.kind === 'routine') {
+        if (regionNode.region.kind === 'rotina') {
           const routine = routinesByStart.get(regionNode.region.range.start);
           if (!routine) {
             addAmbiguousDependent(directory, 'type', regionNode);
-            addAmbiguousDependent(directory, 'routine', regionNode);
+            addAmbiguousDependent(directory, 'rotina', regionNode);
             addAmbiguousDependent(directory, 'variable', regionNode);
             addAmbiguousDependent(directory, 'field', regionNode);
             continue;
@@ -396,7 +396,7 @@ export class DeclarationDependencyGraph {
               conditional.predicateCall
             )
           ) {
-            addAmbiguousDependent(directory, 'routine', regionNode);
+            addAmbiguousDependent(directory, 'rotina', regionNode);
           }
           if (
             routine.localVariables.length > 0 ||
@@ -444,13 +444,13 @@ export class DeclarationDependencyGraph {
         );
         if (
           declaration?.fields?.some(field =>
-            field.kind === 'named' && field.usesTypeAlias
+            field.kind === 'nomeado' && field.usesTypeAlias
           )
         ) {
           addAmbiguousDependent(directory, 'type', regionNode);
           const aliases = declaration.fields?.filter(
-            (field): field is Extract<TypeField, { kind: 'named' }> =>
-              field.kind === 'named' && field.usesTypeAlias
+            (field): field is Extract<TypeField, { kind: 'nomeado' }> =>
+              field.kind === 'nomeado' && field.usesTypeAlias
           ) ?? [];
           for (const field of aliases) {
             const words = normalizeTypeName(field.name.name)
@@ -512,11 +512,11 @@ export class DeclarationDependencyGraph {
           }
         }
         if (/rotina|funç(?:ão|ões)/iu.test(message)) {
-          addAmbiguousDependent(directory, 'routine', owner);
+          addAmbiguousDependent(directory, 'rotina', owner);
           if (quotedName) {
             addPotentialName(
               owner,
-              'routine',
+              'rotina',
               normalizeTypeName(quotedName)
             );
           }
@@ -613,12 +613,12 @@ export class DeclarationDependencyGraph {
       const keys = [
         workspaceNameKey(
           change.kind,
-          change.normalizedName,
-          change.normalizedContainer
+          change.nomeAjustado,
+          change.contêinerAjustado
         )
       ];
-      if (change.normalizedContainer !== undefined) {
-        keys.push(workspaceNameKey(change.kind, change.normalizedName));
+      if (change.contêinerAjustado !== undefined) {
+        keys.push(workspaceNameKey(change.kind, change.nomeAjustado));
       }
       for (const key of keys) {
         for (const dependent of byName?.get(key) ?? []) {
@@ -728,7 +728,7 @@ export function getWorkspaceDuplicateDeclarations(
         uri,
         'type',
         declaration.name.name,
-        `type:${declaration.name.normalizedName}`,
+        `type:${declaration.name.nomeAjustado}`,
         declaration.name.range
       );
     }
@@ -738,7 +738,7 @@ export function getWorkspaceDuplicateDeclarations(
         uri,
         'variable',
         declaration.name.name,
-        `variable:${declaration.name.normalizedName}`,
+        `variable:${declaration.name.nomeAjustado}`,
         declaration.name.range
       );
     }
@@ -746,9 +746,9 @@ export function getWorkspaceDuplicateDeclarations(
       add(
         directory,
         uri,
-        'routine',
+        'rotina',
         routine.name.name,
-        `routine:${routine.bindingId ?? routine.name.normalizedName}`,
+        `routine:${routine.bindingId ?? routine.name.nomeAjustado}`,
         routine.name.range
       );
       const computedField = routine.computedField;
@@ -758,8 +758,8 @@ export function getWorkspaceDuplicateDeclarations(
           uri,
           'field',
           computedField.name.name,
-          `field:${computedField.structureType.normalizedName}:` +
-          computedField.name.normalizedName,
+          `field:${computedField.structureType.nomeAjustado}:` +
+          computedField.name.nomeAjustado,
           computedField.name.range
         );
       }
@@ -784,7 +784,7 @@ export function getWorkspaceDuplicateDeclarations(
 
 export type WorkspaceDependencyKind =
   | 'type'
-  | 'routine'
+  | 'rotina'
   | 'variable'
   | 'field';
 
@@ -971,7 +971,7 @@ export class WorkspaceAnalysisIndex {
       const routineReferencesByRange = new Map(
         references
           .filter(reference =>
-            reference.kind === 'routine' && reference.declaration
+            reference.kind === 'rotina' && reference.declaration
           )
           .map(reference => [
             `${reference.range.start}:${reference.range.end}`,
@@ -990,17 +990,17 @@ export class WorkspaceAnalysisIndex {
         symbolRoutines.push({ uri, declaration: routine });
         routinesBySymbol.set(symbolId, symbolRoutines);
         const routinesWithName =
-          routinesByName.get(routine.name.normalizedName) ?? [];
+          routinesByName.get(routine.name.nomeAjustado) ?? [];
         routinesWithName.push({ uri, declaration: routine });
-        routinesByName.set(routine.name.normalizedName, routinesWithName);
+        routinesByName.set(routine.name.nomeAjustado, routinesWithName);
         for (const alias of routine.alternateNames) {
-          const aliasCandidates = routinesByName.get(alias.normalizedName) ?? [];
+          const aliasCandidates = routinesByName.get(alias.nomeAjustado) ?? [];
           aliasCandidates.push({ uri, declaration: routine });
-          routinesByName.set(alias.normalizedName, aliasCandidates);
+          routinesByName.set(alias.nomeAjustado, aliasCandidates);
           addPotentialDependent(
             directory,
-            'routine',
-            alias.normalizedName,
+            'rotina',
+            alias.nomeAjustado,
             undefined,
             uri
           );
@@ -1052,7 +1052,7 @@ export class WorkspaceAnalysisIndex {
     } of workspaceDocuments) {
       for (const diagnostic of diagnostics) {
         const quotedName = /"([^"]+)"/u.exec(diagnostic.message)?.[1];
-        const normalizedName = quotedName
+        const nomeAjustado = quotedName
           ? normalizeUnresolvedName(quotedName)
           : undefined;
         if (
@@ -1060,15 +1060,15 @@ export class WorkspaceAnalysisIndex {
           diagnostic.message.startsWith('Nenhuma rotina encontrada para a referência de endereço') ||
           diagnostic.message.startsWith('Nenhuma função booleana encontrada para a condição')
         ) {
-          addUnresolvedDependent(directory, 'routine', uri);
+          addUnresolvedDependent(directory, 'rotina', uri);
         } else if (
           diagnostic.message.startsWith('Acesso a campo de estrutura desconhecido')
         ) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               'field',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
@@ -1077,18 +1077,18 @@ export class WorkspaceAnalysisIndex {
         } else if (
           diagnostic.message.startsWith('Variável ou campo desconhecido')
         ) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               'variable',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
             addPotentialDependent(
               directory,
               'field',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
@@ -1098,18 +1098,18 @@ export class WorkspaceAnalysisIndex {
         } else if (
           diagnostic.message.startsWith('Variável ou tipo desconhecido')
         ) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               'variable',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
             addPotentialDependent(
               directory,
               'type',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
@@ -1118,18 +1118,18 @@ export class WorkspaceAnalysisIndex {
             addUnresolvedDependent(directory, 'type', uri);
           }
         } else if (diagnostic.message.startsWith('Ponteiro de função desconhecido')) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               'variable',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
             addPotentialDependent(
               directory,
               'field',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
@@ -1162,11 +1162,11 @@ export class WorkspaceAnalysisIndex {
         ) {
           addUnresolvedDependent(directory, 'type', uri);
         } else if (diagnostic.message.startsWith('Variável desconhecida')) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               'variable',
-              normalizedName,
+              nomeAjustado,
               undefined,
               uri
             );
@@ -1182,7 +1182,7 @@ export class WorkspaceAnalysisIndex {
         const declarationUris = reference.kind === 'type'
           ? this.getTypeDeclarations(directory, reference.name)
             .map(declaration => declaration.uri)
-          : reference.kind === 'routine'
+          : reference.kind === 'rotina'
             ? this.getRoutineDeclarations(directory, reference)
               .map(declaration => declaration.uri)
             : [];
@@ -1216,8 +1216,8 @@ export class WorkspaceAnalysisIndex {
         for (const call of calls) {
           addPotentialDependent(
             directory,
-            'routine',
-            call.name.normalizedName,
+            'rotina',
+            call.name.nomeAjustado,
             undefined,
             uri
           );
@@ -1226,16 +1226,16 @@ export class WorkspaceAnalysisIndex {
           }
           const candidates = this.routineDeclarationsByDirectoryAndName
             .get(directory)
-            ?.get(call.name.normalizedName) ?? [];
+            ?.get(call.name.nomeAjustado) ?? [];
           if (candidates.length > 0) {
             for (const candidate of candidates) {
-              addDependency(uri, candidate.uri, 'routine');
+              addDependency(uri, candidate.uri, 'rotina');
             }
           } else {
             addPotentialDependent(
               directory,
-              'routine',
-              call.name.normalizedName,
+              'rotina',
+              call.name.nomeAjustado,
               undefined,
               uri
             );
@@ -1390,8 +1390,8 @@ export class WorkspaceAnalysisIndex {
       for (const dependent of this.getPotentialDependents(
         directory,
         change.kind,
-        change.normalizedName,
-        change.normalizedContainer
+        change.nomeAjustado,
+        change.contêinerAjustado
       )) {
         if (!affected.has(dependent)) {
           affected.add(dependent);
@@ -1481,8 +1481,8 @@ function isPrimitiveTypeName(name: string): boolean {
 }
 
 function normalizeUnresolvedName(name: string): string {
-  const normalizedName = normalizeTypeName(name);
-  return normalizedName.replace(/^(?:o|a|os|as|um|uma|uns|umas)\s+/u, '');
+  const nomeAjustado = normalizeTypeName(name);
+  return nomeAjustado.replace(/^(?:o|a|os|as|um|uma|uns|umas)\s+/u, '');
 }
 
 function rangeKey(kind: string, range: SourceRange): string {
@@ -1650,7 +1650,7 @@ function findTypeDefinitionTarget(
 }
 
 function getFieldTypeName(field: TypeField): string {
-  return field.kind === 'named' ? field.type.name : field.elementType.name;
+  return field.kind === 'nomeado' ? field.type.name : field.elementType.name;
 }
 
 function fieldRange(field: TypeField): SourceRange {
@@ -1847,7 +1847,7 @@ export function getDocumentAnalysis(
       if (field.name) {
         addTypeDefinitionTarget(
           field.name.range,
-          field.kind === 'named' ? field.type.name : field.elementType.name,
+          field.kind === 'nomeado' ? field.type.name : field.elementType.name,
           0
         );
       }
@@ -1936,9 +1936,9 @@ export function getDocumentAnalysis(
   }
   const typeScopeIdsByName = new Map<string, string>();
   for (const declaration of parsed.declarations) {
-    if (!typeScopeIdsByName.has(declaration.name.normalizedName)) {
+    if (!typeScopeIdsByName.has(declaration.name.nomeAjustado)) {
       typeScopeIdsByName.set(
-        declaration.name.normalizedName,
+        declaration.name.nomeAjustado,
         `type:${declaration.name.range.start}`
       );
     }
@@ -2108,7 +2108,7 @@ export function getDocumentAnalysis(
   };
 
   for (const declaration of parsed.declarations) {
-    const isList = declaration.name.normalizedName === 'lista' ||
+    const isList = declaration.name.nomeAjustado === 'lista' ||
       parsed.symbols.getBaseTypeDistance(declaration.name.name, 'lista') !== undefined;
     const declarationKind = isList ? 'list-declaration' : 'type-declaration';
     const node = addNode(
@@ -2166,14 +2166,14 @@ export function getDocumentAnalysis(
       'routine-declaration',
       { start: routine.range.start, end: routine.bodyRange.end },
       root,
-      symbolIdFor('routine', routine.name.range),
+      symbolIdFor('rotina', routine.name.range),
       { routineDeclaration: routine },
       routineScopeIdsByStart.get(routine.range.start)
     );
     const routineScopeId = node.scopeId!;
     scopes.set(routineScopeId, {
       id: routineScopeId,
-      kind: 'routine',
+      kind: 'rotina',
       range: node.range,
       parentId: 'document',
       ownerNodeId: node.id,
@@ -2208,7 +2208,7 @@ export function getDocumentAnalysis(
         'routine-name',
         alias.range,
         aliasHeaderNode,
-        symbolIdFor('routine', alias.range),
+        symbolIdFor('rotina', alias.range),
         { routineDeclaration: routine },
         'document'
       );
@@ -2563,7 +2563,7 @@ export function getDocumentAnalysis(
         'routine-call',
         callRange,
         callParent,
-        symbolIdFor('routine', call.name.range),
+        symbolIdFor('rotina', call.name.range),
         { routineCall: call }
       );
       for (const argument of call.arguments) {

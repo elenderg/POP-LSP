@@ -143,12 +143,12 @@ test('resolves fields whose names begin with the content type operator', () => {
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const calls = parsed.routines
-    .filter(routine => routine.name.normalizedName.startsWith('exiba'))
+    .filter(routine => routine.name.nomeAjustado.startsWith('exiba'))
     .flatMap(routine => routine.calls);
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(calls.length, 2);
-  assert.ok(calls.every(call => call.target?.name.normalizedName === 'pinte'));
+  assert.ok(calls.every(call => call.target?.name.nomeAjustado === 'pinte'));
   assert.ok(calls.every(call =>
     call.fieldAccesses?.some(access =>
       access.reference.name === 'conteúdo atual'
@@ -290,7 +290,7 @@ test('accepts a base-type number literal but rejects a numeric expression for a 
   const caller = parsed.routines[0];
   const [literalCall, expressionCall] = caller.calls;
 
-  assert.equal(literalCall.target?.name.normalizedName, 'associe');
+  assert.equal(literalCall.target?.name.nomeAjustado, 'associe');
   assert.equal(expressionCall.target, undefined);
   assert.ok(parsed.diagnostics.some(diagnostic =>
     diagnostic.message.startsWith('Nenhuma rotina compatível encontrada')
@@ -317,16 +317,16 @@ test('resolves pointer fields through contracted local variable owners', () => {
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'obtenha'
+    routine.name.nomeAjustado === 'obtenha'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(caller.calls[0].target?.name.normalizedName, 'reaponte');
+  assert.equal(caller.calls[0].target?.name.nomeAjustado, 'reaponte');
   assert.equal(caller.calls[0].arguments[0].name,
     'o caractere inicial dum trecho');
   assert.ok(caller.localVariables.some(variable =>
-    variable.name.normalizedName === 'trecho' &&
-    variable.type.normalizedName === 'trecho'
+    variable.name.nomeAjustado === 'trecho' &&
+    variable.type.nomeAjustado === 'trecho'
   ));
   assert.ok(caller.calls[0].fieldAccesses?.some(access =>
     access.reference.name === 'caractere inicial'
@@ -382,7 +382,7 @@ test('records region boundaries and reuses unchanged routine checkpoints', () =>
   assert.deepEqual(previous.diagnostics, []);
   assert.deepEqual(
     previous.regions.map(region => region.kind),
-    ['type', 'global-variable', 'routine', 'routine', 'routine']
+    ['type', 'global-variable', 'rotina', 'rotina', 'rotina']
   );
   for (const region of previous.regions) {
     assert.ok(region.range.start <= region.range.end);
@@ -390,7 +390,7 @@ test('records region boundaries and reuses unchanged routine checkpoints', () =>
       source.slice(region.range.start, region.range.end).length,
       region.range.end - region.range.start
     );
-    if (region.kind === 'routine') {
+    if (region.kind === 'rotina') {
       assert.ok(region.headerRange);
       assert.ok(region.bodyRange);
       assert.equal(region.headerRange.end, region.bodyRange.start);
@@ -533,7 +533,7 @@ test('resolves only declaration regions outside the dependency closure', () => {
   assert.ok(palavraRegion);
   const affected = graph.getAffectedRegionsForDeclarationChanges(
     directory,
-    [{ kind: 'type', normalizedName: 'pessoa' }],
+    [{ kind: 'type', nomeAjustado: 'pessoa' }],
     [pessoaRegion.id]
   );
   assert.ok(affected.has(pessoaRegion.id));
@@ -571,13 +571,13 @@ test('resolves only declaration regions outside the dependency closure', () => {
   assert.deepEqual(getParsedReferences(incremental), getParsedReferences(complete));
   assert.deepEqual(
     incremental.symbols.entries.map(symbol => [
-      symbol.normalizedName,
+      symbol.nomeAjustado,
       symbol.kind,
       symbol.scale,
       symbol.isScalar
     ]),
     complete.symbols.entries.map(symbol => [
-      symbol.normalizedName,
+      symbol.nomeAjustado,
       symbol.kind,
       symbol.scale,
       symbol.isScalar
@@ -725,7 +725,7 @@ test('rebinds cached calls to routines that are not eligible for reuse', () => {
   const previous = parseTypeDeclarations(source);
   const reusableRoutines = previous.routines.filter(routine => {
     const region = previous.regions.find(candidate =>
-      candidate.kind === 'routine' &&
+      candidate.kind === 'rotina' &&
       candidate.range.start === routine.range.start &&
       candidate.range.end === routine.bodyRange.end
     );
@@ -836,13 +836,13 @@ test('navigates derived type names to their base type declaration', () => {
     document.uri.endsWith('/Tipos.pop')
   );
   const derivedType = typeDocument.parsed.declarations.find(declaration =>
-    declaration.name.normalizedName === 'cor bem clara'
+    declaration.name.nomeAjustado === 'cor bem clara'
   );
   const offset = derivedType.name.range.start + 2;
   const baseType = findTypeDeclarationBaseAtOffset(typeDocument.parsed, offset);
   const definition = index.getTypeDeclaration(
     directory,
-    baseType.normalizedName
+    baseType.nomeAjustado
   );
 
   assert.equal(baseType.name, 'cor');
@@ -883,22 +883,22 @@ test('exposes declaration syntax before semantic resolution', () => {
   assert.deepEqual(syntax.diagnostics, []);
   assert.deepEqual(
     syntax.declarations.map(declaration => [
-      declaration.name.normalizedName,
+      declaration.name.nomeAjustado,
       declaration.range
     ]),
     parsed.declarations.map(declaration => [
-      declaration.name.normalizedName,
+      declaration.name.nomeAjustado,
       declaration.range
     ])
   );
   assert.deepEqual(
     syntax.routines.map(routine => [
-      routine.name.normalizedName,
+      routine.name.nomeAjustado,
       routine.range,
       routine.bodyRange
     ]),
     parsed.routines.map(routine => [
-      routine.name.normalizedName,
+      routine.name.nomeAjustado,
       routine.range,
       routine.bodyRange
     ])
@@ -1017,7 +1017,7 @@ test('parses complete syntax regions from repository fixtures independently', ()
     incompleteSource,
     syntacticallyCompleteRegion
   );
-  assert.equal(parsedSemanticError.declaration.name.normalizedName, 'pessoa');
+  assert.equal(parsedSemanticError.declaration.name.nomeAjustado, 'pessoa');
 
   const lexicallyIncompleteSource = `${incompleteSource}\n[ comentário aberto`;
   const syntacticallyIncompleteRegion =
@@ -1059,7 +1059,7 @@ test('resolves selected routine regions equivalently to the full routine pass', 
     const fullParse = parseTypeDeclarations(source);
     const syntax = parseTypeDeclarationSyntax(source);
     const routineRegions = syntax.regions.filter(region =>
-      region.kind === 'routine' && region.syntacticallyComplete
+      region.kind === 'rotina' && region.syntacticallyComplete
     );
     for (const region of routineRegions) {
       const result = resolveRoutineSyntaxRegions(
@@ -1087,7 +1087,7 @@ test('resolves selected routine regions equivalently to the full routine pass', 
   const batchSource = fixtures[0].source;
   const batchSyntax = parseTypeDeclarationSyntax(batchSource);
   const batchRegions = batchSyntax.regions.filter(region =>
-    region.kind === 'routine' && region.syntacticallyComplete
+    region.kind === 'rotina' && region.syntacticallyComplete
   );
   const batchMetrics = {};
   const batch = resolveRoutineSyntaxRegions(
@@ -1128,7 +1128,7 @@ test('resolves selected routine regions equivalently to the full routine pass', 
     workspaceSymbols
   );
   const callerRoutineRegions = callerSyntax.regions.filter(region =>
-    region.kind === 'routine' && region.syntacticallyComplete
+    region.kind === 'rotina' && region.syntacticallyComplete
   );
   const callerWorklist = resolveRoutineSyntaxRegions(
     callerSource,
@@ -1300,7 +1300,7 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
   ).parsed;
   const caller = parsed.routines.find(routine =>
     routine.parameters.some(parameter =>
-      parameter.type.normalizedName === 'código da cor'
+      parameter.type.nomeAjustado === 'código da cor'
     )
   );
 
@@ -1314,7 +1314,7 @@ test('resolves scalar arguments after alternate right-shift predicates', () => {
       ['o código da cor', '8 bits']
     ]
   );
-  assert.ok(caller.calls.every(call => call.target?.name.normalizedName === 'desloque'));
+  assert.ok(caller.calls.every(call => call.target?.name.nomeAjustado === 'desloque'));
 });
 
 test('splits cross-file calls using alternate routine parameter separators', () => {
@@ -1346,7 +1346,7 @@ test('splits cross-file calls using alternate routine parameter separators', () 
   const caller = documents[2].parsed.routines[0];
 
   assert.deepEqual(documents[2].parsed.diagnostics, []);
-  assert.equal(caller.calls[0].target.name.normalizedName, 'desloque');
+  assert.equal(caller.calls[0].target.name.nomeAjustado, 'desloque');
   assert.deepEqual(
     caller.calls[0].arguments.map(argument => argument.name),
     ['o valor', 'a contagem de deslocamentos']
@@ -1390,7 +1390,7 @@ test('filters routine candidates by argument types without changing separator fa
     { preferMostSpecificRoutineCandidates: false }
   );
   const caller = optimized.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.nomeAjustado === 'teste com'
   );
   const call = caller?.calls[0];
   const callProfile = optimizedMetrics.routineResolutionProfile.slowestCalls.find(
@@ -1402,8 +1402,8 @@ test('filters routine candidates by argument types without changing separator fa
 
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
-  assert.equal(call?.target?.parameters[0].type.normalizedName, 'localização');
-  assert.equal(call?.target?.parameters[1].type.normalizedName, 'par de números');
+  assert.equal(call?.target?.parameters[0].type.nomeAjustado, 'localização');
+  assert.equal(call?.target?.parameters[1].type.nomeAjustado, 'par de números');
   assert.equal(callProfile?.candidatesExamined, 2);
   assert.ok(callProfile?.candidatesRejectedByTypeCompatibility);
 });
@@ -1435,7 +1435,7 @@ test('filters routine candidates by the first argument when later arguments are 
     { preferMostSpecificRoutineCandidates: false }
   );
   const caller = optimized.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.nomeAjustado === 'teste com'
   );
   const profileFor = metrics =>
     metrics.routineResolutionProfile.slowestCalls.find(profile =>
@@ -1447,7 +1447,7 @@ test('filters routine candidates by the first argument when later arguments are 
 
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
-  assert.equal(caller?.calls[0].target?.parameters[0].type.normalizedName, 'string');
+  assert.equal(caller?.calls[0].target?.parameters[0].type.nomeAjustado, 'string');
   assert.equal(profileFor(optimizedMetrics)?.candidatesExamined, 1);
   assert.equal(profileFor(completeMetrics)?.candidatesExamined, 3);
 });
@@ -1477,7 +1477,7 @@ test('does not report a resolved field as an unknown variable for another overlo
   const resolvedCall = typedCall.routines[typedCall.routines.length - 1].calls[0];
 
   assert.deepEqual(typedCall.diagnostics, []);
-  assert.equal(resolvedCall.target.parameters[0].type.normalizedName, 'local');
+  assert.equal(resolvedCall.target.parameters[0].type.nomeAjustado, 'local');
   assert.ok(resolvedCall.fieldAccesses.some(access =>
     access.reference.name === 'local'
   ));
@@ -1525,7 +1525,7 @@ test('filters routine candidates using types resolved from structure fields', ()
     result => { metrics = result; }
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const call = caller?.calls[0];
   const callProfile = metrics.routineResolutionProfile.slowestCalls.find(
@@ -1541,7 +1541,7 @@ test('filters routine candidates using types resolved from structure fields', ()
     ['a origem desta caixa de texto', 'o valor da diferença']
   );
   assert.deepEqual(
-    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    call?.target?.parameters.map(parameter => parameter.type.nomeAjustado),
     ['localização', 'par de números']
   );
   assert.equal(callProfile?.candidatesExamined, 1);
@@ -1593,18 +1593,18 @@ test('resolves nested selection cursors as generic list elements', () => {
   const callerRoutines = callerDocument?.parsed.routines;
   const resolvedCallStatement = 'Encontre o cursor de texto desta seleção desta listagem na listagem usando a localização (delimitando)';
   const resolvedRoutine = callerRoutines?.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.nomeAjustado === 'teste com'
   );
   const resolvedCall = resolvedRoutine?.calls[0];
   const incompatibleCall = callerRoutines?.find(routine =>
-    routine.name.normalizedName === 'falhe com'
+    routine.name.nomeAjustado === 'falhe com'
   )?.calls[0];
 
   assert.ok(resolvedCall);
-  assert.equal(resolvedCall?.target?.name.normalizedName, 'encontre');
+  assert.equal(resolvedCall?.target?.name.nomeAjustado, 'encontre');
   assert.ok(resolvedCall?.fieldAccesses?.some(access =>
-    access.reference.normalizedName === 'cursor de texto' &&
-    access.target.type.normalizedName === 'elemento'
+    access.reference.nomeAjustado === 'cursor de texto' &&
+    access.target.type.nomeAjustado === 'elemento'
   ));
   assert.ok(!callerDocument?.parsed.diagnostics.some(diagnostic =>
     diagnostic.range.start >= resolvedCall.name.range.start &&
@@ -1653,7 +1653,7 @@ test('filters routine candidates using computed and declared field types', () =>
     { preferMostSpecificRoutineCandidates: false }
   );
   const caller = optimized.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const profileFor = (metrics, statement) =>
     metrics.routineResolutionProfile.slowestCalls.find(profile =>
@@ -1666,12 +1666,12 @@ test('filters routine candidates using computed and declared field types', () =>
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.ok(caller?.calls[0].computedFieldAccesses?.some(access =>
-    access.target.computedField?.name.normalizedName === 'largura'
+    access.target.computedField?.name.nomeAjustado === 'largura'
   ));
   assert.ok(caller?.calls[1].fieldAccesses?.some(access =>
-    access.target.name.normalizedName === 'largura'
+    access.target.name.nomeAjustado === 'largura'
   ));
-  assert.equal(caller?.calls[0].target?.parameters[0].type.normalizedName, 'número');
+  assert.equal(caller?.calls[0].target?.parameters[0].type.nomeAjustado, 'número');
   assert.equal(
     profileFor(
       optimizedMetrics,
@@ -1774,7 +1774,7 @@ test('uses plain numeric literals to filter multi-parameter overloads', () => {
     { preferMostSpecificRoutineCandidates: false }
   );
   const caller = optimized.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.nomeAjustado === 'teste com'
   );
   const call = caller?.calls[0];
   const findCallProfile = metrics =>
@@ -1789,7 +1789,7 @@ test('uses plain numeric literals to filter multi-parameter overloads', () => {
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.deepEqual(
-    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    call?.target?.parameters.map(parameter => parameter.type.nomeAjustado),
     ['subtexto', 'twips']
   );
   assert.equal(optimizedProfile?.candidatesExamined, 2);
@@ -1807,7 +1807,7 @@ test('does not resolve a plain integer literal to a structure parameter', () => 
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
 
   assert.equal(caller?.calls[0].target, undefined);
@@ -1834,7 +1834,7 @@ test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
     value => { metrics = value; }
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.nomeAjustado === 'teste com'
   );
   const call = caller?.calls[0];
   const callProfile = metrics.routineResolutionProfile.slowestCalls.find(
@@ -1846,7 +1846,7 @@ test('prefers a separator-aligned overload over a scalar-tail fallback', () => {
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.deepEqual(
-    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    call?.target?.parameters.map(parameter => parameter.type.nomeAjustado),
     ['caixa', 'twips']
   );
   assert.deepEqual(
@@ -1891,7 +1891,7 @@ test('resolves range conditions with numeric arguments from cross-file boolean o
   ).parsed.routines;
   const caller = routines.find(routine =>
     routine.parameters.some(parameter =>
-      parameter.type.normalizedName === 'query byte'
+      parameter.type.nomeAjustado === 'query byte'
     )
   );
 
@@ -1922,7 +1922,7 @@ test('excludes a boolean function qualifier from its condition arguments', () =>
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const conditional = caller.conditionals[0];
 
@@ -1948,12 +1948,12 @@ test('resolves boolean conditions with a trailing routine-name suffix', () => {
     routine.isBooleanFunction
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const conditional = caller?.conditionals[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(predicate?.parameters[1].type.normalizedName, 'string');
+  assert.equal(predicate?.parameters[1].type.nomeAjustado, 'string');
   assert.equal(
     predicate?.trailingNameSuffix,
     'usando o nome do tipo primitivo'
@@ -1978,7 +1978,7 @@ test('resolves boolean conditions with plural partitive arguments', () => {
     routine.isBooleanFunction
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const conditional = caller?.conditionals[0];
 
@@ -2005,7 +2005,7 @@ test('resolves zero-parameter boolean predicates with explicit subjects', () => 
     '  Se as células do canto estiverem ocupadas, retorne.'
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const [gamePredicate, sideCellsPredicate, cornerCellsPredicate] =
     parsed.routines.filter(routine => routine.isBooleanFunction);
@@ -2032,7 +2032,7 @@ test('does not split conditional conditions at commas inside string literals', (
     '  Diga não.'
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'está vazia'
+    routine.name.nomeAjustado === 'está vazia'
   );
   const conditional = caller?.conditionals[0];
 
@@ -2056,11 +2056,11 @@ test('declares locals introduced by indefinite articles in boolean conditions', 
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const condition = caller?.conditionals[0];
   const localVariable = caller?.localVariables.find(variable =>
-    variable.name.normalizedName === 'sinalizador'
+    variable.name.nomeAjustado === 'sinalizador'
   );
   const conditionOffset = source.indexOf('sinalizador estiver');
   const analysis = getDocumentAnalysis(parsed, source.length);
@@ -2068,9 +2068,9 @@ test('declares locals introduced by indefinite articles in boolean conditions', 
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(condition?.predicateCall?.localVariables?.[0], localVariable);
-  assert.equal(localVariable?.type.normalizedName, 'sinalizador');
+  assert.equal(localVariable?.type.nomeAjustado, 'sinalizador');
   assert.equal(
-    caller?.calls.find(call => call.name.name === 'ative')?.target?.name.normalizedName,
+    caller?.calls.find(call => call.name.name === 'ative')?.target?.name.nomeAjustado,
     'ative'
   );
   assert.equal(conditionReference?.kind, 'variable');
@@ -2133,21 +2133,21 @@ test('infers a local variable from a contracted type in an assignment destinatio
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.ok(caller.localVariables.some(variable =>
-    variable.name.normalizedName === 'subtexto' &&
-    variable.type.normalizedName === 'subtexto'
+    variable.name.nomeAjustado === 'subtexto' &&
+    variable.type.nomeAjustado === 'subtexto'
   ));
   assert.deepEqual(
     caller.conditionals.map(conditional =>
-      conditional.target?.parameters.map(parameter => parameter.type.normalizedName)
+      conditional.target?.parameters.map(parameter => parameter.type.nomeAjustado)
     ),
     [['ponteiro', 'ponteiro'], ['string', 'string']]
   );
-  assert.equal(caller.calls.at(-1).target?.name.normalizedName, 'mova');
+  assert.equal(caller.calls.at(-1).target?.name.nomeAjustado, 'mova');
 });
 
 test('resolves all arithmetic operators for pointer and numeric operands', () => {
@@ -2193,7 +2193,7 @@ test('resolves all arithmetic operators for pointer and numeric operands', () =>
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(caller?.calls.length, pairs.length * operators.length);
-  assert.ok(caller?.calls.every(call => call.target?.name.normalizedName === 'use'));
+  assert.ok(caller?.calls.every(call => call.target?.name.nomeAjustado === 'use'));
   const resultCategories = caller?.calls.map(call =>
     call.target?.parameters[0].type.name === 'ponteiro'
       ? 'ponteiro'
@@ -2230,12 +2230,12 @@ test('resolves scalar units in compound arithmetic routine arguments', () => {
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.deepEqual(
-    caller?.calls.map(call => call.target?.name.normalizedName),
+    caller?.calls.map(call => call.target?.name.nomeAjustado),
     ['multiplique', 'adicione']
   );
 });
@@ -2253,13 +2253,13 @@ test('preserves a scalar quantity type when divided by a unitless number', () =>
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const call = caller.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'mova');
-  assert.equal(call.target.parameters[0].type.normalizedName, 'twips');
+  assert.equal(call.target.name.nomeAjustado, 'mova');
+  assert.equal(call.target.parameters[0].type.nomeAjustado, 'twips');
 });
 
 test('preserves a scalar unit when multiplied by a fractional literal', () => {
@@ -2280,14 +2280,14 @@ test('preserves a scalar unit when multiplied by a fractional literal', () => {
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'mova'
+    routine.name.nomeAjustado === 'mova'
   );
   const calls = caller?.calls ?? [];
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(calls.length, 2);
   assert.ok(calls.every(call =>
-    call.target?.name.normalizedName === 'escolha aleatoriamente'
+    call.target?.name.nomeAjustado === 'escolha aleatoriamente'
   ));
   assert.deepEqual(calls.map(call => call.arguments.map(argument =>
     argument.name
@@ -2305,7 +2305,7 @@ test('preserves a scalar unit when multiplied by a fractional literal', () => {
   ]);
   assert.ok(calls.every(call =>
     call.computedFieldAccesses?.some(access =>
-      access.target.computedField?.name.normalizedName === 'largura'
+      access.target.computedField?.name.nomeAjustado === 'largura'
     )
   ));
 });
@@ -2323,12 +2323,12 @@ test('resolves divided scalar arguments after contracted definite articles', () 
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const call = caller?.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call?.target?.name.normalizedName, 'encolha');
+  assert.equal(call?.target?.name.nomeAjustado, 'encolha');
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
     'a caixa',
     'twips dividido por 2'
@@ -2353,7 +2353,7 @@ test('splits routine arguments at a typed parameter with no separator word', () 
   const call = caller?.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call?.name.normalizedName, 'imagine');
+  assert.equal(call?.name.nomeAjustado, 'imagine');
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
     'a linha reta horizontal',
     'caixa',
@@ -2402,7 +2402,7 @@ test('resolves scalar units passed to numeric structure parameters across files'
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, []);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
-  assert.equal(call.target?.name.normalizedName, 'encolha');
+  assert.equal(call.target?.name.nomeAjustado, 'encolha');
   assert.deepEqual(call.arguments.map(argument => argument.name), [
     'a caixa',
     '1 pixel'
@@ -2425,13 +2425,13 @@ test('resolves preserved original parameter names with the original parameter ty
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'obtenha'
+    routine.name.nomeAjustado === 'obtenha'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.equal(caller.calls.length, 2);
   assert.ok(caller.calls.every(call =>
-    call.target?.name.normalizedName === 'normalize'
+    call.target?.name.nomeAjustado === 'normalize'
   ));
   assert.equal(caller.preservedParameters.length, 1);
   assert.equal(
@@ -2473,12 +2473,12 @@ test('preserves a shared scalar scale through multiplication and division', () =
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const call = caller.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'adicione');
+  assert.equal(call.target.name.nomeAjustado, 'adicione');
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
     [
@@ -2507,7 +2507,7 @@ test('matches trailing suffixes from alternate routine headers', () => {
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.ok(call?.target);
-  assert.equal(call.target.name.normalizedName, 'arredonde');
+  assert.equal(call.target.name.nomeAjustado, 'arredonde');
   assert.equal(call.target.parameters[0].type.name, 'número');
   assert.deepEqual(call.arguments.map(argument => argument.name), [
     'a quantidade de bytes'
@@ -2580,7 +2580,7 @@ test('keeps contracted division by computed fields inside routine arguments', ()
     ]
   );
   for (const call of calls) {
-    assert.equal(call.target?.name.normalizedName, 'atribua');
+    assert.equal(call.target?.name.nomeAjustado, 'atribua');
   }
 });
 
@@ -2648,7 +2648,7 @@ test('caches repeated overload argument analysis without changing resolution', (
   assert.ok(slowestCall.argumentTypeCache.hits > 0);
   assert.equal(slowestCall.helpers.resolveRoutineCall.calls, 1);
   assert.equal(slowestCall.helpers.hasArticleBeforeScalarLiteral.calls, 1);
-  assert.equal(slowestCall.normalizedName, 'some');
+  assert.equal(slowestCall.nomeAjustado, 'some');
   assert.equal(slowestCall.slowestCandidates.length, 2);
   assert.ok(slowestCall.slowestCandidates.every(candidate =>
     candidate.routineName === 'some' &&
@@ -2790,7 +2790,7 @@ test('prefers a complete literal header over a compatible parameter overload', (
 
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
-  assert.equal(call.target.name.normalizedName, 'pinte a letra y');
+  assert.equal(call.target.name.nomeAjustado, 'pinte a letra y');
   assert.equal(call.arguments.length, 0);
 });
 
@@ -2886,7 +2886,7 @@ test('filters scalar literal overloads by type before candidate evaluation', () 
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.equal(call.target.parameters[0].grammaticalNumber, 'plural');
-  assert.equal(call.target.parameters[0].type.normalizedName, 'quadrados');
+  assert.equal(call.target.parameters[0].type.nomeAjustado, 'quadrados');
   assert.equal(optimizedCall.candidatesExamined, 1);
   assert.ok(optimizedCall.candidatesRejectedByTypeCompatibility >= 4);
   assert.equal(completeCall.candidatesExamined, 6);
@@ -2914,7 +2914,7 @@ test('falls back when a matching trailing routine-name suffix has incompatible a
   const profile = metrics.routineResolutionProfile.slowestCalls[0];
 
   assert.equal(call.target.trailingNameSuffix, undefined);
-  assert.equal(call.target.parameters[0].type.normalizedName, 'quadrados');
+  assert.equal(call.target.parameters[0].type.nomeAjustado, 'quadrados');
   assert.equal(profile.candidatesExamined, 1);
 });
 
@@ -2951,7 +2951,7 @@ test('uses literal types to skip incompatible single-parameter overloads', () =>
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.deepEqual(
-    calls.map(call => call.target.parameters[0].type.normalizedName),
+    calls.map(call => call.target.parameters[0].type.nomeAjustado),
     ['string', 'texto hexadecimal', 'byte']
   );
   assert.ok(optimizedCalls.every(call => call.candidatesExamined === 1));
@@ -2977,15 +2977,15 @@ test('does not match sibling scalar types when resolving routine overloads', () 
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.parameters[0]?.type.normalizedName === 'cor' &&
+    routine.parameters[0]?.type.nomeAjustado === 'cor' &&
     routine.parameters.length === 3
   );
   const call = caller?.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call?.target?.parameters[0].type.normalizedName, 'número');
+  assert.equal(call?.target?.parameters[0].type.nomeAjustado, 'número');
   assert.deepEqual(
-    call?.target?.parameters.map(parameter => parameter.type.normalizedName),
+    call?.target?.parameters.map(parameter => parameter.type.nomeAjustado),
     ['número', 'número', 'número']
   );
 });
@@ -3003,10 +3003,10 @@ test('accepts a base-type number literal for a derived scalar but rejects base v
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
 
-  assert.equal(caller?.calls[0].target?.parameters[0].type.normalizedName, 'contagem');
+  assert.equal(caller?.calls[0].target?.parameters[0].type.nomeAjustado, 'contagem');
   assert.equal(caller?.calls[1].target, undefined);
   assert.equal(
     parsed.diagnostics.filter(diagnostic =>
@@ -3049,7 +3049,7 @@ test('filters incompatible literal arguments after splitting multi-parameter cal
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.deepEqual(
-    call.target.parameters.map(parameter => parameter.type.normalizedName),
+    call.target.parameters.map(parameter => parameter.type.nomeAjustado),
     ['string', 'texto hexadecimal']
   );
   assert.ok(
@@ -3072,12 +3072,12 @@ test('does not treat hexadecimal digits as routine argument separators', () => {
     '  Retorne.'
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste com'
+    routine.name.nomeAjustado === 'teste com'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.deepEqual(
-    caller?.calls.map(call => call.target?.name.normalizedName),
+    caller?.calls.map(call => call.target?.name.nomeAjustado),
     ['acrescente', 'acrescente']
   );
   assert.deepEqual(
@@ -3119,7 +3119,7 @@ test('tries a derived-type overload first and stops after an exact match', () =>
   assert.deepEqual(optimized.routines, complete.routines);
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.equal(
-    optimized.routines[0].calls[0].target.parameters[0].type.normalizedName,
+    optimized.routines[0].calls[0].target.parameters[0].type.nomeAjustado,
     'caractere'
   );
   assert.equal(optimizedCall.candidatesExamined, 1);
@@ -3136,7 +3136,7 @@ test('tries a derived-type overload first and stops after an exact match', () =>
     metrics => { fallbackMetrics = metrics; }
   );
   assert.equal(
-    fallback.routines[0].calls[0].target.parameters[0].type.normalizedName,
+    fallback.routines[0].calls[0].target.parameters[0].type.nomeAjustado,
     'byte'
   );
   assert.equal(
@@ -3177,7 +3177,7 @@ test('rejects overloads with a different parameter order before resolving them',
   assert.deepEqual(optimized.diagnostics, complete.diagnostics);
   assert.deepEqual(
     optimized.routines[0].calls.map(call =>
-      call.target?.parameters.map(parameter => parameter.type.normalizedName)
+      call.target?.parameters.map(parameter => parameter.type.nomeAjustado)
     ),
     [['byte', 'estrutura'], ['estrutura', 'byte'], undefined]
   );
@@ -3282,11 +3282,11 @@ test('resolves inherited destination fields in arithmetic routine calls', () => 
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(caller.calls[0].target?.name.normalizedName, 'adicione');
+  assert.equal(caller.calls[0].target?.name.nomeAjustado, 'adicione');
   assert.ok(caller.calls[0].fieldAccesses.some(access =>
     access.reference.name === 'número Y'
   ));
@@ -3451,7 +3451,7 @@ test('chooses the first matching field when ambiguous fields have different type
   ];
   const { documents, index } = createWorkspace(sources);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const call = caller?.calls[0];
   const reference = getParsedReferences(documents[3].parsed).find(candidate =>
@@ -3463,10 +3463,10 @@ test('chooses the first matching field when ambiguous fields have different type
     index.getDeclaration(documents[3].directory, reference, documents[3].uri);
 
   assert.ok(caller);
-  assert.equal(call?.target?.parameters[0].type.normalizedName, 'byte');
+  assert.equal(call?.target?.parameters[0].type.nomeAjustado, 'byte');
   assert.equal(
     call?.fieldAccesses?.find(access => access.reference.name === 'valor')
-      ?.target.type.normalizedName,
+      ?.target.type.nomeAjustado,
     'byte'
   );
   assert.ok(documents[3].parsed.diagnostics.some(diagnostic =>
@@ -3656,7 +3656,7 @@ test('projects base types, pointer targets, and explicit scalar factors distinct
   assert.equal(scalarFactor.scalarFactor, '15');
   assert.ok(nodes.some(node =>
     node.kind === 'field-declaration' &&
-    node.fieldDeclaration?.kind === 'named'
+    node.fieldDeclaration?.kind === 'nomeado'
   ));
 });
 
@@ -3896,7 +3896,7 @@ test('detects an implicit local after a routine verb and any indefinite article 
   const parsed = parseTypeDeclarations(source);
   const analysis = getDocumentAnalysis(parsed, source.length);
   const routine = parsed.routines.find(candidate =>
-    candidate.name.normalizedName === 'teste'
+    candidate.name.nomeAjustado === 'teste'
   );
   const locals = routine.localVariables;
 
@@ -3954,16 +3954,16 @@ test('stops a named local before a chained routine call', () => {
   ]);
   const caller = documents[2].parsed.routines[0];
   const wideString = caller.localVariables.find(variable =>
-    variable.type.normalizedName === 'string de caracteres amplos'
+    variable.type.nomeAjustado === 'string de caracteres amplos'
   );
   const process = caller.processes[0];
 
   assert.deepEqual(documents[2].parsed.diagnostics, []);
   assert.ok(wideString);
-  assert.equal(wideString.name.normalizedName, 'nome amplificado do host');
+  assert.equal(wideString.name.nomeAjustado, 'nome amplificado do host');
   assert.ok(process);
   assert.deepEqual(
-    process.variableAccesses.map(access => access.reference.normalizedName),
+    process.variableAccesses.map(access => access.reference.nomeAjustado),
     ['nome amplificado do host']
   );
 });
@@ -3999,10 +3999,10 @@ test('ignores routine qualifiers when inferring locals but preserves call matchi
 
   assert.deepEqual(documents[2].parsed.diagnostics, []);
   assert.deepEqual(
-    caller.localVariables.map(variable => variable.name.normalizedName),
+    caller.localVariables.map(variable => variable.name.nomeAjustado),
     []
   );
-  assert.equal(call.target.name.normalizedName, 'calcule');
+  assert.equal(call.target.name.nomeAjustado, 'calcule');
   assert.equal(
     call.target.qualifier,
     '(para obter um número de coluna usando uma linha de texto)'
@@ -4071,7 +4071,7 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
   assert.deepEqual(consumer.parsed.diagnostics, []);
   assert.ok(kinds.has('type'));
   assert.ok(kinds.has('variable'));
-  assert.ok(kinds.has('routine'));
+  assert.ok(kinds.has('rotina'));
   assert.ok(kinds.has('field'));
   const fieldReference = consumer.analysis.references.find(reference =>
     reference.kind === 'field' && !reference.declaration
@@ -4083,17 +4083,17 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
   const fieldImpact = index.getAffectedDocumentsForDeclarationChanges(
     declarations.uri,
     directory,
-    [{ kind: 'field', normalizedName: 'cor', normalizedContainer: 'garagem' }]
+    [{ kind: 'field', nomeAjustado: 'cor', contêinerAjustado: 'garagem' }]
   );
   const variableImpact = index.getAffectedDocumentsForDeclarationChanges(
     declarations.uri,
     directory,
-    [{ kind: 'variable', normalizedName: 'carro atual' }]
+    [{ kind: 'variable', nomeAjustado: 'carro atual' }]
   );
   const routineImpact = index.getAffectedDocumentsForDeclarationChanges(
     declarations.uri,
     directory,
-    [{ kind: 'routine', normalizedName: 'conduza' }]
+    [{ kind: 'rotina', nomeAjustado: 'conduza' }]
   );
   assert.ok(fieldImpact.has(consumer.uri));
   assert.ok(variableImpact.has(consumer.uri));
@@ -4111,7 +4111,7 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
     region.region.name === 'esportivo'
   );
   const consumerRoutineRegion = consumerRegions.find(region =>
-    region.region.kind === 'routine'
+    region.region.kind === 'rotina'
   );
   assert.ok(carTypeRegion);
   assert.ok(consumerTypeRegion);
@@ -4123,7 +4123,7 @@ test('indexes cross-document type, variable, routine, and field dependencies', (
   ));
   const affectedRegions = graph.getAffectedRegionsForDeclarationChanges(
     directory,
-    [{ kind: 'field', normalizedName: 'cor', normalizedContainer: 'garagem' }]
+    [{ kind: 'field', nomeAjustado: 'cor', contêinerAjustado: 'garagem' }]
   );
   assert.ok(affectedRegions.has(consumerRoutineRegion.id));
 });
@@ -4170,10 +4170,10 @@ test('infers a local structure variable from a contracted type in an assignment'
 
   assert.deepEqual(documents[2].parsed.diagnostics, []);
   assert.ok(caller.localVariables.some(variable =>
-    variable.name.normalizedName === 'url_components' &&
-    variable.type.normalizedName === 'url_components'
+    variable.name.nomeAjustado === 'url_components' &&
+    variable.type.nomeAjustado === 'url_components'
   ));
-  assert.equal(call.target.name.normalizedName, 'converta');
+  assert.equal(call.target.name.nomeAjustado, 'converta');
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
     [
@@ -4209,7 +4209,7 @@ test('resolves workspace computed fields against the current type catalog', () =
     '  Retorne.'
   ].join('\n'));
   const declaration = computedField.routines.find(routine =>
-    routine.computedField?.name.normalizedName === 'quantidade de caracteres'
+    routine.computedField?.name.nomeAjustado === 'quantidade de caracteres'
   );
   assert.ok(declaration);
   assert.equal(declaration.computedField.valueType, undefined);
@@ -4227,7 +4227,7 @@ test('resolves workspace computed fields against the current type catalog', () =
   const parsed = parseTypeDeclarations(callerSource, catalog);
   const syntax = parseTypeDeclarationSyntax(callerSource);
   const routineRegion = syntax.regions.find(region =>
-    region.kind === 'routine' && region.name === 'limpe'
+    region.kind === 'rotina' && region.name === 'limpe'
   );
   assert.ok(routineRegion);
   const incremental = resolveRoutineSyntaxRegions(
@@ -4272,14 +4272,14 @@ test('resolves a computed field whose owner is named by its type', () => {
     }
   ]);
   const caller = documents[2].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
 
   assert.deepEqual(documents[2].parsed.diagnostics, []);
   assert.ok(caller.computedFieldAccesses.some(access =>
-    access.target.name.normalizedName ===
+    access.target.name.nomeAjustado ===
       'atribua a string dum grupo data-hora' &&
-    access.target.computedField?.structureType.normalizedName ===
+    access.target.computedField?.structureType.nomeAjustado ===
       'grupo data-hora'
   ));
 });
@@ -4316,7 +4316,7 @@ test('resolves a computed field through a compatible nested field type', () => {
     }
   ]);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
 
   assert.deepEqual(documents[3].parsed.diagnostics, []);
@@ -4327,8 +4327,8 @@ test('resolves a computed field through a compatible nested field type', () => {
     2
   );
   assert.ok(caller.computedFieldAccesses.every(access =>
-    access.target.name.normalizedName === 'atribua o centro duma caixa' &&
-    access.target.computedField?.structureType.normalizedName === 'caixa'
+    access.target.name.nomeAjustado === 'atribua o centro duma caixa' &&
+    access.target.computedField?.structureType.nomeAjustado === 'caixa'
   ));
 });
 
@@ -4372,7 +4372,7 @@ test('resolves computed fields owned by a global structure variable', () => {
   );
   const syntax = parseTypeDeclarationSyntax(sources[3].text);
   const callerRegion = syntax.regions.find(region =>
-    region.kind === 'routine' &&
+    region.kind === 'rotina' &&
     region.range.start === caller?.range.start
   );
   const catalog = {
@@ -4385,7 +4385,7 @@ test('resolves computed fields owned by a global structure variable', () => {
 
   assert.deepEqual(documents[3].parsed.diagnostics, []);
   assert.ok(caller.conditionals[0].predicateCall?.computedFieldAccesses?.some(access =>
-    access.target.computedField?.globalVariable?.normalizedName === 'mouse'
+    access.target.computedField?.globalVariable?.nomeAjustado === 'mouse'
   ));
   assert.deepEqual(
     resolveRoutineSyntaxRegions(
@@ -4473,7 +4473,7 @@ test('resolves nested fields owned by a global structure variable', () => {
   ];
   const { documents, index } = createWorkspace(sources);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const calls = caller?.calls ?? [];
   const references = getParsedReferences(documents[3].parsed).filter(reference =>
@@ -4490,7 +4490,7 @@ test('resolves nested fields owned by a global structure variable', () => {
 
   assert.deepEqual(documents[3].parsed.diagnostics, []);
   assert.ok(calls.some(call =>
-    call.target?.name.normalizedName === 'subtraia' &&
+    call.target?.name.nomeAjustado === 'subtraia' &&
     call.fieldAccesses?.some(access =>
       access.reference.name === 'canto inferior direito'
     )
@@ -4559,13 +4559,13 @@ test('resolves routine calls when ambiguous nested fields share a type', () => {
   ];
   const { documents, index } = createWorkspace(sources);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'delimite a origem de'
+    routine.name.nomeAjustado === 'delimite a origem de'
   );
   const calls = caller?.calls.filter(call =>
     call.name.name.toLocaleLowerCase('pt-BR') === 'delimite'
   ) ?? [];
   const references = getParsedReferences(documents[3].parsed).filter(reference =>
-    reference.kind === 'routine' &&
+    reference.kind === 'rotina' &&
     !reference.declaration &&
     sources[3].text.slice(reference.range.start, reference.range.end) === 'Delimite'
   );
@@ -4578,7 +4578,7 @@ test('resolves routine calls when ambiguous nested fields share a type', () => {
   );
   assert.equal(calls.length, 2);
   assert.ok(calls.every(call =>
-    call.target?.name.normalizedName === 'delimite'
+    call.target?.name.nomeAjustado === 'delimite'
   ));
   assert.equal(references.length, 2);
   assert.ok(references.every(reference =>
@@ -4622,7 +4622,7 @@ test('ignores parameter separators inside string literals', () => {
   ];
   const { documents } = createWorkspace(sources);
   const caller = documents[3].parsed.routines.find(routine =>
-    routine.name.normalizedName === 'envie usando'
+    routine.name.nomeAjustado === 'envie usando'
   );
   const calls = caller?.calls.filter(call =>
     sources[3].text.slice(call.name.range.start, call.name.range.end)
@@ -4632,7 +4632,7 @@ test('ignores parameter separators inside string literals', () => {
   assert.deepEqual(documents[3].parsed.diagnostics, []);
   assert.equal(calls.length, 2);
   assert.ok(calls.every(call =>
-    call.target?.name.normalizedName === 'acrescente' &&
+    call.target?.name.nomeAjustado === 'acrescente' &&
     call.arguments.length === 2
   ));
 });
@@ -4667,9 +4667,9 @@ test('resolves explicit atribua routine calls before assignment syntax', () => {
   const computedField = parsed.routines.find(routine => routine.computedField);
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(caller?.name.normalizedName, 'foo o centro de');
+  assert.equal(caller?.name.nomeAjustado, 'foo o centro de');
   assert.deepEqual(
-    caller?.parameters.map(parameter => parameter.type.normalizedName),
+    caller?.parameters.map(parameter => parameter.type.nomeAjustado),
     ['caixa', 'localização']
   );
   assert.equal(caller?.calls[0].target?.name.name, 'faça algo com');
@@ -4705,7 +4705,7 @@ test('resolves computed fields on a list when its plural is also a type name', (
   const parsed = parseTypeDeclarations(source, catalog);
   const syntax = parseTypeDeclarationSyntax(source);
   const conditionRegion = syntax.regions.find(region =>
-    region.kind === 'routine' &&
+    region.kind === 'rotina' &&
     source.slice(region.range.start, region.range.end)
       .includes('contagem desta stack')
   );
@@ -4717,7 +4717,7 @@ test('resolves computed fields on a list when its plural is also a type name', (
     catalog
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'possui just one coisa sobre it'
+    routine.name.nomeAjustado === 'possui just one coisa sobre it'
   );
   assert.ok(caller);
 
@@ -4781,17 +4781,17 @@ test('tracks ambiguous type aliases and unresolved routine calls conservatively'
     node.region.kind === 'type' && node.region.name === 'caixa'
   );
   const callRegion = aliasGraph.nodes.find(node =>
-    node.region.kind === 'routine' && node.region.name === 'teste'
+    node.region.kind === 'rotina' && node.region.name === 'teste'
   );
   assert.ok(aliasRegion);
   assert.ok(callRegion);
   const typeImpact = aliasGraph.getAffectedRegionsForDeclarationChanges(
     directory,
-    [{ kind: 'type', normalizedName: 'coordenada' }]
+    [{ kind: 'type', nomeAjustado: 'coordenada' }]
   );
   const routineImpact = aliasGraph.getAffectedRegionsForDeclarationChanges(
     directory,
-    [{ kind: 'routine', normalizedName: 'execute' }]
+    [{ kind: 'rotina', nomeAjustado: 'execute' }]
   );
   assert.ok(typeImpact.has(aliasRegion.id));
   assert.ok(routineImpact.has(callRegion.id));
@@ -4809,14 +4809,14 @@ test('computes conservative impact for added and removed declarations', () => {
   const removedTypeImpact = index.getAffectedDocumentsForDeclarationChanges(
     types.uri,
     directory,
-    [{ kind: 'type', normalizedName: 'pessoa' }]
+    [{ kind: 'type', nomeAjustado: 'pessoa' }]
   );
   assert.ok(removedTypeImpact.has(client.uri));
 
   const addedTypeImpact = index.getAffectedDocumentsForDeclarationChanges(
     types.uri,
     directory,
-    [{ kind: 'type', normalizedName: 'conta ausente' }]
+    [{ kind: 'type', nomeAjustado: 'conta ausente' }]
   );
   assert.ok(addedTypeImpact.has(unresolved.uri));
 
@@ -4826,7 +4826,7 @@ test('computes conservative impact for added and removed declarations', () => {
   );
   const addedTypeRegions = graph.getAffectedRegionsForDeclarationChanges(
     directory,
-    [{ kind: 'type', normalizedName: 'conta ausente' }]
+    [{ kind: 'type', nomeAjustado: 'conta ausente' }]
   );
   assert.ok(graph.unresolvedReferenceCount > 0);
   assert.ok(unresolvedRegion);
@@ -4846,8 +4846,8 @@ test('propagates rename impact through resolved and unresolved dependencies', ()
     types.uri,
     directory,
     [
-      { kind: 'type', normalizedName: 'pessoa' },
-      { kind: 'type', normalizedName: 'conta ausente' }
+      { kind: 'type', nomeAjustado: 'pessoa' },
+      { kind: 'type', nomeAjustado: 'conta ausente' }
     ]
   );
 
@@ -4890,9 +4890,9 @@ test('tracks unresolved routine, variable, and field names for additions', () =>
 
   const addedDeclarationUri = `${directory}/new-declarations.pop`;
   const impacts = [
-    { kind: 'variable', normalizedName: 'valor ausente' },
-    { kind: 'field', normalizedName: 'diâmetro', normalizedContainer: 'retângulo' },
-    { kind: 'routine', normalizedName: 'rotina ausente' }
+    { kind: 'variable', nomeAjustado: 'valor ausente' },
+    { kind: 'field', nomeAjustado: 'diâmetro', contêinerAjustado: 'retângulo' },
+    { kind: 'rotina', nomeAjustado: 'rotina ausente' }
   ];
   for (const change of impacts) {
     const affected = index.getAffectedDocumentsForDeclarationChanges(
@@ -5054,8 +5054,8 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.ok(caller.localVariables.some(variable =>
-    variable.name.normalizedName === 'série de vértices' &&
-    variable.type.normalizedName === 'série de vértices'
+    variable.name.nomeAjustado === 'série de vértices' &&
+    variable.type.nomeAjustado === 'série de vértices'
   ));
   assert.equal(processes.length, 2);
   assert.deepEqual(
@@ -5067,7 +5067,7 @@ test('resolves nested pointer fields and deallocates pointer-backed local struct
       ['ponteiro da localização', 'quantidade de vértices']
     ]
   );
-  assert.equal(deallocation.type.normalizedName, 'série de vértices');
+  assert.equal(deallocation.type.nomeAjustado, 'série de vértices');
 });
 
 test('resolves expressions in external process arguments', () => {
@@ -5162,7 +5162,7 @@ test('parses Chame and process return marker synonyms', () => {
   );
   assert.ok(parsed.routines[0].localVariables.some(variable =>
     variable.name.name === 'modo do console' &&
-    variable.type.normalizedName === 'número'
+    variable.type.nomeAjustado === 'número'
   ));
 });
 
@@ -5190,15 +5190,15 @@ test('resolves numeric concatenation as one routine argument', () => {
     ...reportRoutines
   ].join('\n'));
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'produza o relatório de informações usando' &&
+    routine.name.nomeAjustado === 'produza o relatório de informações usando' &&
     routine.parameters.length === 2
   );
   const call = caller.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'produza o relatório de informações usando');
+  assert.equal(call.target.name.nomeAjustado, 'produza o relatório de informações usando');
   assert.deepEqual(
-    call.target.parameters.map(parameter => parameter.type.normalizedName),
+    call.target.parameters.map(parameter => parameter.type.nomeAjustado),
     ['relatório']
   );
   assert.deepEqual(
@@ -5244,12 +5244,12 @@ test('resolves string concatenation with a converted structure field', () => {
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const call = caller?.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call?.target?.name.normalizedName, 'acrescente');
+  assert.equal(call?.target?.name.nomeAjustado, 'acrescente');
   assert.deepEqual(call?.arguments.map(argument => argument.name), [
     '"/FontBBox [" junto com a caixa de fonte desta definição da fonte seguido de "]"',
     'o objeto pdf'
@@ -5279,12 +5279,12 @@ test('resolves unary negative expressions in every routine argument position', (
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const call = caller.calls[0];
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'use');
+  assert.equal(call.target.name.nomeAjustado, 'use');
   assert.deepEqual(
     call.arguments.map(argument => argument.name),
     ['- O valor', 'O valor', '- O valor']
@@ -5314,7 +5314,7 @@ test('unary signs do not prevent filtering routine candidates by argument type',
     value => { metrics = value; }
   );
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const calls = caller?.calls ?? [];
   const profiles = metrics.routineResolutionProfile.slowestCalls;
@@ -5327,7 +5327,7 @@ test('unary signs do not prevent filtering routine candidates by argument type',
 
   assert.deepEqual(parsed.diagnostics, []);
   assert.deepEqual(
-    calls.map(call => call.target?.parameters[1].type.normalizedName),
+    calls.map(call => call.target?.parameters[1].type.nomeAjustado),
     ['twips', 'twips']
   );
   assert.equal(
@@ -5359,15 +5359,15 @@ test('resolves slash-containing names and slash-separated fractions', () => {
   ].join('\n');
   const parsed = parseTypeDeclarations(source);
   const caller = parsed.routines.find(routine =>
-    routine.name.normalizedName === 'teste'
+    routine.name.nomeAjustado === 'teste'
   );
   const [call, fractionCall] = caller.calls;
 
   assert.deepEqual(parsed.diagnostics, []);
-  assert.equal(call.target.name.normalizedName, 'ajuste');
-  assert.equal(fractionCall.target.name.normalizedName, 'use');
+  assert.equal(call.target.name.nomeAjustado, 'ajuste');
+  assert.equal(fractionCall.target.name.nomeAjustado, 'use');
   assert.equal(
-    fractionCall.target.parameters[0].type.normalizedName,
+    fractionCall.target.parameters[0].type.nomeAjustado,
     'fração'
   );
   assert.equal(caller.assignments[0].expression.kind, 'operand');

@@ -53,7 +53,7 @@ export interface ExpressionOperandPart {
 }
 export interface SemanticScope {
     id: string;
-    kind: 'document' | 'type' | 'routine';
+    kind: 'document' | 'type' | 'rotina';
     range: SourceRange;
     parentId?: string;
     ownerNodeId: number;
@@ -111,15 +111,15 @@ export interface WorkspaceReference {
 }
 export interface WorkspaceDeclarationChange {
     kind: WorkspaceDependencyKind;
-    normalizedName: string;
-    normalizedContainer?: string;
+    nomeAjustado: string;
+    contêinerAjustado?: string;
 }
 export interface WorkspaceRoutineDeclaration {
     uri: string;
     declaration: RoutineDeclaration;
 }
 export interface WorkspaceDuplicateDeclaration {
-    kind: 'type' | 'variable' | 'routine' | 'field';
+    kind: 'type' | 'variable' | 'rotina' | 'field';
     name: string;
     range: SourceRange;
 }
@@ -156,7 +156,7 @@ export declare function getWorkspaceDuplicateDeclarations(documents: Iterable<{
     directory: string;
     parsed: ParsedDocument;
 }>): Map<string, WorkspaceDuplicateDeclaration[]>;
-export type WorkspaceDependencyKind = 'type' | 'routine' | 'variable' | 'field';
+export type WorkspaceDependencyKind = 'type' | 'rotina' | 'variable' | 'field';
 export declare class WorkspaceAnalysisIndex {
     readonly documentCount: number;
     readonly referenceCount: number;

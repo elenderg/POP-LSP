@@ -10334,11 +10334,11 @@ var GlobalVariableSymbolTable = class {
   symbols = /* @__PURE__ */ new Map();
   constructor(declarations = []) {
     for (const declaration of declarations) {
-      const key = declaration.name.normalizedName;
+      const key = declaration.name.nomeAjustado;
       if (!this.symbols.has(key)) {
         this.symbols.set(key, {
           name: declaration.name.name,
-          normalizedName: key,
+          nomeAjustado: key,
           typeName: declaration.type?.name ?? declaration.inferredTypeName,
           type: declaration.type,
           declaration
@@ -10367,11 +10367,11 @@ var TypeSymbolTable = class {
     this.addPrimitive("byte", false);
     this.addPrimitive("estrutura", false);
     for (const declaration of declarations) {
-      const key = declaration.name.normalizedName;
+      const key = declaration.name.nomeAjustado;
       if (!this.symbols.has(key)) {
         const symbol = {
           name: declaration.name.name,
-          normalizedName: key,
+          nomeAjustado: key,
           pluralName: pluralizeTypeName(declaration.name.name),
           kind: "derived",
           isScalar: false,
@@ -10386,7 +10386,7 @@ var TypeSymbolTable = class {
       }
     }
     for (const symbol of this.symbols.values()) {
-      this.names.set(symbol.normalizedName, symbol);
+      this.names.set(symbol.nomeAjustado, symbol);
     }
     for (const symbol of this.symbols.values()) {
       this.addName(symbol.pluralName, symbol);
@@ -10458,14 +10458,14 @@ var TypeSymbolTable = class {
   addPrimitive(name, isScalar) {
     const symbol = {
       name,
-      normalizedName: normalizeTypeName(name),
+      nomeAjustado: normalizeTypeName(name),
       pluralName: pluralizeTypeName(name),
       kind: "primitive",
       isScalar,
       scale: isScalar ? "1/1" : "0/1"
     };
-    this.symbols.set(symbol.normalizedName, symbol);
-    this.addName(symbol.normalizedName, symbol);
+    this.symbols.set(symbol.nomeAjustado, symbol);
+    this.addName(symbol.nomeAjustado, symbol);
     this.addName(symbol.pluralName, symbol);
   }
   addName(name, symbol) {
@@ -10611,8 +10611,8 @@ var TypeSymbolTable = class {
   }
 };
 function isNumberTypeName(name) {
-  const normalizedName = normalizeTypeName(name);
-  return normalizedName === "n\xFAmero" || normalizedName === normalizeTypeName(pluralize("n\xFAmero"));
+  const nomeAjustado = normalizeTypeName(name);
+  return nomeAjustado === "n\xFAmero" || nomeAjustado === normalizeTypeName(pluralize("n\xFAmero"));
 }
 var activeRoutineResolutionProfileCounters;
 var activeRoutineCallResolutionCaches;
@@ -10770,7 +10770,7 @@ function createRoutineCallResolutionProfileCounters(range) {
   return {
     rangeStart: range.start,
     rangeEnd: range.end,
-    normalizedName: "",
+    nomeAjustado: "",
     durationMs: 0,
     resolved: false,
     candidatesExamined: 0,
@@ -10816,7 +10816,7 @@ function summarizeRoutineCallResolutionProfile(counters) {
   return {
     rangeStart: counters.rangeStart,
     rangeEnd: counters.rangeEnd,
-    normalizedName: counters.normalizedName,
+    nomeAjustado: counters.nomeAjustado,
     durationMs: counters.durationMs,
     resolved: counters.resolved,
     candidatesExamined: counters.candidatesExamined,
@@ -11949,7 +11949,7 @@ function resolveTypeDeclarationSyntaxCore(source, syntax, workspaceSymbols, onPr
         const routine = value;
         return {
           routineTarget: routine.bindingId,
-          name: routine.name.normalizedName,
+          name: routine.name.nomeAjustado,
           range: routine.range,
           bodyRange: routine.bodyRange
         };
@@ -12221,9 +12221,9 @@ function setRoutineBodyRanges(source, routines, declarationRanges) {
 }
 function getRoutineRegionKey(routine) {
   return routine.bindingId ?? JSON.stringify([
-    routine.name.normalizedName,
+    routine.name.nomeAjustado,
     routine.qualifier,
-    routine.parameters.map((parameter) => parameter.type.normalizedName)
+    routine.parameters.map((parameter) => parameter.type.nomeAjustado)
   ]);
 }
 function routineHasResolvedFieldTargets(routine) {
@@ -12253,7 +12253,7 @@ function routineHasExternalTypeReferenceRanges(routine) {
       return value.some(visit);
     }
     const object = value;
-    if (typeof object.name === "string" && typeof object.normalizedName === "string" && object.range !== null && typeof object.range === "object") {
+    if (typeof object.name === "string" && typeof object.nomeAjustado === "string" && object.range !== null && typeof object.range === "object") {
       const range = object.range;
       if (range.start < routine.range.start || range.end > routine.bodyRange.end) {
         return true;
@@ -12402,17 +12402,17 @@ function createParserRegions(source, parserSource, declarations, globalVariables
   const regions = [
     ...declarations.map((declaration) => ({
       kind: "type",
-      name: declaration.name.normalizedName,
+      name: declaration.name.nomeAjustado,
       range: { ...declaration.range }
     })),
     ...globalVariables.map((declaration) => ({
       kind: "global-variable",
-      name: declaration.name.normalizedName,
+      name: declaration.name.nomeAjustado,
       range: { ...declaration.range }
     })),
     ...routines.map((routine) => ({
       kind: "routine",
-      name: routine.name.normalizedName,
+      name: routine.name.nomeAjustado,
       range: {
         start: routine.range.start,
         end: routine.bodyRange.end
@@ -12958,8 +12958,8 @@ function validateRoutineVariableNames(routines, diagnostics) {
         continue;
       }
       seenRanges.add(rangeKey2);
-      const previousDeclaration = names.get(name.normalizedName);
-      if (previousDeclaration && "implicit" in previousDeclaration && previousDeclaration.implicit && "implicit" in declaration && declaration.implicit && previousDeclaration.type.normalizedName === declaration.type.normalizedName) {
+      const previousDeclaration = names.get(name.nomeAjustado);
+      if (previousDeclaration && "implicit" in previousDeclaration && previousDeclaration.implicit && "implicit" in declaration && declaration.implicit && previousDeclaration.type.nomeAjustado === declaration.type.nomeAjustado) {
         continue;
       }
       if (previousDeclaration) {
@@ -12968,7 +12968,7 @@ function validateRoutineVariableNames(routines, diagnostics) {
           range: name.range
         });
       } else {
-        names.set(name.normalizedName, declaration);
+        names.set(name.nomeAjustado, declaration);
       }
     }
   }
@@ -13010,8 +13010,8 @@ function processRoutineStatementCore(source, statement, caller, routines, global
     symbols,
     routines
   )) {
-    const existingVariable = findRoutineVariable(caller, localVariable.name.normalizedName);
-    if (existingVariable && existingVariable.type.normalizedName === localVariable.type.normalizedName) {
+    const existingVariable = findRoutineVariable(caller, localVariable.name.nomeAjustado);
+    if (existingVariable && existingVariable.type.nomeAjustado === localVariable.type.nomeAjustado) {
       continue;
     }
     caller.localVariables.push(localVariable);
@@ -14141,7 +14141,7 @@ function validatePreserveStatement(source, statement, routine, globalVariables, 
     return true;
   }
   if (!routine.preservedParameters.some(
-    (preserved) => preserved.parameter.name.normalizedName === variable.name.normalizedName
+    (preserved) => preserved.parameter.name.nomeAjustado === variable.name.nomeAjustado
   )) {
     routine.preservedParameters.push({
       parameter: variable,
@@ -15180,7 +15180,7 @@ function resolveRoutineCallCore(source, statementRange, routines, caller, global
     routines
   ) : orderedCandidateMatches;
   if (activeRoutineResolutionProfileCounters?.currentCall) {
-    activeRoutineResolutionProfileCounters.currentCall.normalizedName = nameMatches[0]?.name.name ?? statement;
+    activeRoutineResolutionProfileCounters.currentCall.nomeAjustado = nameMatches[0]?.name.name ?? statement;
   }
   if (activeRoutineResolutionProfileCounters?.currentCall) {
     activeRoutineResolutionProfileCounters.currentCall.candidatesExamined = 0;
@@ -16000,10 +16000,10 @@ function getRoutineArgumentNumber(source, argument, parameter, symbols) {
       source.slice(argument.start, argument.end)
     );
     const pluralName = normalizeTypeName(type.pluralName);
-    if (pluralName !== type.normalizedName && argumentName.endsWith(pluralName)) {
+    if (pluralName !== type.nomeAjustado && argumentName.endsWith(pluralName)) {
       return "plural";
     }
-    if (argumentName.endsWith(type.normalizedName)) {
+    if (argumentName.endsWith(type.nomeAjustado)) {
       return "singular";
     }
   }
@@ -16018,10 +16018,10 @@ function getRoutineParameterNumber(parameter, symbols) {
     return void 0;
   }
   const pluralName = normalizeTypeName(type.pluralName);
-  if (pluralName !== type.normalizedName && normalizeTypeName(parameter.type.name) === pluralName) {
+  if (pluralName !== type.nomeAjustado && normalizeTypeName(parameter.type.name) === pluralName) {
     return "plural";
   }
-  if (normalizeTypeName(parameter.type.name) === type.normalizedName) {
+  if (normalizeTypeName(parameter.type.name) === type.nomeAjustado) {
     return "singular";
   }
   return void 0;
@@ -16677,16 +16677,16 @@ function getRoutineNameIndex(routines) {
       }))
     ];
     for (const { name, parameters, trailingNameSuffix } of variants) {
-      const normalizedName = normalizeRoutineName(name.name);
-      const firstWord = normalizedName.split(/\s+/u)[0];
+      const nomeAjustado = normalizeRoutineName(name.name);
+      const firstWord = nomeAjustado.split(/\s+/u)[0];
       if (firstWord) {
         firstWords.add(firstWord);
       }
       maximumNameWords = Math.max(
         maximumNameWords,
-        normalizedName.split(/\s+/u).filter(Boolean).length
+        nomeAjustado.split(/\s+/u).filter(Boolean).length
       );
-      const candidates = byNormalizedName.get(normalizedName) ?? [];
+      const candidates = byNormalizedName.get(nomeAjustado) ?? [];
       const candidate = {
         routine,
         name,
@@ -16695,9 +16695,9 @@ function getRoutineNameIndex(routines) {
         order: order++
       };
       candidates.push(candidate);
-      byNormalizedName.set(normalizedName, candidates);
+      byNormalizedName.set(nomeAjustado, candidates);
       const qualifierKey = routineNameQualifierKey(
-        normalizedName,
+        nomeAjustado,
         name.qualifier
       );
       const qualifiedCandidates = byNormalizedNameAndQualifier.get(qualifierKey) ?? [];
@@ -16728,8 +16728,8 @@ function findRoutineNameMatches(source, range, routines, searchAnyStart = false)
   if (maximumNameWords === 0) {
     return matches;
   }
-  const addCandidates = (normalizedName, nameStart, nameEnd, implicitDefiniteArticle, matchedCandidates) => {
-    const allCandidates = byNormalizedName.get(normalizedName);
+  const addCandidates = (nomeAjustado, nameStart, nameEnd, implicitDefiniteArticle, matchedCandidates) => {
+    const allCandidates = byNormalizedName.get(nomeAjustado);
     if (!allCandidates) {
       return;
     }
@@ -16739,7 +16739,7 @@ function findRoutineNameMatches(source, range, routines, searchAnyStart = false)
       range.end
     )?.text;
     const candidates = byNormalizedNameAndQualifier.get(
-      routineNameQualifierKey(normalizedName, callQualifier)
+      routineNameQualifierKey(nomeAjustado, callQualifier)
     );
     if (profileCounters) {
       profileCounters.nameCandidatesSkippedByQualifier += allCandidates.length - (candidates?.length ?? 0);
@@ -16795,9 +16795,9 @@ function findRoutineNameMatches(source, range, routines, searchAnyStart = false)
       if (!hasParentheses) {
         appendNormalizedRoutineWord(normalizedWords, sourceWord);
       }
-      const normalizedName = hasParentheses ? normalizeRoutineName(source.slice(nameStart, nameEnd)) : normalizedWords.join(" ");
+      const nomeAjustado = hasParentheses ? normalizeRoutineName(source.slice(nameStart, nameEnd)) : normalizedWords.join(" ");
       addCandidates(
-        normalizedName,
+        nomeAjustado,
         nameStart,
         nameEnd,
         false,
@@ -17082,7 +17082,7 @@ function filterRoutineNameMatchesByKnownArguments(source, statementRange, candid
           range: firstArgument,
           type: firstArgumentType
         });
-      } else if (knownFirstArgumentAnchors.get(candidate.nameEnd)?.type.type.normalizedName !== firstArgumentType.type.normalizedName) {
+      } else if (knownFirstArgumentAnchors.get(candidate.nameEnd)?.type.type.nomeAjustado !== firstArgumentType.type.nomeAjustado) {
         knownFirstArgumentAnchors.set(candidate.nameEnd, null);
       }
     }
@@ -17925,7 +17925,7 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
     if (literal.kind === "null") {
       return {
         name: "nulo",
-        normalizedName: "nulo",
+        nomeAjustado: "nulo",
         range: argument
       };
     }
@@ -17933,7 +17933,7 @@ function resolveRoutineArgumentTypeCore(source, argument, caller, globalVariable
     if (!name) {
       return void 0;
     }
-    return { name, normalizedName: normalizeTypeName(name), range: argument };
+    return { name, nomeAjustado: normalizeTypeName(name), range: argument };
   }
   const firstWord = readWord(source, argument.start, argument.end);
   if (firstWord && (implicitDefiniteArticle || definiteArticles.has(firstWord.value.toLocaleLowerCase("pt-BR")) || ["este", "esta", "estes", "estas"].includes(firstWord.value.toLocaleLowerCase("pt-BR")))) {
@@ -18071,7 +18071,7 @@ function resolveScalarLiteralType(source, argument, symbols) {
   );
   const actualType = symbols.lookup(source.slice(typeRange.start, typeRange.end));
   if (!actualType || !actualType.isScalar || ![
-    actualType.normalizedName,
+    actualType.nomeAjustado,
     normalizeTypeName(actualType.pluralName)
   ].includes(normalizeTypeName(source.slice(typeRange.start, typeRange.end)))) {
     return void 0;
@@ -18381,7 +18381,7 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
         ) !== void 0
       );
       const compatibleTypes = new Set(compatibleFields.map(
-        (field2) => field2.type.normalizedName
+        (field2) => field2.type.nomeAjustado
       ));
       if (compatibleTypes.size === 1) {
         field = compatibleFields[0];
@@ -18395,9 +18395,9 @@ function resolveStructureFieldAccessCore(source, argument, caller, globalVariabl
       )) {
         diagnostics?.push({ message, range: fieldRange2, severity: "hint" });
       }
-      const commonTypeName = nestedFields[0].type.normalizedName;
+      const commonTypeName = nestedFields[0].type.nomeAjustado;
       if (nestedFields.every(
-        (field2) => field2.type.normalizedName === commonTypeName
+        (field2) => field2.type.nomeAjustado === commonTypeName
       )) {
         currentType = nestedFields[0].type;
         continue;
@@ -18501,7 +18501,7 @@ function resolveTypeOperator(operator, type, symbols) {
 function createSyntheticTypeReference(name, range) {
   return {
     name,
-    normalizedName: normalizeTypeName(name),
+    nomeAjustado: normalizeTypeName(name),
     range
   };
 }
@@ -18638,9 +18638,9 @@ function getComputedFieldRoutineIndex(routines) {
     if (!routine.computedField) {
       continue;
     }
-    const candidates = index.get(routine.computedField.name.normalizedName) ?? [];
+    const candidates = index.get(routine.computedField.name.nomeAjustado) ?? [];
     candidates.push(routine);
-    index.set(routine.computedField.name.normalizedName, candidates);
+    index.set(routine.computedField.name.nomeAjustado, candidates);
   }
   computedFieldRoutineIndexes.set(routines, index);
   return index;
@@ -18696,8 +18696,8 @@ function findStructureField(typeName, fieldName, symbols) {
 function findStructureFieldThroughPointers(type, fieldName, symbols) {
   let currentType = type;
   const visited = /* @__PURE__ */ new Set();
-  while (!visited.has(currentType.normalizedName)) {
-    visited.add(currentType.normalizedName);
+  while (!visited.has(currentType.nomeAjustado)) {
+    visited.add(currentType.nomeAjustado);
     const field = findStructureField(currentType.name, fieldName, symbols);
     if (field) {
       return field;
@@ -18767,11 +18767,11 @@ function findNestedStructureFields(typeName, fieldName, symbols, ancestors = /* 
 }
 function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors = /* @__PURE__ */ new Set()) {
   const symbol = symbols.lookup(typeName);
-  if (!symbol || ancestors.has(symbol.normalizedName)) {
+  if (!symbol || ancestors.has(symbol.nomeAjustado)) {
     return [];
   }
   const nestedAncestors = new Set(ancestors);
-  nestedAncestors.add(symbol.normalizedName);
+  nestedAncestors.add(symbol.nomeAjustado);
   const visibleFields = [];
   const visibleNames = /* @__PURE__ */ new Set();
   const visited = /* @__PURE__ */ new Set();
@@ -18782,9 +18782,9 @@ function findNestedStructureFieldsCore(typeName, fieldName, symbols, ancestors =
       if (field.kind !== "named") {
         continue;
       }
-      const normalizedName = normalizeTypeName(field.name.name);
-      if (!visibleNames.has(normalizedName)) {
-        visibleNames.add(normalizedName);
+      const nomeAjustado = normalizeTypeName(field.name.name);
+      if (!visibleNames.has(nomeAjustado)) {
+        visibleNames.add(nomeAjustado);
         visibleFields.push(field);
       }
     }
@@ -18821,22 +18821,22 @@ function resolveVariableType(routine, globalVariables, name) {
   const typeName = globalVariable?.typeName;
   return typeName ? {
     name: typeName,
-    normalizedName: normalizeTypeName(typeName),
+    nomeAjustado: normalizeTypeName(typeName),
     range: globalVariable.type?.range ?? globalVariable.declaration.name.range
   } : void 0;
 }
 function findRoutineVariable(routine, name) {
-  const localVariable = [...routine.localVariables].reverse().find((variable) => variable.name.normalizedName === name);
+  const localVariable = [...routine.localVariables].reverse().find((variable) => variable.name.nomeAjustado === name);
   if (localVariable) {
     return localVariable;
   }
   const parameter = routine.parameters.find(
-    (parameter2) => parameter2.name.normalizedName === name
+    (parameter2) => parameter2.name.nomeAjustado === name
   );
   if (parameter) {
     return parameter;
   }
-  if (routine.returnParameter?.name.normalizedName === name) {
+  if (routine.returnParameter?.name.nomeAjustado === name) {
     return routine.returnParameter;
   }
   return routine.preservedParameters.map((preserved) => preserved.parameter).find(
@@ -18844,10 +18844,10 @@ function findRoutineVariable(routine, name) {
   );
 }
 function isCompatibleType(actual, expected, symbols) {
-  return nullLiteralWords.has(actual.normalizedName) || getRoutineArgumentTypeDistance(actual, expected.name, symbols) !== void 0 || actual.normalizedName === expected.normalizedName;
+  return nullLiteralWords.has(actual.nomeAjustado) || getRoutineArgumentTypeDistance(actual, expected.name, symbols) !== void 0 || actual.nomeAjustado === expected.nomeAjustado;
 }
 function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
-  if (nullLiteralWords.has(actual.normalizedName)) {
+  if (nullLiteralWords.has(actual.nomeAjustado)) {
     return 0;
   }
   const exactDistance = symbols.getBaseTypeDistance(actual.name, expectedName);
@@ -18855,7 +18855,7 @@ function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
     return exactDistance;
   }
   const expectedSymbol = symbols.lookup(expectedName);
-  if (expectedSymbol?.normalizedName === "ponteiro") {
+  if (expectedSymbol?.nomeAjustado === "ponteiro") {
     const pointerDistance = getPointerTypeDistance(actual.name, symbols);
     if (pointerDistance !== void 0) {
       return pointerDistance + 1;
@@ -18864,7 +18864,7 @@ function getRoutineArgumentTypeDistance(actual, expectedName, symbols) {
   return symbols.getPluralMatches(expectedName).map((symbol) => symbols.getBaseTypeDistance(actual.name, symbol.name)).find((distance) => distance !== void 0);
 }
 function getGenericListArgumentTypeContext(source, argument, expectedTypeName, symbols) {
-  const expectedType = symbols.lookup(expectedTypeName)?.normalizedName;
+  const expectedType = symbols.lookup(expectedTypeName)?.nomeAjustado;
   return expectedType && ["elemento", "listagem"].includes(expectedType) && findStructureAccessMarkers(source, argument).length > 0 ? expectedTypeName : void 0;
 }
 function getPointerTypeDistance(typeName, symbols) {
@@ -19659,7 +19659,7 @@ function parseRoutineDeclarations(source, diagnostics) {
     const routineNameReference = contractedParameterName ? {
       ...createTypeReference(headerSyntaxSource, nameRange),
       name: contractedParameterName,
-      normalizedName: normalizeRoutineName(contractedParameterName)
+      nomeAjustado: normalizeRoutineName(contractedParameterName)
     } : createTypeReference(headerSyntaxSource, nameRange);
     const implicitSubjectRange = isBooleanFunction && predicateMarker && !parameterArticle ? trimRange(
       headerSyntaxSource,
@@ -19853,7 +19853,7 @@ function hasEquivalentRoutineSignature(source, alternate, primary) {
     primary.trailingNameSuffix.end
   ) : "";
   return normalizeRoutineName(alternate.name.name) === normalizeRoutineName(primary.name.name) && alternate.qualifier === primary.qualifier && alternate.parameters.length === primary.parameters.length && alternate.parameters.every(
-    (parameter, index) => parameter.type.normalizedName === primary.parameters[index].type.normalizedName
+    (parameter, index) => parameter.type.nomeAjustado === primary.parameters[index].type.nomeAjustado
   ) && normalizeRoutineName(alternateSuffix) === normalizeRoutineName(primarySuffix) && areEquivalentRoutineParameterSeparators(
     getHeaderRoutineParameterSeparators(source, alternate.parameters),
     getHeaderRoutineParameterSeparators(source, primary.parameters)
@@ -20680,7 +20680,7 @@ function getParsedReferences(parsed, onProfile) {
       return;
     }
     const symbol = parsed.symbols.lookup(reference.name);
-    add("type", symbol?.normalizedName ?? reference.name, reference.range, { declaration });
+    add("type", symbol?.nomeAjustado ?? reference.name, reference.range, { declaration });
   };
   const addFields = (fields, ownerTypeName) => {
     for (const field of fields ?? []) {
@@ -20710,10 +20710,10 @@ function getParsedReferences(parsed, onProfile) {
     for (const access of accesses ?? []) {
       const variable = findRoutineVariable(
         routine,
-        access.reference.normalizedName
+        access.reference.nomeAjustado
       );
       const preserved = routine.preservedParameters.find(
-        (candidate) => normalizeTypeName(candidate.originalName) === access.reference.normalizedName
+        (candidate) => normalizeTypeName(candidate.originalName) === access.reference.nomeAjustado
       );
       const canonicalName = variable?.name.name ?? access.reference.name;
       add("variable", canonicalName, access.reference.range, {
@@ -20757,10 +20757,10 @@ function getParsedReferences(parsed, onProfile) {
     addFields(declaration.fields, declaration.type?.name ?? declaration.inferredTypeName ?? "");
   }
   const routineSymbolId = (routine) => routine.bindingId ?? `routine:${JSON.stringify([
-    routine.name.normalizedName,
+    routine.name.nomeAjustado,
     normalizeTypeName(routine.qualifier ?? ""),
     routine.parameters.map(
-      (parameter) => parameter.type.normalizedName
+      (parameter) => parameter.type.nomeAjustado
     ),
     routine.range.start,
     routine.range.end
@@ -20970,7 +20970,7 @@ function parseDeclaration(source, segmentStart, periodIndex, diagnostics) {
   const name = createTypeReference(source, derivedNameRange);
   const baseType = createTypeReference(source, baseNameRange);
   const normalizedScalarFactor = scalarFactor?.value ?? (isNumberTypeName(baseType.name) ? "1" : void 0);
-  if (!name.normalizedName || !baseType.normalizedName || pointedType && !pointedType.normalizedName) {
+  if (!name.nomeAjustado || !baseType.nomeAjustado || pointedType && !pointedType.nomeAjustado) {
     return void 0;
   }
   return {
@@ -21029,7 +21029,7 @@ function parseFields(source, start, end) {
         name: nameRange2 && nameRange2.start < nameRange2.end ? createTypeReference(source, nameRange2) : void 0,
         range: { start: count.start, end: separator2?.start ?? end }
       });
-      if (!["byte", "bytes"].includes(elementType.normalizedName)) {
+      if (!["byte", "bytes"].includes(elementType.nomeAjustado)) {
         diagnostics.push({
           message: "Apenas vetores cont\xEDguos de byte s\xE3o suportados.",
           range: typeRange2
@@ -21369,7 +21369,7 @@ function createTypeReference(source, range) {
   const name = source.slice(range.start, range.end).replace(/\s+/gu, " ");
   return {
     name,
-    normalizedName: normalizeTypeName(name),
+    nomeAjustado: normalizeTypeName(name),
     range
   };
 }
@@ -21664,12 +21664,12 @@ var DeclarationDependencyGraph = class {
       const keys = [
         workspaceNameKey(
           change.kind,
-          change.normalizedName,
-          change.normalizedContainer
+          change.nomeAjustado,
+          change.contêinerAjustado
         )
       ];
-      if (change.normalizedContainer !== void 0) {
-        keys.push(workspaceNameKey(change.kind, change.normalizedName));
+      if (change.contêinerAjustado !== void 0) {
+        keys.push(workspaceNameKey(change.kind, change.nomeAjustado));
       }
       for (const key of keys) {
         for (const dependent of byName?.get(key) ?? []) {
@@ -21744,7 +21744,7 @@ function getWorkspaceDuplicateDeclarations(documents2) {
         uri,
         "type",
         declaration.name.name,
-        `type:${declaration.name.normalizedName}`,
+        `type:${declaration.name.nomeAjustado}`,
         declaration.name.range
       );
     }
@@ -21754,7 +21754,7 @@ function getWorkspaceDuplicateDeclarations(documents2) {
         uri,
         "variable",
         declaration.name.name,
-        `variable:${declaration.name.normalizedName}`,
+        `variable:${declaration.name.nomeAjustado}`,
         declaration.name.range
       );
     }
@@ -21764,7 +21764,7 @@ function getWorkspaceDuplicateDeclarations(documents2) {
         uri,
         "routine",
         routine.name.name,
-        `routine:${routine.bindingId ?? routine.name.normalizedName}`,
+        `routine:${routine.bindingId ?? routine.name.nomeAjustado}`,
         routine.name.range
       );
       const computedField = routine.computedField;
@@ -21774,7 +21774,7 @@ function getWorkspaceDuplicateDeclarations(documents2) {
           uri,
           "field",
           computedField.name.name,
-          `field:${computedField.structureType.normalizedName}:` + computedField.name.normalizedName,
+          `field:${computedField.structureType.nomeAjustado}:` + computedField.name.nomeAjustado,
           computedField.name.range
         );
       }
@@ -21935,17 +21935,17 @@ var WorkspaceAnalysisIndex = class {
         const symbolRoutines = routinesBySymbol.get(symbolId) ?? [];
         symbolRoutines.push({ uri, declaration: routine });
         routinesBySymbol.set(symbolId, symbolRoutines);
-        const routinesWithName = routinesByName.get(routine.name.normalizedName) ?? [];
+        const routinesWithName = routinesByName.get(routine.name.nomeAjustado) ?? [];
         routinesWithName.push({ uri, declaration: routine });
-        routinesByName.set(routine.name.normalizedName, routinesWithName);
+        routinesByName.set(routine.name.nomeAjustado, routinesWithName);
         for (const alias of routine.alternateNames) {
-          const aliasCandidates = routinesByName.get(alias.normalizedName) ?? [];
+          const aliasCandidates = routinesByName.get(alias.nomeAjustado) ?? [];
           aliasCandidates.push({ uri, declaration: routine });
-          routinesByName.set(alias.normalizedName, aliasCandidates);
+          routinesByName.set(alias.nomeAjustado, aliasCandidates);
           addPotentialDependent(
             directory,
             "routine",
-            alias.normalizedName,
+            alias.nomeAjustado,
             void 0,
             uri
           );
@@ -21995,33 +21995,33 @@ var WorkspaceAnalysisIndex = class {
     } of workspaceDocuments) {
       for (const diagnostic of diagnostics) {
         const quotedName = /"([^"]+)"/u.exec(diagnostic.message)?.[1];
-        const normalizedName = quotedName ? normalizeUnresolvedName(quotedName) : void 0;
+        const nomeAjustado = quotedName ? normalizeUnresolvedName(quotedName) : void 0;
         if (diagnostic.message.startsWith("Nenhuma rotina compat\xEDvel encontrada") || diagnostic.message.startsWith("Nenhuma rotina encontrada para a refer\xEAncia de endere\xE7o") || diagnostic.message.startsWith("Nenhuma fun\xE7\xE3o booleana encontrada para a condi\xE7\xE3o")) {
           addUnresolvedDependent(directory, "routine", uri);
         } else if (diagnostic.message.startsWith("Acesso a campo de estrutura desconhecido")) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               "field",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
           }
           addUnresolvedDependent(directory, "field", uri);
         } else if (diagnostic.message.startsWith("Vari\xE1vel ou campo desconhecido")) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               "variable",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
             addPotentialDependent(
               directory,
               "field",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
@@ -22029,18 +22029,18 @@ var WorkspaceAnalysisIndex = class {
           addUnresolvedDependent(directory, "variable", uri);
           addUnresolvedDependent(directory, "field", uri);
         } else if (diagnostic.message.startsWith("Vari\xE1vel ou tipo desconhecido")) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               "variable",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
             addPotentialDependent(
               directory,
               "type",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
@@ -22049,18 +22049,18 @@ var WorkspaceAnalysisIndex = class {
             addUnresolvedDependent(directory, "type", uri);
           }
         } else if (diagnostic.message.startsWith("Ponteiro de fun\xE7\xE3o desconhecido")) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               "variable",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
             addPotentialDependent(
               directory,
               "field",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
@@ -22084,11 +22084,11 @@ var WorkspaceAnalysisIndex = class {
         } else if (diagnostic.message.startsWith("Nenhum tipo corresponde ao apelido de campo")) {
           addUnresolvedDependent(directory, "type", uri);
         } else if (diagnostic.message.startsWith("Vari\xE1vel desconhecida")) {
-          if (normalizedName) {
+          if (nomeAjustado) {
             addPotentialDependent(
               directory,
               "variable",
-              normalizedName,
+              nomeAjustado,
               void 0,
               uri
             );
@@ -22126,14 +22126,14 @@ var WorkspaceAnalysisIndex = class {
           addPotentialDependent(
             directory,
             "routine",
-            call.name.normalizedName,
+            call.name.nomeAjustado,
             void 0,
             uri
           );
           if (call.target) {
             continue;
           }
-          const candidates = this.routineDeclarationsByDirectoryAndName.get(directory)?.get(call.name.normalizedName) ?? [];
+          const candidates = this.routineDeclarationsByDirectoryAndName.get(directory)?.get(call.name.nomeAjustado) ?? [];
           if (candidates.length > 0) {
             for (const candidate of candidates) {
               addDependency(uri, candidate.uri, "routine");
@@ -22142,7 +22142,7 @@ var WorkspaceAnalysisIndex = class {
             addPotentialDependent(
               directory,
               "routine",
-              call.name.normalizedName,
+              call.name.nomeAjustado,
               void 0,
               uri
             );
@@ -22237,8 +22237,8 @@ var WorkspaceAnalysisIndex = class {
       for (const dependent of this.getPotentialDependents(
         directory,
         change.kind,
-        change.normalizedName,
-        change.normalizedContainer
+        change.nomeAjustado,
+        change.contêinerAjustado
       )) {
         if (!affected.has(dependent)) {
           affected.add(dependent);
@@ -22310,8 +22310,8 @@ function isPrimitiveTypeName(name) {
   return name === "byte" || name === "bytes" || name === "estrutura" || name === "estruturas";
 }
 function normalizeUnresolvedName(name) {
-  const normalizedName = normalizeTypeName(name);
-  return normalizedName.replace(/^(?:o|a|os|as|um|uma|uns|umas)\s+/u, "");
+  const nomeAjustado = normalizeTypeName(name);
+  return nomeAjustado.replace(/^(?:o|a|os|as|um|uma|uns|umas)\s+/u, "");
 }
 function rangeKey(kind, range) {
   return `${kind}:${range.start}:${range.end}`;
@@ -22667,9 +22667,9 @@ function getDocumentAnalysis(parsed, sourceLength = getDocumentSourceEnd(parsed)
   }
   const typeScopeIdsByName = /* @__PURE__ */ new Map();
   for (const declaration of parsed.declarations) {
-    if (!typeScopeIdsByName.has(declaration.name.normalizedName)) {
+    if (!typeScopeIdsByName.has(declaration.name.nomeAjustado)) {
       typeScopeIdsByName.set(
-        declaration.name.normalizedName,
+        declaration.name.nomeAjustado,
         `type:${declaration.name.range.start}`
       );
     }
@@ -22805,7 +22805,7 @@ function getDocumentAnalysis(parsed, sourceLength = getDocumentSourceEnd(parsed)
     }
   };
   for (const declaration of parsed.declarations) {
-    const isList = declaration.name.normalizedName === "lista" || parsed.symbols.getBaseTypeDistance(declaration.name.name, "lista") !== void 0;
+    const isList = declaration.name.nomeAjustado === "lista" || parsed.symbols.getBaseTypeDistance(declaration.name.name, "lista") !== void 0;
     const declarationKind = isList ? "list-declaration" : "type-declaration";
     const node = addNode(
       declarationKind,
@@ -25108,8 +25108,8 @@ function getDeclarationSurface(parsed, source) {
     }
     const change = {
       kind,
-      normalizedName: normalizeTypeName(name),
-      normalizedContainer: container ? normalizeTypeName(container) : void 0
+      nomeAjustado: normalizeTypeName(name),
+      contêinerAjustado: container ? normalizeTypeName(container) : void 0
     };
     const key = JSON.stringify(change);
     const entry = declarations.get(key) ?? { change, fingerprints: [] };
@@ -25121,10 +25121,10 @@ function getDeclarationSurface(parsed, source) {
   };
   const addFields = (fields, container) => {
     for (const field of fields) {
-      const fieldType = field.kind === "named" ? field.type.normalizedName : field.elementType.normalizedName;
+      const fieldType = field.kind === "named" ? field.type.nomeAjustado : field.elementType.nomeAjustado;
       add(
         "field",
-        field.name?.normalizedName,
+        field.name?.nomeAjustado,
         field.range,
         [field.kind, fieldType],
         container
@@ -25134,23 +25134,23 @@ function getDeclarationSurface(parsed, source) {
   for (const declaration of parsed.declarations) {
     add(
       "type",
-      declaration.name.normalizedName,
+      declaration.name.nomeAjustado,
       declaration.range,
       [
-        declaration.baseType.normalizedName,
-        declaration.pointedType?.normalizedName,
+        declaration.baseType.nomeAjustado,
+        declaration.pointedType?.nomeAjustado,
         declaration.scalarFactor
       ]
     );
-    addFields(declaration.fields ?? [], declaration.name.normalizedName);
+    addFields(declaration.fields ?? [], declaration.name.nomeAjustado);
   }
   for (const declaration of parsed.globalVariables) {
     add(
       "variable",
-      declaration.name.normalizedName,
+      declaration.name.nomeAjustado,
       declaration.range,
       [
-        declaration.type?.normalizedName,
+        declaration.type?.nomeAjustado,
         declaration.inferredTypeName,
         declaration.initializer?.kind,
         declaration.initializer?.text
@@ -25158,7 +25158,7 @@ function getDeclarationSurface(parsed, source) {
     );
     addFields(
       declaration.fields ?? [],
-      declaration.type?.normalizedName ?? declaration.inferredTypeName
+      declaration.type?.nomeAjustado ?? declaration.inferredTypeName
     );
   }
   for (const routine of parsed.routines) {
@@ -25168,29 +25168,29 @@ function getDeclarationSurface(parsed, source) {
       routine.isBooleanFunction,
       routine.isCompatible,
       routine.returnParameter ? [
-        routine.returnParameter.name.normalizedName,
-        routine.returnParameter.type.normalizedName
+        routine.returnParameter.name.nomeAjustado,
+        routine.returnParameter.type.nomeAjustado
       ] : void 0,
       routine.computedField ? [
-        routine.computedField.name.normalizedName,
-        routine.computedField.structureType.normalizedName,
-        routine.computedField.valueType?.normalizedName
+        routine.computedField.name.nomeAjustado,
+        routine.computedField.structureType.nomeAjustado,
+        routine.computedField.valueType?.nomeAjustado
       ] : void 0
     ];
     const parameterShape = (parameters) => parameters.map((parameter) => [
-      parameter.name.normalizedName,
-      parameter.type.normalizedName
+      parameter.name.nomeAjustado,
+      parameter.type.nomeAjustado
     ]);
     add(
       "routine",
-      routine.name.normalizedName,
+      routine.name.nomeAjustado,
       routine.range,
       [commonShape, parameterShape(routine.parameters)]
     );
     for (const [index, alias] of routine.alternateNames.entries()) {
       add(
         "routine",
-        alias.normalizedName,
+        alias.nomeAjustado,
         alias.range,
         [
           alias.qualifier,
@@ -25202,13 +25202,13 @@ function getDeclarationSurface(parsed, source) {
     if (routine.computedField) {
       add(
         "field",
-        routine.computedField.name.normalizedName,
+        routine.computedField.name.nomeAjustado,
         routine.computedField.name.range,
         [
-          routine.computedField.structureType.normalizedName,
-          routine.computedField.valueType?.normalizedName
+          routine.computedField.structureType.nomeAjustado,
+          routine.computedField.valueType?.nomeAjustado
         ],
-        routine.computedField.structureType.normalizedName
+        routine.computedField.structureType.nomeAjustado
       );
     }
   }
@@ -25527,7 +25527,7 @@ function getWorkspaceCompletions(workspaceDocuments, directory) {
       )
     )) {
       add(
-        `type:${type.normalizedName}`,
+        `type:${type.nomeAjustado}`,
         type.name,
         import_node2.CompletionItemKind.Class,
         type.kind === "primitive" ? "Tipo primitivo" : "Tipo",
@@ -25547,7 +25547,7 @@ function getWorkspaceCompletions(workspaceDocuments, directory) {
       (symbol) => parsed.globalVariables.includes(symbol.declaration)
     )) {
       add(
-        `variable:${variable.normalizedName}`,
+        `variable:${variable.nomeAjustado}`,
         variable.name,
         import_node2.CompletionItemKind.Variable,
         variable.typeName ? `Vari\xE1vel: ${variable.typeName}` : "Vari\xE1vel global",
@@ -25555,7 +25555,7 @@ function getWorkspaceCompletions(workspaceDocuments, directory) {
       );
     }
     for (const routine of parsed.routines) {
-      const bindingId = routine.bindingId ?? `${routine.name.normalizedName}:${routine.range.start}:${routine.range.end}`;
+      const bindingId = routine.bindingId ?? `${routine.name.nomeAjustado}:${routine.range.start}:${routine.range.end}`;
       const parameters = routine.parameters.map((parameter) => parameter.type.name).join(", ");
       const detail = `${routine.annotation === "fun\xE7\xE3o" ? "Fun\xE7\xE3o" : "Rotina"}${parameters ? ` (${parameters})` : ""}`;
       const routineNames2 = [
@@ -25586,7 +25586,7 @@ function getWorkspaceCompletions(workspaceDocuments, directory) {
           continue;
         }
         add(
-          `field:${type.normalizedName}:${field.name.normalizedName}`,
+          `field:${type.nomeAjustado}:${field.name.nomeAjustado}`,
           field.name.name,
           import_node2.CompletionItemKind.Field,
           `${type.name}: ${field.kind === "named" ? field.type.name : field.elementType.name}`,
@@ -26320,8 +26320,8 @@ connection.onHover((params) => profileRequest("hover", async (requestId) => {
   }
   let contents;
   if (reference.kind === "type") {
-    const normalizedName = normalizeTypeName(reference.name);
-    const primitiveName = normalizedName === "byte" || normalizedName === "bytes" ? "byte" : normalizedName === "estrutura" || normalizedName === "estruturas" ? "estrutura" : void 0;
+    const nomeAjustado = normalizeTypeName(reference.name);
+    const primitiveName = nomeAjustado === "byte" || nomeAjustado === "bytes" ? "byte" : nomeAjustado === "estrutura" || nomeAjustado === "estruturas" ? "estrutura" : void 0;
     if (primitiveName === "byte") {
       contents = [
         "*byte*",
@@ -27105,7 +27105,7 @@ connection.onTypeDefinition((params) => profileRequest("type-definition", async 
     document.uri
   );
   const normalizedTypeName = normalizeTypeName(typeName);
-  const resolvedTypeName = parsedDocument.symbols.lookup(typeName)?.normalizedName;
+  const resolvedTypeName = parsedDocument.symbols.lookup(typeName)?.nomeAjustado;
   const declaration = workspaceAnalysis.getTypeDeclaration(
     documentDirectory,
     normalizedTypeName
@@ -27637,7 +27637,7 @@ function getWorkspaceCatalogKey(entries) {
     }
     for (const routine of parsed.routines) {
       updateHash(
-        `${routine.name.normalizedName}:${routine.range.start}:${routine.bodyRange.start}:`
+        `${routine.name.nomeAjustado}:${routine.range.start}:${routine.bodyRange.start}:`
       );
       updateHash(entry.source.slice(
         routine.range.start,
@@ -28534,7 +28534,7 @@ function reuseResolvedSemanticPrefix(sourceAnalysis, semantics, previous) {
   }
   for (const routine of semantics.routines) {
     const oldRoutine = previous.routines.find(
-      (candidate) => candidate.declaration.range.start === routine.declaration.range.start && candidate.declaration.bodyRange.start === routine.declaration.bodyRange.start && candidate.declaration.name.normalizedName === routine.declaration.name.normalizedName && candidate.declaration.qualifier === routine.declaration.qualifier
+      (candidate) => candidate.declaration.range.start === routine.declaration.range.start && candidate.declaration.bodyRange.start === routine.declaration.bodyRange.start && candidate.declaration.name.nomeAjustado === routine.declaration.name.nomeAjustado && candidate.declaration.qualifier === routine.declaration.qualifier
     );
     if (!oldRoutine) {
       continue;
