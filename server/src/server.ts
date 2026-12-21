@@ -970,7 +970,7 @@ function obterEstadosReutilizaveisDasRegioesSemanticas(
   for (const URI of registrosAntigos.keys()) {
     const regiõesPorChave = new Map<string, DeclarationRegionNode>();
     const elementos = grafo.getRegions(URI);
-    const chaves = getParserRegionKeys(elementos.map(node => node.region));
+    const chaves = obterChavesDaRegiãoDoAnalisador(elementos.map(node => node.region));
     for (let índice = 0; índice < elementos.length; índice++) {
       regiõesPorChave.set(chaves[índice], elementos[índice]);
     }
@@ -980,88 +980,88 @@ function obterEstadosReutilizaveisDasRegioesSemanticas(
   const identificadoresDasRegiõesAlteradas: string[] = [];
   for (const URI of URIsAlteradas) {
     const registro = registroAtualPorURI.get(URI)!;
-    const remainingCurrent = new Map<string, number>();
-    for (const key of getParserRegionKeys(registro.parsed.regions)) {
-      remainingCurrent.set(key, (remainingCurrent.get(key) ?? 0) + 1);
+    const remanescenteAtual = new Map<string, number>();
+    for (const chave of obterChavesDaRegiãoDoAnalisador(registro.parsed.regions)) {
+      remanescenteAtual.set(chave, (remanescenteAtual.get(chave) ?? 0) + 1);
     }
-    const nodes = grafo.getRegions(URI);
-    const oldKeys = getParserRegionKeys(nodes.map(node => node.region));
-    for (let index = 0; index < nodes.length; index++) {
-      const node = nodes[index];
-      const key = oldKeys[index];
-      const remaining = remainingCurrent.get(key) ?? 0;
-      if (remaining > 0) {
-        remainingCurrent.set(key, remaining - 1);
+    const elementos = grafo.getRegions(URI);
+    const chavesAntigas = obterChavesDaRegiãoDoAnalisador(elementos.map(node => node.region));
+    for (let índice = 0; índice < elementos.length; índice++) {
+      const elemento = elementos[índice];
+      const chave = chavesAntigas[índice];
+      const restante = remanescenteAtual.get(chave) ?? 0;
+      if (restante > 0) {
+        remanescenteAtual.set(chave, restante - 1);
       } else {
-        identificadoresDasRegiõesAlteradas.push(node.id);
+        identificadoresDasRegiõesAlteradas.push(elemento.id);
       }
     }
   }
 
-  const affectedRegionIds = grafo.obterRegiõesqueTiveramAlteraçõesDeDeclarações(
+  const identificadoresDasRegiõesAfetadas = grafo.obterRegiõesqueTiveramAlteraçõesDeDeclarações(
     pasta,
     [...alteraçõesPorChave.values()],
     identificadoresDasRegiõesAlteradas
   );
-  for (const [uri, entry] of registroAtualPorURI) {
-    const previousSource = códigosAnteriores.get(uri)!;
-    const oldRegionsByKey = regiãoAntigaPorURI.get(uri)!;
-    const reusableRegionKeys = new Set<string>();
-    for (const [key, region] of getParserRegionKeys(entry.parsed.regions)
-      .map((key, index) => [key, entry.parsed.regions[index]] as const)) {
-      if (region.kind === 'rotina' || !region.syntacticallyComplete) {
+  for (const [URI, registro] of registroAtualPorURI) {
+    const códigoAnterior = códigosAnteriores.get(URI)!;
+    const regiõesAntigasPorChave = regiãoAntigaPorURI.get(URI)!;
+    const chavesDeRegiãoReutilizáveis = new Set<string>();
+    for (const [chave, região] of obterChavesDaRegiãoDoAnalisador(registro.parsed.regions)
+      .map((chave, índice) => [chave, registro.parsed.regions[índice]] as const)) {
+      if (região.kind === 'rotina' || !região.syntacticallyComplete) {
         continue;
       }
-      const previousNode = oldRegionsByKey.get(key);
+      const elementoAnterior = regiõesAntigasPorChave.get(chave);
       if (
-        !previousNode ||
-        affectedRegionIds.has(previousNode.id) ||
-        previousSource.slice(
-          previousNode.region.range.start,
-          previousNode.region.range.end
-        ) !== entry.source.slice(region.range.start, region.range.end)
+        !elementoAnterior ||
+        identificadoresDasRegiõesAfetadas.has(elementoAnterior.id) ||
+        códigoAnterior.slice(
+          elementoAnterior.region.range.start,
+          elementoAnterior.region.range.end
+        ) !== registro.source.slice(região.range.start, região.range.end)
       ) {
         continue;
       }
-      reusableRegionKeys.add(key);
+      chavesDeRegiãoReutilizáveis.add(chave);
     }
-    if (reusableRegionKeys.size > 0) {
-      retratos.set(uri, {
-        source: previousSource,
-        parsed: registrosAntigos.get(uri)!.parsed,
-        regionKeys: reusableRegionKeys
+    if (chavesDeRegiãoReutilizáveis.size > 0) {
+      retratos.set(URI, {
+        source: códigoAnterior,
+        parsed: registrosAntigos.get(URI)!.parsed,
+        regionKeys: chavesDeRegiãoReutilizáveis
       });
     }
   }
   return retratos;
 }
 
-function getParserRegionKeys(
-  regions: readonly DocumentoAnalisado['regions'][number][]
+function obterChavesDaRegiãoDoAnalisador(
+  regiões: readonly DocumentoAnalisado['regions'][number][]
 ): string[] {
-  const occurrences = new Map<string, number>();
-  return regions.map(region => {
-    const identity = `${region.kind}\u0000${region.fingerprint}`;
-    const occurrence = occurrences.get(identity) ?? 0;
-    occurrences.set(identity, occurrence + 1);
-    return getParserRegionKey(region, occurrence);
+  const ocorrências = new Map<string, number>();
+  return regiões.map(região => {
+    const identidade = `${região.kind}\u0000${região.fingerprint}`;
+    const ocorrência = ocorrências.get(identidade) ?? 0;
+    ocorrências.set(identidade, ocorrência + 1);
+    return getParserRegionKey(região, ocorrência);
   });
 }
 
 function getWorkspaceCompletions(
-  workspaceDocuments: Map<
+  documentosDoEspaçoDeTrabalho: Map<
     string,
     { document: DocumentoDeTexto; parsed: DocumentoAnalisado }
   >,
-  directory: string
+  pasta: string
 ): ItemDePreenchimentoAutomático[] {
-  let itemsByDirectory = itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho.get(workspaceDocuments);
-  const cachedItems = itemsByDirectory?.get(directory);
-  if (cachedItems) {
-    return cachedItems;
+  let itensPorPasta = itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho.get(documentosDoEspaçoDeTrabalho);
+  const itemsEmCache = itensPorPasta?.get(pasta);
+  if (itemsEmCache) {
+    return itemsEmCache;
   }
-  const items: ItemDePreenchimentoAutomático[] = [];
-  const seen = new Set<string>();
+  const itens: ItemDePreenchimentoAutomático[] = [];
+  const vistos = new Set<string>();
   const add = (
     key: string,
     label: string,
@@ -1069,11 +1069,11 @@ function getWorkspaceCompletions(
     detail: string,
     sortPrefix: string
   ): void => {
-    if (seen.has(key)) {
+    if (vistos.has(key)) {
       return;
     }
-    seen.add(key);
-    items.push({
+    vistos.add(key);
+    itens.push({
       label,
       kind,
       detail,
@@ -1082,36 +1082,36 @@ function getWorkspaceCompletions(
     });
   };
 
-  for (const [uri, { parsed }] of workspaceDocuments) {
-    if (nomeDapasta(fileURLToPath(uri)) !== directory) {
+  for (const [URI, { parsed: analisados }] of documentosDoEspaçoDeTrabalho) {
+    if (nomeDapasta(fileURLToPath(URI)) !== pasta) {
       continue;
     }
-    for (const type of parsed.symbols.entries.filter(symbol =>
+    for (const tipo of analisados.symbols.entries.filter(symbol =>
       symbol.kind === 'primitive' ||
       Boolean(
         symbol.declaration &&
-        parsed.declarations.includes(symbol.declaration)
+        analisados.declarations.includes(symbol.declaration)
       )
     )) {
       add(
-        `type:${type.nomeAjustado}`,
-        type.name,
+        `type:${tipo.nomeAjustado}`,
+        tipo.name,
         CategoriaDeItemDePreenchimento.Class,
-        type.kind === 'primitive' ? 'Tipo primitivo' : 'Tipo',
+        tipo.kind === 'primitive' ? 'Tipo primitivo' : 'Tipo',
         '0'
       );
-      if (type.pluralName !== type.name) {
+      if (tipo.pluralName !== tipo.name) {
         add(
-          `type:${normalizeTypeName(type.pluralName)}`,
-          type.pluralName,
+          `type:${normalizeTypeName(tipo.pluralName)}`,
+          tipo.pluralName,
           CategoriaDeItemDePreenchimento.Class,
           'Tipo no plural',
           '0'
         );
       }
     }
-    for (const variable of parsed.globalVariableSymbols.entries.filter(symbol =>
-      parsed.globalVariables.includes(symbol.declaration)
+    for (const variable of analisados.globalVariableSymbols.entries.filter(symbol =>
+      analisados.globalVariables.includes(symbol.declaration)
     )) {
       add(
         `variable:${variable.nomeAjustado}`,
@@ -1121,7 +1121,7 @@ function getWorkspaceCompletions(
         '1'
       );
     }
-    for (const routine of parsed.routines) {
+    for (const routine of analisados.routines) {
       const bindingId = routine.bindingId ??
         `${routine.name.nomeAjustado}:${routine.range.start}:${routine.range.end}`;
       const parameters = routine.parameters
@@ -1152,10 +1152,10 @@ function getWorkspaceCompletions(
         );
       }
     }
-    for (const type of parsed.symbols.entries.filter(symbol =>
+    for (const type of analisados.symbols.entries.filter(symbol =>
       Boolean(
         symbol.declaration &&
-        parsed.declarations.includes(symbol.declaration)
+        analisados.declarations.includes(symbol.declaration)
       )
     )) {
       for (const field of type.fields ?? []) {
@@ -1173,12 +1173,12 @@ function getWorkspaceCompletions(
     }
   }
 
-  if (!itemsByDirectory) {
-    itemsByDirectory = new Map();
-    itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho.set(workspaceDocuments, itemsByDirectory);
+  if (!itensPorPasta) {
+    itensPorPasta = new Map();
+    itensDePreenchimentoAutomáticoDoEspaçoDeTrabalho.set(documentosDoEspaçoDeTrabalho, itensPorPasta);
   }
-  itemsByDirectory.set(directory, items);
-  return items;
+  itensPorPasta.set(pasta, itens);
+  return itens;
 }
 
 function logProfile(metrics: Record<string, unknown>): void {
