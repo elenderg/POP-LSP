@@ -700,8 +700,8 @@ function obterUrisParaReutilizaçãoSeletivaDeContexto(
   idDaRequisição: number,
   uriDoDocumentoDaSolicitação: string
 ): Set<string> | undefined {
-  const selectionStartedAt = mediçãoHabilitada ? desempenho.now() : 0;
-  const logSelection = (
+  const selecçãoIniciadaEm = mediçãoHabilitada ? desempenho.now() : 0;
+  const registrarSeleção = (
     metrics: Record<string, number | string | boolean>
   ): void => {
     logProfile({
@@ -710,13 +710,13 @@ function obterUrisParaReutilizaçãoSeletivaDeContexto(
       requestDocumentUri: uriDoDocumentoDaSolicitação,
       directory: pasta,
       durationMs: mediçãoHabilitada
-        ? desempenho.now() - selectionStartedAt
+        ? desempenho.now() - selecçãoIniciadaEm
         : 0,
       ...metrics
     });
   };
   if (!anterior) {
-    logSelection({
+    registrarSeleção({
       dependencyAnalysisComplete: false,
       reason: 'no-previous-snapshot',
       currentDocuments: atual.length
@@ -724,250 +724,250 @@ function obterUrisParaReutilizaçãoSeletivaDeContexto(
     return undefined;
   }
   if (!códigosAnteriores) {
-    logSelection({
+    registrarSeleção({
       dependencyAnalysisComplete: false,
       reason: 'previous-source-snapshot-unavailable',
       currentDocuments: atual.length
     });
     return undefined;
   }
-  const oldEntries = new Map(
+  const registrosAntigos = new Map(
     [...anterior].filter(([uri]) =>
       nomeDapasta(fileURLToPath(uri)) === pasta
     )
   );
-  const currentByUri = new Map(atual.map(entry => [entry.uri, entry]));
-  const changedUris = new Set<string>();
-  const allUris = new Set([...oldEntries.keys(), ...currentByUri.keys()]);
-  for (const uri of allUris) {
-    const oldEntry = oldEntries.get(uri);
-    const currentEntry = currentByUri.get(uri);
+  const uriDoRegistroAtual = new Map(atual.map(entry => [entry.uri, entry]));
+  const urisAlteradas = new Set<string>();
+  const todasAsURIs = new Set([...registrosAntigos.keys(), ...uriDoRegistroAtual.keys()]);
+  for (const uri of todasAsURIs) {
+    const registroAnterior = registrosAntigos.get(uri);
+    const registroatual = uriDoRegistroAtual.get(uri);
     if (
-      oldEntry &&
-      currentEntry &&
-      códigosAnteriores.get(uri) === currentEntry.source
+      registroAnterior &&
+      registroatual &&
+      códigosAnteriores.get(uri) === registroatual.source
     ) {
       continue;
     }
-    changedUris.add(uri);
+    urisAlteradas.add(uri);
   }
-  if (changedUris.size === 0) {
-    logSelection({
+  if (urisAlteradas.size === 0) {
+    registrarSeleção({
       dependencyAnalysisComplete: false,
       reason: 'no-source-changes',
-      previousDocuments: oldEntries.size,
+      previousDocuments: registrosAntigos.size,
       currentDocuments: atual.length
     });
     return new Set();
   }
 
-  const declarationChangesByKey = new Map<
+  const alteraçõesNaDeclaraçãoPorChave = new Map<
     string,
     WorkspaceDeclarationChange
   >();
-  for (const uri of changedUris) {
-    const oldEntry = oldEntries.get(uri);
-    const currentEntry = currentByUri.get(uri);
-    const previousSurface = obterCaracterísticasDaDeclaração(
-      oldEntry?.parsed,
-      códigosAnteriores.get(uri) ?? ''
+  for (const URI of urisAlteradas) {
+    const registroAntigo = registrosAntigos.get(URI);
+    const registroAtual = uriDoRegistroAtual.get(URI);
+    const característicasAntigas = obterCaracterísticasDaDeclaração(
+      registroAntigo?.parsed,
+      códigosAnteriores.get(URI) ?? ''
     );
-    const currentSurface = obterCaracterísticasDaDeclaração(
-      currentEntry?.parsed,
-      currentEntry?.source ?? ''
+    const característicasAtuais = obterCaracterísticasDaDeclaração(
+      registroAtual?.parsed,
+      registroAtual?.source ?? ''
     );
-    const declarationKeys = new Set([
-      ...previousSurface.keys(),
-      ...currentSurface.keys()
+    const chavesDaDeclaração = new Set([
+      ...característicasAntigas.keys(),
+      ...característicasAtuais.keys()
     ]);
-    for (const key of declarationKeys) {
-      const previousDeclaration = previousSurface.get(key);
-      const currentDeclaration = currentSurface.get(key);
+    for (const chave of chavesDaDeclaração) {
+      const declaraçãoAnterior = característicasAntigas.get(chave);
+      const declaraçãoAtual = característicasAtuais.get(chave);
       if (
-        previousDeclaration &&
-        currentDeclaration &&
-        JSON.stringify(previousDeclaration.características) ===
-        JSON.stringify(currentDeclaration.características)
+        declaraçãoAnterior &&
+        declaraçãoAtual &&
+        JSON.stringify(declaraçãoAnterior.características) ===
+        JSON.stringify(declaraçãoAtual.características)
       ) {
         continue;
       }
-      if (previousDeclaration) {
-        declarationChangesByKey.set(key, previousDeclaration.alteração);
+      if (declaraçãoAnterior) {
+        alteraçõesNaDeclaraçãoPorChave.set(chave, declaraçãoAnterior.alteração);
       }
-      if (currentDeclaration) {
-        declarationChangesByKey.set(key, currentDeclaration.alteração);
+      if (declaraçãoAtual) {
+        alteraçõesNaDeclaraçãoPorChave.set(chave, declaraçãoAtual.alteração);
       }
     }
   }
-  const declarationChanges = [...declarationChangesByKey.values()];
-  const previousIndex = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(anterior);
-  const regionGraph = obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(anterior);
-  const affected = new Set<string>();
-  const regionAffected = new Set<string>();
-  const changedRegionIds = declarationChanges.length > 0
-    ? [...changedUris].flatMap(uri =>
-      regionGraph.getRegions(uri).map(region => region.id)
+  const alteraçõesNaDeclaração = [...alteraçõesNaDeclaraçãoPorChave.values()];
+  const índiceAnterior = obterÍndiceDeAnáliseDoEspaçoDeTrabalho(anterior);
+  const grafoDaRegião = obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(anterior);
+  const declaraçõesQueTiveramAlterações = new Set<string>();
+  const regãoModificada = new Set<string>();
+  const identificadoresDasRegiõesModificadas = alteraçõesNaDeclaração.length > 0
+    ? [...urisAlteradas].flatMap(uri =>
+      grafoDaRegião.getRegions(uri).map(region => region.id)
     )
     : [];
-  const affectedRegionIds = regionGraph.getAffectedRegionsForDeclarationChanges(
+  const identificadoresDasRegiõesQueSofreramAlterações = grafoDaRegião.obterRegiõesqueTiveramAlteraçõesDeDeclarações(
     pasta,
-    declarationChanges,
-    changedRegionIds
+    alteraçõesNaDeclaração,
+    identificadoresDasRegiõesModificadas
   );
-  for (const region of regionGraph.nodes) {
-    if (affectedRegionIds.has(region.id)) {
-      regionAffected.add(region.uri);
+  for (const região of grafoDaRegião.nodes) {
+    if (identificadoresDasRegiõesQueSofreramAlterações.has(região.id)) {
+      regãoModificada.add(região.uri);
     }
   }
-  for (const uri of changedUris) {
-    if (currentByUri.has(uri)) {
-      regionAffected.add(uri);
+  for (const URI of urisAlteradas) {
+    if (uriDoRegistroAtual.has(URI)) {
+      regãoModificada.add(URI);
     }
   }
-  for (const uri of changedUris) {
-    if (declarationChanges.length === 0) {
-      affected.add(uri);
+  for (const URI of urisAlteradas) {
+    if (alteraçõesNaDeclaração.length === 0) {
+      declaraçõesQueTiveramAlterações.add(URI);
       continue;
     }
-    for (const affectedUri of
-      previousIndex.getAffectedDocumentsForDeclarationChanges(
-        uri,
+    for (const uriQueSofreuAlteração of
+      índiceAnterior.obterDocumentosqueTiveramAlteraçõesDeDeclarações(
+        URI,
         pasta,
-        declarationChanges
+        alteraçõesNaDeclaração
       )) {
-      affected.add(affectedUri);
+      declaraçõesQueTiveramAlterações.add(uriQueSofreuAlteração);
     }
   }
-  const missingRegionCoverage = [...affected].filter(uri =>
-    currentByUri.has(uri) && !regionAffected.has(uri)
+  const parteQueFaltaAnalisar = [...declaraçõesQueTiveramAlterações].filter(uri =>
+    uriDoRegistroAtual.has(uri) && !regãoModificada.has(uri)
   );
-  if (missingRegionCoverage.length > 0) {
-    logSelection({
+  if (parteQueFaltaAnalisar.length > 0) {
+    registrarSeleção({
       dependencyAnalysisComplete: false,
       reason: 'region-graph-missed-document-dependency',
-      previousDocuments: oldEntries.size,
+      previousDocuments: registrosAntigos.size,
       currentDocuments: atual.length,
-      changedDocuments: changedUris.size,
-      declarationChanges: declarationChanges.length,
-      affectedDocuments: affected.size,
-      affectedRegions: affectedRegionIds.size,
-      regionAffectedDocuments: regionAffected.size,
-      missingRegionCoverage: missingRegionCoverage.length
+      changedDocuments: urisAlteradas.size,
+      declarationChanges: alteraçõesNaDeclaração.length,
+      affectedDocuments: declaraçõesQueTiveramAlterações.size,
+      affectedRegions: identificadoresDasRegiõesQueSofreramAlterações.size,
+      regionAffectedDocuments: regãoModificada.size,
+      missingRegionCoverage: parteQueFaltaAnalisar.length
     });
     return undefined;
   }
-  for (const uri of regionAffected) {
-    affected.add(uri);
+  for (const URI of regãoModificada) {
+    declaraçõesQueTiveramAlterações.add(URI);
   }
-  const reusableUris = new Set(
+  const urisReutilizáveis = new Set(
     atual
-      .filter(entry =>
-        !affected.has(entry.uri) &&
-        entry.analysis.parsed !== undefined
+      .filter(registro =>
+        !declaraçõesQueTiveramAlterações.has(registro.uri) &&
+        registro.analysis.parsed !== undefined
       )
       .map(entry => entry.uri)
   );
-  logSelection({
+  registrarSeleção({
     dependencyAnalysisComplete: true,
     reason: 'dependency-closure',
-    previousDocuments: oldEntries.size,
+    previousDocuments: registrosAntigos.size,
     currentDocuments: atual.length,
-    changedDocuments: changedUris.size,
-    declarationChanges: declarationChanges.length,
-    affectedDocuments: affected.size,
-    affectedRegions: affectedRegionIds.size,
-    regionAffectedDocuments: regionAffected.size,
-    candidateUnaffectedDocuments: reusableUris.size
+    changedDocuments: urisAlteradas.size,
+    declarationChanges: alteraçõesNaDeclaração.length,
+    affectedDocuments: declaraçõesQueTiveramAlterações.size,
+    affectedRegions: identificadoresDasRegiõesQueSofreramAlterações.size,
+    regionAffectedDocuments: regãoModificada.size,
+    candidateUnaffectedDocuments: urisReutilizáveis.size
   });
-  return reusableUris;
+  return urisReutilizáveis;
 }
 
-function getReusableSemanticRegionSnapshots(
-  directory: string,
-  current: {
+function obterEstadosReutilizaveisDasRegioesSemanticas(
+  pasta: string,
+  atual: {
     uri: string;
     source: string;
     parsed: DocumentoAnalisado;
   }[],
-  previous: Map<string, {
+  anterior: Map<string, {
     document: DocumentoDeTexto;
     parsed: DocumentoAnalisado;
   }> | undefined,
-  previousSources: Map<string, string> | undefined
+  códigosAnteriores: Map<string, string> | undefined
 ): Map<string, {
   source: string;
   parsed: DocumentoAnalisado;
   regionKeys: ReadonlySet<string>;
 }> {
-  const snapshots = new Map<string, {
+  const retratos = new Map<string, {
     source: string;
     parsed: DocumentoAnalisado;
     regionKeys: ReadonlySet<string>;
   }>();
-  if (!previous || !previousSources) {
-    return snapshots;
+  if (!anterior || !códigosAnteriores) {
+    return retratos;
   }
-  const oldEntries = new Map(
-    [...previous].filter(([uri]) =>
-      nomeDapasta(fileURLToPath(uri)) === directory
+  const registrosAntigos = new Map(
+    [...anterior].filter(([uri]) =>
+      nomeDapasta(fileURLToPath(uri)) === pasta
     )
   );
-  const currentByUri = new Map(current.map(entry => [entry.uri, entry]));
+  const registroAtualPorURI = new Map(atual.map(entry => [entry.uri, entry]));
   if (
-    oldEntries.size !== currentByUri.size ||
-    [...oldEntries.keys()].some(uri => !currentByUri.has(uri))
+    registrosAntigos.size !== registroAtualPorURI.size ||
+    [...registrosAntigos.keys()].some(uri => !registroAtualPorURI.has(uri))
   ) {
-    return snapshots;
+    return retratos;
   }
 
-  const changesByKey = new Map<string, WorkspaceDeclarationChange>();
-  const changedUris = new Set<string>();
-  for (const [uri, entry] of currentByUri) {
-    const previousEntry = oldEntries.get(uri);
-    const previousSource = previousSources.get(uri);
-    if (!previousEntry || previousSource === undefined) {
+  const alteraçõesPorChave = new Map<string, WorkspaceDeclarationChange>();
+  const URIsAlteradas = new Set<string>();
+  for (const [URI, registro] of registroAtualPorURI) {
+    const registroAnterior = registrosAntigos.get(URI);
+    const previousSource = códigosAnteriores.get(URI);
+    if (!registroAnterior || previousSource === undefined) {
       return new Map();
     }
-    if (previousSource !== entry.source) {
-      changedUris.add(uri);
+    if (previousSource !== registro.source) {
+      URIsAlteradas.add(URI);
     }
-    const previousSurface = obterCaracterísticasDaDeclaração(
-      previousEntry.parsed,
+    const característicasanteriores = obterCaracterísticasDaDeclaração(
+      registroAnterior.parsed,
       previousSource
     );
-    const currentSurface = obterCaracterísticasDaDeclaração(entry.parsed, entry.source);
-    const keys = new Set([...previousSurface.keys(), ...currentSurface.keys()]);
-    for (const key of keys) {
-      const oldDeclaration = previousSurface.get(key);
-      const newDeclaration = currentSurface.get(key);
+    const característicasAtuais = obterCaracterísticasDaDeclaração(registro.parsed, registro.source);
+    const chaves = new Set([...característicasanteriores.keys(), ...característicasAtuais.keys()]);
+    for (const chave of chaves) {
+      const declaraçãoAntiga = característicasanteriores.get(chave);
+      const declaraçãoNova = característicasAtuais.get(chave);
       if (
-        oldDeclaration &&
-        newDeclaration &&
-        JSON.stringify(oldDeclaration.características) ===
-        JSON.stringify(newDeclaration.características)
+        declaraçãoAntiga &&
+        declaraçãoNova &&
+        JSON.stringify(declaraçãoAntiga.características) ===
+        JSON.stringify(declaraçãoNova.características)
       ) {
         continue;
       }
-      if (oldDeclaration) {
-        changesByKey.set(key, oldDeclaration.alteração);
+      if (declaraçãoAntiga) {
+        alteraçõesPorChave.set(chave, declaraçãoAntiga.alteração);
       }
-      if (newDeclaration) {
-        changesByKey.set(key, newDeclaration.alteração);
+      if (declaraçãoNova) {
+        alteraçõesPorChave.set(chave, declaraçãoNova.alteração);
       }
     }
   }
 
-  const graph = previous.size > 0
-    ? obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(previous)
+  const graph = anterior.size > 0
+    ? obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(anterior)
     : undefined;
   if (!graph) {
-    return snapshots;
+    return retratos;
   }
   const oldRegionKeysByUri = new Map<
     string,
     Map<string, DeclarationRegionNode>
   >();
-  for (const uri of oldEntries.keys()) {
+  for (const uri of registrosAntigos.keys()) {
     const regionsByKey = new Map<string, DeclarationRegionNode>();
     const nodes = graph.getRegions(uri);
     const keys = getParserRegionKeys(nodes.map(node => node.region));
@@ -978,8 +978,8 @@ function getReusableSemanticRegionSnapshots(
   }
 
   const changedRegionIds: string[] = [];
-  for (const uri of changedUris) {
-    const entry = currentByUri.get(uri)!;
+  for (const uri of URIsAlteradas) {
+    const entry = registroAtualPorURI.get(uri)!;
     const remainingCurrent = new Map<string, number>();
     for (const key of getParserRegionKeys(entry.parsed.regions)) {
       remainingCurrent.set(key, (remainingCurrent.get(key) ?? 0) + 1);
@@ -998,13 +998,13 @@ function getReusableSemanticRegionSnapshots(
     }
   }
 
-  const affectedRegionIds = graph.getAffectedRegionsForDeclarationChanges(
-    directory,
-    [...changesByKey.values()],
+  const affectedRegionIds = graph.obterRegiõesqueTiveramAlteraçõesDeDeclarações(
+    pasta,
+    [...alteraçõesPorChave.values()],
     changedRegionIds
   );
-  for (const [uri, entry] of currentByUri) {
-    const previousSource = previousSources.get(uri)!;
+  for (const [uri, entry] of registroAtualPorURI) {
+    const previousSource = códigosAnteriores.get(uri)!;
     const oldRegionsByKey = oldRegionKeysByUri.get(uri)!;
     const reusableRegionKeys = new Set<string>();
     for (const [key, region] of getParserRegionKeys(entry.parsed.regions)
@@ -1026,14 +1026,14 @@ function getReusableSemanticRegionSnapshots(
       reusableRegionKeys.add(key);
     }
     if (reusableRegionKeys.size > 0) {
-      snapshots.set(uri, {
+      retratos.set(uri, {
         source: previousSource,
-        parsed: oldEntries.get(uri)!.parsed,
+        parsed: registrosAntigos.get(uri)!.parsed,
         regionKeys: reusableRegionKeys
       });
     }
   }
-  return snapshots;
+  return retratos;
 }
 
 function getParserRegionKeys(
@@ -3897,7 +3897,7 @@ async function buildWorkspaceDocumentIndex(
       }
       const reusableSemanticSnapshots =
         resoluçãoDeDeclaraçãoIncrementalAtivada
-          ? getReusableSemanticRegionSnapshots(
+          ? obterEstadosReutilizaveisDasRegioesSemanticas(
             directory,
             baseParses.map(({ entry, parsed }) => ({
               uri: entry.uri,

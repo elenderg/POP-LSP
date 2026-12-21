@@ -601,7 +601,7 @@ export class DeclarationDependencyGraph {
     return this.regionsByUri.get(uri) ?? [];
   }
 
-  getAffectedRegionsForDeclarationChanges(
+  obterRegiõesqueTiveramAlteraçõesDeDeclarações(
     directory: string,
     changes: readonly WorkspaceDeclarationChange[],
     changedRegionIds: Iterable<string> = []
@@ -1379,7 +1379,7 @@ export class WorkspaceAnalysisIndex {
     return affected;
   }
 
-  getAffectedDocumentsForDeclarationChanges(
+  obterDocumentosqueTiveramAlteraçõesDeDeclarações(
     uri: string,
     directory: string,
     changes: readonly WorkspaceDeclarationChange[]
@@ -1558,7 +1558,7 @@ function findReference(
   const priority: Record<ParsedReference['kind'], number> = {
     variable: 0,
     field: 1,
-    routine: 2,
+    rotina: 2,
     type: 3
   };
   let selected: ParsedReference | undefined;
