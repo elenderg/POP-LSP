@@ -957,34 +957,34 @@ function obterEstadosReutilizaveisDasRegioesSemanticas(
     }
   }
 
-  const graph = anterior.size > 0
+  const grafo = anterior.size > 0
     ? obterGrafoDeDependênciasDasDeclaracõesDoEspaçoDeTrabalho(anterior)
     : undefined;
-  if (!graph) {
+  if (!grafo) {
     return retratos;
   }
-  const oldRegionKeysByUri = new Map<
+  const regiãoAntigaPorURI = new Map<
     string,
     Map<string, DeclarationRegionNode>
   >();
-  for (const uri of registrosAntigos.keys()) {
-    const regionsByKey = new Map<string, DeclarationRegionNode>();
-    const nodes = graph.getRegions(uri);
-    const keys = getParserRegionKeys(nodes.map(node => node.region));
-    for (let index = 0; index < nodes.length; index++) {
-      regionsByKey.set(keys[index], nodes[index]);
+  for (const URI of registrosAntigos.keys()) {
+    const regiõesPorChave = new Map<string, DeclarationRegionNode>();
+    const elementos = grafo.getRegions(URI);
+    const chaves = getParserRegionKeys(elementos.map(node => node.region));
+    for (let índice = 0; índice < elementos.length; índice++) {
+      regiõesPorChave.set(chaves[índice], elementos[índice]);
     }
-    oldRegionKeysByUri.set(uri, regionsByKey);
+    regiãoAntigaPorURI.set(URI, regiõesPorChave);
   }
 
-  const changedRegionIds: string[] = [];
-  for (const uri of URIsAlteradas) {
-    const entry = registroAtualPorURI.get(uri)!;
+  const identificadoresDasRegiõesAlteradas: string[] = [];
+  for (const URI of URIsAlteradas) {
+    const registro = registroAtualPorURI.get(URI)!;
     const remainingCurrent = new Map<string, number>();
-    for (const key of getParserRegionKeys(entry.parsed.regions)) {
+    for (const key of getParserRegionKeys(registro.parsed.regions)) {
       remainingCurrent.set(key, (remainingCurrent.get(key) ?? 0) + 1);
     }
-    const nodes = graph.getRegions(uri);
+    const nodes = grafo.getRegions(URI);
     const oldKeys = getParserRegionKeys(nodes.map(node => node.region));
     for (let index = 0; index < nodes.length; index++) {
       const node = nodes[index];
@@ -993,19 +993,19 @@ function obterEstadosReutilizaveisDasRegioesSemanticas(
       if (remaining > 0) {
         remainingCurrent.set(key, remaining - 1);
       } else {
-        changedRegionIds.push(node.id);
+        identificadoresDasRegiõesAlteradas.push(node.id);
       }
     }
   }
 
-  const affectedRegionIds = graph.obterRegiõesqueTiveramAlteraçõesDeDeclarações(
+  const affectedRegionIds = grafo.obterRegiõesqueTiveramAlteraçõesDeDeclarações(
     pasta,
     [...alteraçõesPorChave.values()],
-    changedRegionIds
+    identificadoresDasRegiõesAlteradas
   );
   for (const [uri, entry] of registroAtualPorURI) {
     const previousSource = códigosAnteriores.get(uri)!;
-    const oldRegionsByKey = oldRegionKeysByUri.get(uri)!;
+    const oldRegionsByKey = regiãoAntigaPorURI.get(uri)!;
     const reusableRegionKeys = new Set<string>();
     for (const [key, region] of getParserRegionKeys(entry.parsed.regions)
       .map((key, index) => [key, entry.parsed.regions[index]] as const)) {
